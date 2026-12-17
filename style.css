@@ -174,6 +174,31 @@ section { padding: 76px 0; }
 .studio-card .price { color: #ffd95a; }
 .studio-card .note { color: #ddd2ec; font-size: .82rem; }
 
+.song-section { background: linear-gradient(180deg, #f8f6ff, #fff 75%); }
+.song-stats-note { max-width: 880px; margin: -12px auto 26px; padding: 13px 18px; border: 1px solid #e8defc; border-radius: 12px; background: #fff; color: var(--muted); text-align: center; font-size: .88rem; }
+.song-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.song-card { min-width: 0; overflow: hidden; border: 1px solid #e9e2f4; border-radius: 20px; background: #fff; box-shadow: 0 14px 35px rgba(39, 21, 75, .1); transition: transform .24s ease, box-shadow .24s ease; }
+.song-card:hover { transform: translateY(-6px); box-shadow: 0 22px 46px rgba(39, 21, 75, .18); }
+.song-preview { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #21133b; }
+.song-preview::after { position: absolute; inset: 30% 0 0; content: ""; background: linear-gradient(transparent, rgba(14, 8, 30, .65)); pointer-events: none; }
+.song-preview img, .song-preview iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; transition: opacity .25s ease, transform .45s ease; }
+.song-preview iframe { z-index: 1; opacity: 0; pointer-events: none; }
+.song-card.is-previewing .song-preview iframe { opacity: 1; }
+.song-card:hover .song-preview img { transform: scale(1.04); }
+.song-watch-link { position: absolute; z-index: 2; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 9px; color: white; font-weight: 800; text-shadow: 0 1px 5px rgba(0, 0, 0, .6); }
+.song-play-icon { width: 54px; height: 54px; display: grid; place-items: center; padding-left: 4px; border: 1px solid rgba(255,255,255,.7); border-radius: 50%; background: rgba(91, 33, 182, .9); box-shadow: 0 8px 22px rgba(0,0,0,.24); transition: transform .2s ease, background .2s ease; }
+.song-watch-link:hover .song-play-icon, .song-watch-link:focus-visible .song-play-icon { transform: scale(1.1); background: #7c3aed; }
+.song-watch-link:focus-visible { outline: 3px solid #ffbe2e; outline-offset: -5px; }
+.song-details { padding: 18px 20px 20px; }
+.song-artist { margin: 0 0 4px; color: var(--purple-2); font-weight: 800; font-size: .82rem; }
+.song-details h3 { margin: 0 0 8px; color: var(--navy); font-family: "Poppins", sans-serif; font-size: 1.14rem; line-height: 1.3; }
+.song-credit, .song-produced { margin: 5px 0; color: var(--muted); font-size: .84rem; }
+.song-produced { color: #4a3b78; font-weight: 700; }
+.song-metrics { display: flex; flex-wrap: wrap; gap: 7px; margin: 13px 0; }
+.song-metrics span { border-radius: 999px; padding: 5px 9px; background: #f3efff; color: #503383; font-size: .73rem; font-weight: 800; }
+.song-channel { display: inline-block; margin-top: 2px; color: var(--purple); font-weight: 800; font-size: .82rem; }
+.song-channel:hover { text-decoration: underline; }
+
 .recorder { background: #f7f6ff; border: 2px dashed #cfc4f6; border-radius: 16px; padding: 20px; text-align: center; }
 .recorder-status { font-weight: 800; color: var(--purple); min-height: 24px; }
 .timer { font-family: "Poppins", sans-serif; font-size: 2.2rem; color: var(--navy); margin: 6px 0; }
@@ -202,6 +227,7 @@ section { padding: 76px 0; }
   .pricing-grid { grid-template-columns: repeat(2, 1fr); }
   .price-card.featured { transform: none; }
   .process, .studio-grid { grid-template-columns: repeat(2, 1fr); }
+  .song-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .form-layout { grid-template-columns: 1fr; }
 }
 
@@ -228,7 +254,7 @@ section { padding: 76px 0; }
   .slide-caption { left: 16px; right: 16px; bottom: 48px; }
   .slide-caption strong { font-size: 1.25rem; }
   .slide-controls { left: 16px; bottom: 18px; }
-  .info-grid, .cards-grid, .badge-grid, .pricing-grid, .process, .project-grid, .studio-grid, .form-grid, .package-options { grid-template-columns: 1fr; }
+  .info-grid, .cards-grid, .badge-grid, .pricing-grid, .process, .project-grid, .studio-grid, .song-grid, .form-grid, .package-options { grid-template-columns: 1fr; }
   .section-head h2, .content-section h2 { font-size: 2rem; }
   .project-preview { height: 220px; }
   .footer-grid { grid-template-columns: 1fr; }
