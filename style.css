@@ -175,7 +175,6 @@ section { padding: 76px 0; }
 .studio-card .note { color: #ddd2ec; font-size: .82rem; }
 
 .song-section { background: linear-gradient(180deg, #f8f6ff, #fff 75%); }
-.song-stats-note { max-width: 880px; margin: -12px auto 26px; padding: 13px 18px; border: 1px solid #e8defc; border-radius: 12px; background: #fff; color: var(--muted); text-align: center; font-size: .88rem; }
 .song-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
 .song-card { min-width: 0; overflow: hidden; border: 1px solid #e9e2f4; border-radius: 20px; background: #fff; box-shadow: 0 14px 35px rgba(39, 21, 75, .1); transition: transform .24s ease, box-shadow .24s ease; }
 .song-card:hover { transform: translateY(-6px); box-shadow: 0 22px 46px rgba(39, 21, 75, .18); }
@@ -194,10 +193,6 @@ section { padding: 76px 0; }
 .song-details h3 { margin: 0 0 8px; color: var(--navy); font-family: "Poppins", sans-serif; font-size: 1.14rem; line-height: 1.3; }
 .song-credit, .song-produced { margin: 5px 0; color: var(--muted); font-size: .84rem; }
 .song-produced { color: #4a3b78; font-weight: 700; }
-.song-metrics { display: flex; flex-wrap: wrap; gap: 7px; margin: 13px 0; }
-.song-metrics span { border-radius: 999px; padding: 5px 9px; background: #f3efff; color: #503383; font-size: .73rem; font-weight: 800; }
-.song-channel { display: inline-block; margin-top: 2px; color: var(--purple); font-weight: 800; font-size: .82rem; }
-.song-channel:hover { text-decoration: underline; }
 
 .recorder { background: #f7f6ff; border: 2px dashed #cfc4f6; border-radius: 16px; padding: 20px; text-align: center; }
 .recorder-status { font-weight: 800; color: var(--purple); min-height: 24px; }

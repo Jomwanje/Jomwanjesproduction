@@ -18,8 +18,7 @@
 
     <section class="song-section">
       <div class="container">
-        <div class="section-head"><span class="section-kicker">Real artists. Real songs.</span><h2>Listen to Songs From Our Online Studio</h2><p>These songs were made with artists recording their vocals remotely. Hover a song for a muted preview, or select it to watch on YouTube. Artist credits stay with each song.</p></div>
-        <div class="song-stats-note">View counts shown are examples supplied for selected videos and may have changed. We don't guess subscriber numbers—open the video or artist channel on YouTube for current public stats.</div>
+        <div class="section-head"><span class="section-kicker">Real artists. Real songs.</span><h2>Listen to Songs From Our Online Studio</h2><p>These songs were made with artists recording their vocals remotely. Hover a song to preview it with sound when your browser allows autoplay. Open any song on YouTube to listen, like, share, or subscribe and support the artist.</p></div>
         <div class="song-grid" id="songGrid" aria-live="polite"></div>
       </div>
     </section>
@@ -33,9 +32,8 @@
     <section id="studio-order"><div class="container form-layout">
       <aside class="form-sidebar"><h2>Send Your Voice &amp; Lyrics</h2><p>Record directly in this page or upload an MP3, WAV or M4A file.</p><p><strong>Fast delivery:</strong> Audio in 2-3 days.</p><p><strong>Payment:</strong> A 50% deposit is required before production starts. I'll confirm payment details with you on WhatsApp.</p><p><strong>WhatsApp:</strong><br><a href="https://wa.me/254717065073?text=Hi%20Jomwanje%27s%2C%20I%20want%20to%20record%20a%20song%20online">+254 717 065073</a></p></aside>
       <div class="form-card">
-        <div id="studioThankYou" class="thank-you">Thank you! Your voice (MP3) + lyrics have been sent to Jomwanje's Productions. I will listen and reply to you on WhatsApp / Email within 24 hours. God bless you!</div>
         <h2>Online Music Order</h2>
-        <form id="studioForm" action="https://formsubmit.co/jomwanjegachui@gmail.com" method="POST" enctype="multipart/form-data">
+        <form id="studioForm" action="https://formsubmit.co/077798d991f0b00ca9a23270328113aa" method="POST" enctype="multipart/form-data">
           <input type="hidden" name="_subject" value="New Online Music Production Order"><input type="hidden" name="_captcha" value="false"><input type="hidden" name="_template" value="table"><input type="hidden" name="_replyto" value="">
           <div class="form-grid">
             <div class="field"><label for="fullName">Your Full Name *</label><input id="fullName" name="Full Name" required></div>
@@ -87,7 +85,7 @@
       thumbnail.alt = `YouTube thumbnail for ${song.title} by ${song.artist}`;
       thumbnail.loading = "lazy";
       const player = document.createElement("iframe");
-      player.title = `Muted preview of ${song.title} by ${song.artist}`;
+      player.title = `Preview of ${song.title} by ${song.artist}`;
       player.allow = "autoplay; encrypted-media; picture-in-picture";
       player.referrerPolicy = "strict-origin-when-cross-origin";
       player.tabIndex = -1;
@@ -103,7 +101,7 @@
       playIcon.setAttribute("aria-hidden", "true");
       playIcon.textContent = "▶";
       const watchText = document.createElement("span");
-      watchText.textContent = "Watch on YouTube";
+      watchText.textContent = "Watch, like & share on YouTube";
       watchLink.append(playIcon, watchText);
       preview.append(thumbnail, player, watchLink);
 
@@ -120,27 +118,14 @@
       const produced = document.createElement("p");
       produced.className = "song-produced";
       produced.textContent = "Recorded and produced by Jomwanje's Productions";
-      const stats = document.createElement("div");
-      stats.className = "song-metrics";
-      const views = document.createElement("span");
-      views.textContent = song.views ? `${Number(song.views).toLocaleString("en")} views (provided)` : "Views: see YouTube";
-      const subscribers = document.createElement("span");
-      subscribers.textContent = song.subscribers ? `${Number(song.subscribers).toLocaleString("en")} subscribers` : "Subscribers: see YouTube";
-      stats.append(views, subscribers);
-      const channel = document.createElement("a");
-      channel.className = "song-channel";
-      channel.href = song.channelUrl || youtubeUrl(song.videoId);
-      channel.target = "_blank";
-      channel.rel = "noopener";
-      channel.textContent = song.channelUrl ? `Visit ${song.artist}'s YouTube channel ↗` : "View artist and channel stats on YouTube ↗";
-      details.append(artist, title, credit, produced, stats, channel);
+      details.append(artist, title, credit, produced);
       card.append(preview, details);
       songGrid.append(card);
 
       const startPreview = () => {
         if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches || player.src) return;
         const id = encodeURIComponent(song.videoId);
-        player.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0&loop=1&playlist=${id}&playsinline=1&rel=0`;
+        player.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=0&controls=0&loop=1&playlist=${id}&playsinline=1&rel=0`;
         card.classList.add("is-previewing");
       };
       const stopPreview = () => {
@@ -195,8 +180,6 @@
         event.preventDefault();
         statusEl.textContent="Please record or upload your voice before sending.";
         recorderEl.scrollIntoView({behavior:"smooth",block:"center"});
-      }else{
-        document.getElementById("studioThankYou").style.display="block";
       }
     });
   </script>
