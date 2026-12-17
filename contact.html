@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Contact / Order a Website | Jomwanje's Productions</title><meta name="description" content="Order a professional website, e-commerce shop or automation system from Jomwanje's Productions. Serving Kenya and worldwide online."><link rel="canonical" href="https://jomwanje.github.io/Jomwanjesproduction/contact.html"><meta property="og:title" content="Order Your Website"><meta property="og:description" content="Tell Jomwanje's Productions about your website, online shop or automation project."><meta property="og:type" content="website"><meta property="og:url" content="https://jomwanje.github.io/Jomwanjesproduction/contact.html"><meta property="og:image" content="https://jomwanje.github.io/Jomwanjesproduction/assets/portrait-poster.jpg"><link rel="stylesheet" href="style.css"></head>
+<body>
+  <header class="nav"><div class="container nav-inner"><a class="brand" href="index.html"><img src="assets/logo.jpg" alt="Jomwanje's Productions logo"><span>Jomwanje's<small>PRODUCTION</small></span></a><button class="menu-toggle" type="button">Menu</button><nav class="nav-links"><a href="index.html">Home</a><a href="index.html#services">Services</a><a href="portfolio.html">Portfolio</a><a href="studio.html">Studio</a><a class="active" href="contact.html">Contact</a></nav></div></header>
+  <main>
+    <section class="page-hero"><div class="container"><h1>Start Your Website Project</h1><p>Tell me what you need. I work 100% online via WhatsApp, Email, Zoom and Google Meet.</p></div></section>
+    <section><div class="container form-layout">
+      <aside class="form-sidebar"><h2>Get Your Website Today</h2><p><strong>Email:</strong><br>jomwanjegachui@gmail.com</p><p><strong>WhatsApp:</strong><br>+254 717 065073</p><p><strong>Location:</strong><br>Kitale, Kaplamai Ward, Kenya<br>Serving Worldwide Online</p><a class="btn btn-primary" href="https://wa.me/254717065073" target="_blank" rel="noopener">Chat on WhatsApp</a></aside>
+      <div class="form-card"><div id="thankYou" class="thank-you">Thank you! Your project details have been sent to Jomwanje's Productions. I will reply within 24 hours.</div><h2>Website Order Form</h2>
+      <form action="https://formsubmit.co/jomwanjegachui@gmail.com" method="POST">
+        <input type="hidden" name="_subject" value="New Website Order from Jomwanje's Productions Website"><input type="hidden" name="_captcha" value="false"><input type="hidden" name="_template" value="table"><input type="hidden" name="_replyto" value="">
+        <div class="form-grid">
+          <div class="field"><label for="name">Your Name *</label><input id="name" name="Name" required></div>
+          <div class="field"><label for="phone">Phone / WhatsApp *</label><input id="phone" name="Phone or WhatsApp" required></div>
+          <div class="field"><label for="email">Email *</label><input id="email" type="email" name="Email" required></div>
+          <div class="field"><label for="country">Your Country</label><select id="country" name="Country"><option>Kenya</option><option>USA</option><option>UK</option><option>Canada</option><option>Australia</option><option>Other</option></select></div>
+          <div class="field"><label for="type">Type of Website Needed</label><select id="type" name="Website Type"><option>Starter Website</option><option>Business Website</option><option>E-Commerce Website</option><option>Custom Web App / Automation</option><option>Website Redesign</option><option>Mobile App</option><option>Graphic Design</option><option>SEO / Digital Marketing</option><option>School Management System</option><option>Church Management System</option></select></div>
+          <div class="field"><label for="budget">Your Budget (KSh or USD)</label><input id="budget" name="Budget" placeholder="Example: KSh 30,000 or $230"></div>
+          <div class="field full"><label for="project">Describe Your Project *</label><textarea id="project" name="Project Description" required></textarea></div>
+          <div class="field full"><button class="btn btn-primary" type="submit">Send Website Order</button></div>
+        </div>
+      </form></div>
+    </div></section>
+  </main>
+  <footer class="footer"><div class="container footer-grid"><div><h3>Jomwanje's Productions</h3></div><div><h3>Email</h3><a href="mailto:jomwanjegachui@gmail.com">jomwanjegachui@gmail.com</a></div><div><h3>WhatsApp</h3><a href="https://wa.me/254717065073">+254 717 065073</a></div></div><div class="container footer-bottom">&copy; <span data-current-year></span> Jomwanje's Productions</div></footer>
+  <a class="floating-wa" href="https://wa.me/254717065073" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">W</a>
+  <script src="script.js"></script>
+  <script>
+    const params=new URLSearchParams(location.search), value=params.get("package");
+    if(value){const select=document.getElementById("type"); for(const o of select.options){if(o.value===value){o.selected=true;break}}}
+    const email=document.getElementById("email"), reply=document.querySelector('input[name="_replyto"]'); email.addEventListener("input",()=>reply.value=email.value);
+  </script>
+</body></html>

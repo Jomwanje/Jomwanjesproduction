@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Website Design Portfolio &amp; Creative Concepts | Jomwanje's Productions</title>
+  <meta name="description" content="Explore website design concepts for business, e-commerce, school, church, music and creative brands by Jomwanje's Productions.">
+  <link rel="canonical" href="https://jomwanje.github.io/Jomwanjesproduction/portfolio.html">
+  <meta property="og:title" content="Website Design Portfolio | Jomwanje's Productions"><meta property="og:description" content="Explore website design concepts for business, e-commerce, school, church, music and creative brands."><meta property="og:type" content="website"><meta property="og:url" content="https://jomwanje.github.io/Jomwanjesproduction/portfolio.html"><meta property="og:image" content="https://jomwanje.github.io/Jomwanjesproduction/assets/portrait-poster.jpg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav"><div class="container nav-inner"><a class="brand" href="index.html"><img src="assets/logo.jpg" alt="Jomwanje's Productions logo"><span>Jomwanje's<small>PRODUCTION</small></span></a><button class="menu-toggle" type="button">Menu</button><nav class="nav-links"><a href="index.html">Home</a><a href="index.html#services">Services</a><a class="active" href="portfolio.html">Portfolio</a><a href="studio.html">Studio</a><a href="contact.html">Contact</a></nav></div></header>
+  <main>
+    <section class="page-hero"><div class="container"><h1>Website Design Portfolio</h1><p>Explore polished website ideas for businesses, online stores, schools, churches and creative brands.</p></div></section>
+    <section><div class="container">
+      <div class="portfolio-toolbar" id="filters"><button class="filter-btn active" data-filter="All">All Projects</button><button class="filter-btn" data-filter="Business">Business</button><button class="filter-btn" data-filter="E-Commerce">E-Commerce</button><button class="filter-btn" data-filter="School">School</button><button class="filter-btn" data-filter="Church">Church</button><button class="filter-btn" data-filter="Music">Music</button><button class="filter-btn" data-filter="Branding">Branding</button></div><div class="project-grid" id="projectGrid"></div>
+    </div></section>
+  </main>
+  <footer class="footer"><div class="container footer-grid"><div><h3>Jomwanje's Productions</h3><p>Professional web design for clients worldwide.</p></div><div><h3>Contact</h3><p><a href="mailto:jomwanjegachui@gmail.com">jomwanjegachui@gmail.com</a><br><a href="https://wa.me/254717065073">+254 717 065073</a></p></div><div><h3>Location</h3><p>Kitale, Kenya - Serving Worldwide Online</p></div></div><div class="container footer-bottom">&copy; <span data-current-year></span> Jomwanje's Productions</div></footer>
+  <a class="floating-wa" href="https://wa.me/254717065073" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">W</a>
+  <script src="projects.js"></script><script src="script.js"></script>
+  <script>
+    const grid = document.getElementById("projectGrid");
+    function render(filter = "All") {
+      const visibleProjects = projects.filter(project => filter === "All" || project.category === filter);
+      grid.innerHTML = visibleProjects.map(project => {
+        const liveLink = project.url
+          ? `<a class="btn btn-purple" href="${project.url}" target="_blank" rel="noopener">Visit Live Website</a>`
+          : `<a class="btn btn-purple" href="contact.html">Build a Website Like This</a>`;
+        return `<article class="project-card">
+          <div class="project-preview">
+            <img src="${project.image}" alt="${project.imageAlt}" loading="lazy">
+            <div class="preview-browser" aria-hidden="true"><i></i><i></i><i></i><span>${project.brand}</span></div>
+            <span class="preview-label">${project.brand}</span>
+          </div>
+          <div class="project-body">
+            <span class="project-category">${project.category} ${project.url ? "· Client project" : "· Sample concept"}</span>
+            <h3>${project.title}</h3>
+            <p>${project.description}</p>
+            <div class="project-actions">${liveLink}</div>
+          </div>
+        </article>`;
+      }).join("");
+    }
+    render();
+    document.querySelectorAll(".filter-btn").forEach(button => button.addEventListener("click", () => {
+      document.querySelector(".filter-btn.active").classList.remove("active");
+      button.classList.add("active");
+      render(button.dataset.filter);
+    }));
+  </script>
+</body>
+</html>
