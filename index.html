@@ -107,6 +107,20 @@
             <button type="button" class="slide-dot" aria-label="Show slide 14"></button>
           </div>
         </div>
+        <section class="home-recent-projects" aria-labelledby="homeRecentTitle">
+          <div class="home-recent-heading">
+            <div>
+              <span class="home-recent-kicker">Recent studio projects</span>
+              <h2 id="homeRecentTitle">Real songs. Real artists.</h2>
+              <p>Watch, like, and share a song to help more people discover its artist.</p>
+            </div>
+            <a class="home-recent-link" href="studio.html#songGrid">Explore all songs <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="home-recent-window" role="region" aria-label="Scrolling recent song covers">
+            <div class="home-recent-track" id="homeRecentTrack"></div>
+          </div>
+          <p class="home-recent-status" id="homeRecentStatus" role="status" aria-live="polite"></p>
+        </section>
         <div class="hero-copy">
           <span class="eyebrow">Websites · Apps · Design · Marketing · Automation</span>
           <h1>Professional Web Designer Worldwide | <span>Affordable Websites</span> That Bring You Customers</h1>
@@ -215,6 +229,9 @@
     <div class="container footer-bottom">&copy; <span data-current-year></span> Jomwanje's Productions. All rights reserved.</div>
   </footer>
   <a class="floating-wa" href="https://wa.me/254717065073" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">W</a>
+  <script src="studioSongs.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="homeRecentProjects.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
