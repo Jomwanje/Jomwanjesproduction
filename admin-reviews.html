@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Review Inbox | Jomwanje's Productions</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html"><img src="assets/logo.jpg" alt="Jomwanje's Productions logo"><span>Jomwanje's<small>PRODUCTION</small></span></a>
+      <nav class="nav-links" aria-label="Owner navigation"><a href="studio.html">Back to Studio</a></nav>
+    </div>
+  </header>
+  <main class="admin-page">
+    <div class="container admin-container">
+      <div class="admin-heading">
+        <span class="section-kicker">Private owner page</span>
+        <h1>Song Review Inbox</h1>
+        <p>Sign in to review new ratings and publish the comments you choose.</p>
+      </div>
+      <p class="admin-status" id="adminStatus" role="status" aria-live="polite"></p>
+      <section class="admin-panel" id="adminSignIn">
+        <h2>Sign in to manage reviews</h2>
+        <p>We’ll email a secure sign-in link to the owner account.</p>
+        <form id="adminSignInForm">
+          <label for="ownerEmail">Owner email</label>
+          <input id="ownerEmail" type="email" value="jomwanjegachui@gmail.com" readonly>
+          <button class="btn btn-primary" type="submit">Email me a sign-in link</button>
+        </form>
+      </section>
+      <section class="admin-panel" id="adminDashboard" hidden>
+        <div class="admin-toolbar">
+          <h2>New song reviews</h2>
+          <div class="admin-toolbar-actions">
+            <button class="btn btn-white" id="refreshReviews" type="button">Refresh</button>
+            <button class="btn btn-white" id="signOutReviews" type="button">Sign out</button>
+          </div>
+        </div>
+        <div class="admin-review-list" id="adminReviewList"></div>
+      </section>
+    </div>
+  </main>
+  <script src="studioSongs.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="adminReviews.js"></script>
+</body>
+</html>

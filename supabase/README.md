@@ -1,10 +1,14 @@
 # Song review setup
 
-1. Open the Supabase project `raxiidmenlhuqajxmcrl`, then go to **SQL Editor**.
-2. Run the contents of `reviews.sql` once. The site can then save ratings and comments. Public visitors can read only reviews you approve; new reviews are pending by default.
-3. To review submissions, open **Table Editor → song_reviews**. Set `approved` to `true` to publish a review, or delete a submission you do not want to keep. Never approve a review unless you are comfortable publishing its name and comment.
-4. The Studio page sends a notification to the already activated FormSubmit endpoint after a review is saved. Check the FormSubmit email and Spam folder if a notification is missing.
+The review tables are already created. To enable the owner review inbox:
 
-The browser uses the Supabase publishable key, which is intended for public websites. Do not put a Supabase `service_role` key in this repository. Row Level Security in `reviews.sql` keeps pending reviews private and prevents public edits or approval.
+1. In Supabase, open **SQL Editor** and run `admin-approval.sql`.
+2. Open **Authentication → URL Configuration** and add this exact URL to **Redirect URLs**: `https://jomwanje.github.io/Jomwanjesproduction/admin-reviews.html`
+3. Open `https://jomwanje.github.io/Jomwanjesproduction/admin-reviews.html`, request a sign-in link, then open the email link in the same browser.
+4. The inbox lists new reviews. Click **Approve and publish** to make a review visible on the Studio page.
 
-Helpful reactions are limited to one per browser storage ID and review. This discourages accidental repeat clicks but is not identity verification; comments and artist labels still require your approval.
+The inbox uses Supabase email-link authentication for `jomwanjegachui@gmail.com`. Its database policy permits that authenticated email to read reviews and update only the `approved` field. Public visitors cannot access the inbox through the site navigation or search indexing.
+
+The browser uses the Supabase publishable key, which is intended for public websites. Never put a Supabase `service_role` key in this repository. The Studio page sends review-notification emails through the activated FormSubmit endpoint.
+
+Helpful reactions are limited to one per browser storage ID and review. This discourages accidental repeat clicks but is not identity verification.

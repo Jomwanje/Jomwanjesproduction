@@ -233,6 +233,30 @@ section { padding: 76px 0; }
 .artist-testimonial { display: flex; align-items: center; gap: 8px; margin: 14px 0; color: #41475a; font-size: .88rem; }
 .artist-testimonial input { accent-color: var(--purple); }
 .review-form-column .btn { width: 100%; }
+.admin-page { min-height: calc(100vh - 70px); padding: 54px 0 80px; background: linear-gradient(180deg, #f8f6ff, #fff 75%); }
+.admin-container { max-width: 900px; }
+.admin-heading { margin-bottom: 24px; text-align: center; }
+.admin-heading h1 { margin: 8px 0; color: var(--navy); font-family: "Poppins", sans-serif; font-size: clamp(2rem, 4vw, 3rem); }
+.admin-heading p, .admin-panel > p { color: var(--muted); }
+.admin-panel { padding: 24px; border: 1px solid #e9e2f4; border-radius: 20px; background: white; box-shadow: var(--shadow); }
+.admin-panel[hidden] { display: none; }
+.admin-panel h2 { margin: 0 0 12px; color: var(--navy); font-family: "Poppins", sans-serif; }
+.admin-panel form { display: grid; gap: 12px; max-width: 430px; }
+.admin-panel form label { color: var(--navy); font-weight: 800; }
+.admin-panel form input { width: 100%; border: 1px solid #dcd7e8; border-radius: 10px; padding: 11px 12px; background: white; color: var(--ink); font: inherit; }
+.admin-status { min-height: 24px; margin: 0 0 14px; color: var(--purple); font-weight: 700; text-align: center; }
+.admin-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.admin-toolbar h2 { margin: 0; }
+.admin-toolbar-actions { display: flex; gap: 8px; }
+.admin-review-list { display: grid; gap: 14px; }
+.admin-review-card { padding: 18px; border: 1px solid #eee9f6; border-radius: 15px; background: #fcfbff; }
+.admin-review-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.admin-review-heading h3 { margin: 0; color: var(--navy); font-family: "Poppins", sans-serif; }
+.admin-review-heading time { color: var(--muted); font-size: .78rem; }
+.admin-review-author { margin: 10px 0 0; color: #9a6d00; font-weight: 800; }
+.admin-review-testimonial { margin: 4px 0; color: var(--purple); font-size: .8rem; font-weight: 800; }
+.admin-review-comment { margin: 12px 0 16px; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.admin-empty { padding: 20px; border: 1px dashed #d7ceec; border-radius: 14px; color: var(--muted); text-align: center; }
 
 .recorder { background: #f7f6ff; border: 2px dashed #cfc4f6; border-radius: 16px; padding: 20px; text-align: center; }
 .recorder-status { font-weight: 800; color: var(--purple); min-height: 24px; }
@@ -291,6 +315,10 @@ section { padding: 76px 0; }
   .review-dialog-shell { padding: 17px; }
   .review-dialog-layout { grid-template-columns: 1fr; gap: 18px; }
   .review-list { max-height: 34vh; }
+  .admin-page { padding: 34px 0 56px; }
+  .admin-panel { padding: 18px; }
+  .admin-toolbar, .admin-review-heading { align-items: flex-start; flex-direction: column; }
+  .admin-toolbar-actions { width: 100%; }
   .section-head h2, .content-section h2 { font-size: 2rem; }
   .project-preview { height: 220px; }
   .footer-grid { grid-template-columns: 1fr; }
