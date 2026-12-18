@@ -1,5 +1,5 @@
-// Add new songs here using the YouTube video ID from each link.
-const studioSongs = [
+// Existing featured songs; newly posted projects are loaded from Supabase.
+let studioSongs = [
   {
     title: "Kanisa Ni Babeli — Ufunuo wa Sikukuu za Kidunia",
     artist: "Joseph Njenga",

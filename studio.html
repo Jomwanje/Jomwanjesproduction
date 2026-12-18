@@ -19,6 +19,12 @@
     <section class="song-section">
       <div class="container">
         <div class="section-head"><span class="section-kicker">Real artists. Real songs.</span><h2>Listen to Songs From Our Online Studio</h2><p>These songs were made with artists recording their vocals remotely. Hover a song to preview it with sound when your browser allows autoplay. Open any song on YouTube to listen, like, share, or subscribe and support the artist. Tap “More &amp; reviews” to listen, read comments, and leave a rating.</p></div>
+        <p class="review-load-status" id="recentProjectsStatus" role="status" aria-live="polite"></p>
+        <div class="recent-projects-section" id="recentProjectsSection" hidden>
+          <h3>Recent projects</h3>
+          <div class="song-grid" id="recentSongGrid" aria-live="polite"></div>
+        </div>
+        <h3 class="song-list-heading">More songs from our online studio</h3>
         <div class="song-grid" id="songGrid" aria-live="polite"></div>
         <p class="review-load-status" id="reviewLoadStatus" role="status" aria-live="polite"></p>
         <dialog class="song-review-dialog" id="songReviewDialog" aria-labelledby="reviewSongTitle">
@@ -123,9 +129,11 @@
   <script src="script.js"></script>
   <script>
     const songGrid = document.getElementById("songGrid");
+    const recentSongGrid = document.getElementById("recentSongGrid");
+    const recentProjectsSection = document.getElementById("recentProjectsSection");
     const youtubeUrl = (videoId) => `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
 
-    studioSongs.forEach((song) => {
+    function renderSongCard(song) {
       const card = document.createElement("article");
       card.className = "song-card";
       card.dataset.videoId = song.videoId;
@@ -170,9 +178,18 @@
       const produced = document.createElement("p");
       produced.className = "song-produced";
       produced.textContent = "Recorded and produced by Jomwanje's Productions";
-      details.append(artist, title, credit, produced);
+      if (song.artistUrl) {
+        const artistLink = document.createElement("a");
+        artistLink.className = "song-artist-channel";
+        artistLink.href = song.artistUrl;
+        artistLink.target = "_blank";
+        artistLink.rel = "noopener";
+        artistLink.textContent = "Visit artist's YouTube channel ↗";
+        details.append(artist, artistLink, title, credit, produced);
+      } else {
+        details.append(artist, title, credit, produced);
+      }
       card.append(preview, details);
-      songGrid.append(card);
 
       const startPreview = () => {
         if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches || player.src) return;
@@ -186,7 +203,61 @@
       };
       card.addEventListener("pointerenter", startPreview);
       card.addEventListener("pointerleave", stopPreview);
-    });
+      return card;
+    }
+
+    studioSongs.forEach((song) => songGrid.append(renderSongCard(song)));
+
+    async function loadRecentProjects() {
+      if (!window.supabase || !window.supabase.createClient) {
+        throw new Error("Supabase client library did not load.");
+      }
+      const database = window.supabase.createClient(
+        "https://raxiidmenlhuqajxmcrl.supabase.co",
+        "sb_publishable_RHMUCJW0b7Y4bjdfz1949g_x4vJ0tiD"
+      );
+      const { data: projects, error } = await database
+        .from("song_projects")
+        .select("video_id,title,artist,artist_url")
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (error) throw error;
+
+      const recentSongs = (projects || []).map((project) => ({
+        title: project.title,
+        artist: project.artist,
+        credit: "Recent project",
+        artistUrl: project.artist_url,
+        videoId: project.video_id
+      }));
+      if (!recentSongs.length) return;
+
+      const recentIds = new Set(recentSongs.map((song) => song.videoId));
+      studioSongs = [...recentSongs, ...studioSongs.filter((song) => !recentIds.has(song.videoId))];
+      songGrid.querySelectorAll(".song-card").forEach((card) => {
+        if (recentIds.has(card.dataset.videoId)) card.remove();
+      });
+      recentProjectsSection.hidden = false;
+      const recentCards = document.createDocumentFragment();
+      recentSongs.forEach((song) => {
+        const card = renderSongCard(song);
+        recentCards.append(card);
+        if (typeof window.attachSongReviewControls === "function") {
+          window.attachSongReviewControls(card, song);
+        }
+      });
+      recentSongGrid.append(recentCards);
+      if (typeof window.refreshSongReviewSummaries === "function") {
+        window.refreshSongReviewSummaries();
+      }
+    }
+
+    loadRecentProjects()
+      .catch((error) => {
+        console.error("Could not load recent song projects.", error);
+        document.getElementById("recentProjectsStatus").textContent =
+          "Recent projects are temporarily unavailable. The featured songs are still here.";
+      });
   </script>
   <script src="studioReviews.js"></script>
   <script>

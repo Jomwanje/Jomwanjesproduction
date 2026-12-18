@@ -33,14 +33,31 @@
         </form>
       </section>
       <section class="admin-panel" id="adminDashboard" hidden>
+        <section class="admin-song-section">
+          <h2>Post a recent song</h2>
+          <p>Paste a public YouTube link. The song title and artist channel will be added automatically.</p>
+          <form id="addSongForm">
+            <label for="newSongUrl">YouTube song link</label>
+            <input id="newSongUrl" name="youtube_url" type="url" required placeholder="https://youtu.be/..." autocomplete="url">
+            <button class="btn btn-primary" type="submit">Post song</button>
+            <p class="admin-form-status" id="addSongStatus" role="status" aria-live="polite"></p>
+          </form>
+        </section>
         <div class="admin-toolbar">
-          <h2>New song reviews</h2>
+          <h2>Review management</h2>
           <div class="admin-toolbar-actions">
             <button class="btn btn-white" id="refreshReviews" type="button">Refresh</button>
             <button class="btn btn-white" id="signOutReviews" type="button">Sign out</button>
           </div>
         </div>
-        <div class="admin-review-list" id="adminReviewList"></div>
+        <section class="admin-review-section">
+          <h2>New song reviews</h2>
+          <div class="admin-review-list" id="adminReviewList"></div>
+        </section>
+        <section class="admin-review-section">
+          <h2>Published reviews</h2>
+          <div class="admin-review-list" id="publishedReviewList"></div>
+        </section>
       </section>
     </div>
   </main>

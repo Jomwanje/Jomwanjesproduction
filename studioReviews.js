@@ -209,10 +209,8 @@
     });
   }
 
-  document.querySelectorAll(".song-card").forEach((card) => {
-    const song = studioSongs.find((item) => item.videoId === card.dataset.videoId);
-    if (!song) return;
-
+  function attachSongReviewControls(card, song) {
+    if (card.querySelector(".song-review-summary")) return;
     const summary = document.createElement("div");
     summary.className = "song-review-summary";
     const stars = document.createElement("span");
@@ -226,6 +224,12 @@
     more.addEventListener("click", () => openSongReviews(song));
     summary.append(stars, more);
     card.querySelector(".song-details").append(summary);
+  }
+
+  window.attachSongReviewControls = attachSongReviewControls;
+  document.querySelectorAll(".song-card").forEach((card) => {
+    const song = studioSongs.find((item) => item.videoId === card.dataset.videoId);
+    if (song) attachSongReviewControls(card, song);
   });
 
   ratingChoices.addEventListener("change", (event) => {
@@ -293,6 +297,7 @@
     }
   });
 
+  window.refreshSongReviewSummaries = loadFeedbackForAllSongs;
   loadFeedbackForAllSongs();
 
   async function loadFeedbackForAllSongs() {

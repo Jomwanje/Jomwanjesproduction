@@ -6,6 +6,9 @@
   const signInPanel = document.getElementById("adminSignIn");
   const dashboard = document.getElementById("adminDashboard");
   const reviewList = document.getElementById("adminReviewList");
+  const publishedReviewList = document.getElementById("publishedReviewList");
+  const addSongForm = document.getElementById("addSongForm");
+  const addSongStatus = document.getElementById("addSongStatus");
 
   if (!window.supabase || !window.supabase.createClient) {
     status.textContent = "The secure review service could not load. Please reload this page.";
@@ -34,15 +37,47 @@
     status.textContent = "";
     signInPanel.hidden = true;
     dashboard.hidden = false;
-    await loadPendingReviews();
+    await loadReviews();
   }
 
   function songDetails(videoId) {
     const song = studioSongs.find((item) => item.videoId === videoId);
-    return song ? `${song.title} — ${song.artist}` : "Song review";
+    return song ? `${song.title} — ${song.artist}` : `Recent song (${videoId})`;
   }
 
-  function createReviewCard(review) {
+  function extractYouTubeVideoId(value) {
+    try {
+      const url = new URL(value);
+      if (url.protocol !== "https:") return null;
+      const hostname = url.hostname.toLowerCase().replace(/^www\./, "");
+      let videoId = "";
+      if (hostname === "youtu.be") {
+        videoId = url.pathname.split("/").filter(Boolean)[0] || "";
+      } else if (["youtube.com", "m.youtube.com", "music.youtube.com"].includes(hostname)) {
+        if (url.pathname === "/watch") {
+          videoId = url.searchParams.get("v") || "";
+        } else {
+          const match = url.pathname.match(/^\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})(?:\/|$)/);
+          videoId = match ? match[1] : "";
+        }
+      }
+      return /^[A-Za-z0-9_-]{11}$/.test(videoId) ? videoId : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function trustedArtistUrl(value) {
+    try {
+      const url = new URL(value);
+      const host = url.hostname.toLowerCase().replace(/^www\./, "");
+      return url.protocol === "https:" && host === "youtube.com" ? url.href : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function createReviewCard(review, isPublished) {
     const card = document.createElement("article");
     card.className = "admin-review-card";
 
@@ -66,40 +101,107 @@
     comment.className = "admin-review-comment";
     comment.textContent = review.comment;
 
-    const approve = document.createElement("button");
-    approve.type = "button";
-    approve.className = "btn btn-primary";
-    approve.textContent = "Approve and publish";
-    approve.addEventListener("click", () => approveReview(review, card, approve));
+    const actions = document.createElement("div");
+    actions.className = "admin-review-actions";
+    if (isPublished) {
+      const published = document.createElement("span");
+      published.className = "admin-review-published";
+      published.textContent = "Published";
+      actions.append(published);
+    } else {
+      const approve = document.createElement("button");
+      approve.type = "button";
+      approve.className = "btn btn-primary";
+      approve.textContent = "Approve and publish";
+      approve.addEventListener("click", () => approveReview(review, card, approve));
+      actions.append(approve);
+    }
 
-    card.append(heading, author, testimonial, comment, approve);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "btn btn-danger";
+    remove.textContent = "Delete review";
+    remove.addEventListener("click", () => deleteReview(review, card, remove, isPublished));
+    actions.append(remove);
+
+    card.append(heading, author, testimonial, comment, actions);
     return card;
   }
 
-  async function loadPendingReviews() {
-    reviewList.replaceChildren();
-    status.textContent = "Loading new reviews...";
-    try {
-      const { data: reviews, error } = await database
-        .from("song_reviews")
-        .select("id,video_id,display_name,rating,comment,is_artist,created_at")
-        .eq("approved", false)
-        .order("created_at", { ascending: false })
-        .limit(200);
-      if (error) throw error;
+  function renderReviews(container, reviews, isPublished) {
+    container.replaceChildren();
+    if (!reviews.length) {
+      const empty = document.createElement("p");
+      empty.className = "admin-empty";
+      empty.textContent = isPublished
+        ? "No published reviews yet."
+        : "You’re all caught up. New reviews will appear here.";
+      container.append(empty);
+      return;
+    }
+    reviews.forEach((review) => container.append(createReviewCard(review, isPublished)));
+  }
 
-      if (!reviews.length) {
-        const empty = document.createElement("p");
-        empty.className = "admin-empty";
-        empty.textContent = "You’re all caught up. New reviews will appear here.";
-        reviewList.append(empty);
-      } else {
-        reviews.forEach((review) => reviewList.append(createReviewCard(review)));
-      }
+  async function loadReviews() {
+    reviewList.replaceChildren();
+    publishedReviewList.replaceChildren();
+    status.textContent = "Loading reviews...";
+    try {
+      const [pendingResult, publishedResult] = await Promise.all([
+        database.from("song_reviews")
+          .select("id,video_id,display_name,rating,comment,is_artist,created_at")
+          .eq("approved", false)
+          .order("created_at", { ascending: false })
+          .limit(200),
+        database.from("song_reviews")
+          .select("id,video_id,display_name,rating,comment,is_artist,created_at")
+          .eq("approved", true)
+          .order("created_at", { ascending: false })
+          .limit(200)
+      ]);
+      if (pendingResult.error) throw pendingResult.error;
+      if (publishedResult.error) throw publishedResult.error;
+
+      renderReviews(reviewList, pendingResult.data || [], false);
+      renderReviews(publishedReviewList, publishedResult.data || [], true);
       status.textContent = "";
     } catch (error) {
-      console.error("Could not load pending song reviews.", error);
+      console.error("Could not load song reviews.", error);
       status.textContent = "Could not load reviews. Please refresh and try again.";
+    }
+  }
+
+  async function deleteReview(review, card, button, isPublished) {
+    const confirmed = window.confirm(
+      "Permanently delete this review? It will disappear from the website and its helpful reactions will also be deleted."
+    );
+    if (!confirmed) return;
+
+    button.disabled = true;
+    button.textContent = "Deleting...";
+    status.textContent = "";
+    try {
+      const { data, error } = await database
+        .from("song_reviews")
+        .delete()
+        .eq("id", review.id)
+        .select("id")
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) {
+        status.textContent = "This review was already deleted. Refresh the inbox.";
+        return;
+      }
+      card.remove();
+      const container = isPublished ? publishedReviewList : reviewList;
+      if (!container.children.length) renderReviews(container, [], isPublished);
+      status.textContent = "Review permanently deleted.";
+    } catch (error) {
+      console.error("Could not delete the song review.", error);
+      status.textContent = "Could not delete this review. Please try again.";
+    } finally {
+      button.disabled = false;
+      button.textContent = "Delete review";
     }
   }
 
@@ -121,12 +223,8 @@
         return;
       }
       card.remove();
-      if (!reviewList.children.length) {
-        const empty = document.createElement("p");
-        empty.className = "admin-empty";
-        empty.textContent = "You’re all caught up. New reviews will appear here.";
-        reviewList.append(empty);
-      }
+      if (!reviewList.children.length) renderReviews(reviewList, [], false);
+      publishedReviewList.prepend(createReviewCard(review, true));
       status.textContent = "Review approved and published.";
     } catch (error) {
       console.error("Could not publish the song review.", error);
@@ -158,7 +256,53 @@
     }
   });
 
-  document.getElementById("refreshReviews").addEventListener("click", loadPendingReviews);
+  document.getElementById("refreshReviews").addEventListener("click", loadReviews);
+  addSongForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = addSongForm.querySelector('button[type="submit"]');
+    const videoId = extractYouTubeVideoId(document.getElementById("newSongUrl").value.trim());
+    if (!videoId) {
+      addSongStatus.textContent = "Enter a valid YouTube video link.";
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Adding song...";
+    addSongStatus.textContent = "Getting the song and artist details...";
+    try {
+      const videoUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+      const response = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(videoUrl)}`);
+      if (!response.ok) throw new Error(`Metadata service returned HTTP ${response.status}.`);
+      const metadata = await response.json();
+      const title = typeof metadata.title === "string" ? metadata.title.trim() : "";
+      const artist = typeof metadata.author_name === "string" ? metadata.author_name.trim() : "";
+      if (!title || !artist || title.length > 300 || artist.length > 150) {
+        throw new Error("YouTube did not return valid song and artist details.");
+      }
+
+      const { error } = await database.from("song_projects").insert({
+        video_id: videoId,
+        title,
+        artist,
+        artist_url: trustedArtistUrl(metadata.author_url)
+      });
+      if (error && error.code === "23505") {
+        addSongStatus.textContent = "This song is already in your recent projects.";
+        return;
+      }
+      if (error) throw error;
+
+      addSongForm.reset();
+      addSongStatus.textContent = "Song posted. It will appear first in the Studio song list.";
+    } catch (error) {
+      console.error("Could not post the recent song.", error);
+      addSongStatus.textContent = "Could not add this song. Check that the YouTube video is public, then try again.";
+    } finally {
+      button.disabled = false;
+      button.textContent = "Post song";
+    }
+  });
+
   document.getElementById("signOutReviews").addEventListener("click", async () => {
     try {
       const { error } = await database.auth.signOut();
