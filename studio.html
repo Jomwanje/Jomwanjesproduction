@@ -18,8 +18,47 @@
 
     <section class="song-section">
       <div class="container">
-        <div class="section-head"><span class="section-kicker">Real artists. Real songs.</span><h2>Listen to Songs From Our Online Studio</h2><p>These songs were made with artists recording their vocals remotely. Hover a song to preview it with sound when your browser allows autoplay. Open any song on YouTube to listen, like, share, or subscribe and support the artist.</p></div>
+        <div class="section-head"><span class="section-kicker">Real artists. Real songs.</span><h2>Listen to Songs From Our Online Studio</h2><p>These songs were made with artists recording their vocals remotely. Hover a song to preview it with sound when your browser allows autoplay. Open any song on YouTube to listen, like, share, or subscribe and support the artist. Tap “More &amp; reviews” to listen, read comments, and leave a rating.</p></div>
         <div class="song-grid" id="songGrid" aria-live="polite"></div>
+        <p class="review-load-status" id="reviewLoadStatus" role="status" aria-live="polite"></p>
+        <dialog class="song-review-dialog" id="songReviewDialog" aria-labelledby="reviewSongTitle">
+          <div class="review-dialog-shell">
+            <header class="review-dialog-header">
+              <div><span class="section-kicker">Song feedback</span><h2 id="reviewSongTitle"></h2><div class="review-average" id="reviewAverage"></div></div>
+              <button class="review-close" id="closeReviews" type="button" aria-label="Close reviews">×</button>
+            </header>
+            <div class="review-dialog-layout">
+              <div class="review-list-column">
+                <div class="review-video"><iframe id="reviewVideo" title="Listen to this song on YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+                <h3>Listener comments &amp; artist testimonials</h3>
+                <div class="review-list" id="reviewList"></div>
+              </div>
+              <div class="review-form-column">
+                <h3>Rate this song</h3>
+                <p>Share your rating and comment about this song.</p>
+                <div class="review-status" id="reviewStatus" role="status" aria-live="polite"></div>
+                <form id="songReviewForm">
+                  <label for="reviewName">Your name *</label>
+                  <input id="reviewName" name="display_name" maxlength="80" required autocomplete="name">
+                  <fieldset class="rating-fieldset">
+                    <legend>Your star rating *</legend>
+                    <div class="rating-choices" id="ratingChoices">
+                      <label><input type="radio" name="rating" value="1" aria-label="1 star" required><span aria-hidden="true">★</span></label>
+                      <label><input type="radio" name="rating" value="2" aria-label="2 stars"><span aria-hidden="true">★</span></label>
+                      <label><input type="radio" name="rating" value="3" aria-label="3 stars"><span aria-hidden="true">★</span></label>
+                      <label><input type="radio" name="rating" value="4" aria-label="4 stars"><span aria-hidden="true">★</span></label>
+                      <label><input type="radio" name="rating" value="5" aria-label="5 stars"><span aria-hidden="true">★</span></label>
+                    </div>
+                  </fieldset>
+                  <label for="reviewComment">Your comment *</label>
+                  <textarea id="reviewComment" name="comment" rows="4" maxlength="1000" required></textarea>
+                  <label class="artist-testimonial"><input type="checkbox" name="is_artist" value="true"> I am the artist sharing a testimonial</label>
+                  <button class="btn btn-primary" type="submit">Post</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </dialog>
       </div>
     </section>
 
@@ -64,10 +103,22 @@
 
     <section class="white"><div class="container"><div class="section-head"><span class="section-kicker">Studio FAQ</span><h2>Frequently Asked Questions</h2></div><div class="faq-list"><details class="faq"><summary>Do I need to be a professional singer?</summary><p>No, I will tune and clean your voice.</p></details><details class="faq"><summary>What if I don't have lyrics?</summary><p>I can help you write them.</p></details><details class="faq"><summary>How do I pay?</summary><p>I confirm payment details on WhatsApp. A 50% deposit is required before I begin production.</p></details><details class="faq"><summary>How long?</summary><p>Audio 2-3 days.</p></details><details class="faq"><summary>I am in USA, can I record?</summary><p>Yes! Record here on the website, send me your voice, I will mix and send back your finished song by email.</p></details></div></div></section>
   </main>
+  <iframe name="reviewNotificationFrame" title="Email notification" hidden></iframe>
+  <form id="reviewNotificationForm" action="https://formsubmit.co/077798d991f0b00ca9a23270328113aa" method="POST" target="reviewNotificationFrame" hidden aria-hidden="true">
+    <input type="hidden" name="_subject" value="New song review awaiting approval">
+    <input type="hidden" name="_template" value="table">
+    <input type="hidden" name="_captcha" value="false">
+    <input type="hidden" name="Song">
+    <input type="hidden" name="Reviewer">
+    <input type="hidden" name="Rating">
+    <input type="hidden" name="Artist testimonial">
+    <input type="hidden" name="Comment">
+  </form>
   <footer class="footer"><div class="container footer-grid"><div><h3>Jomwanje's Productions</h3><p>Online music production worldwide.</p></div><div><h3>Email</h3><p><a href="mailto:jomwanjegachui@gmail.com">jomwanjegachui@gmail.com</a></p></div><div><h3>WhatsApp</h3><p><a href="https://wa.me/254717065073">+254 717 065073</a></p></div></div><div class="container footer-bottom">&copy; <span data-current-year></span> Jomwanje's Productions</div></footer>
   <a class="floating-wa" href="https://wa.me/254717065073?text=Hi%20Jomwanje%27s%2C%20I%20want%20to%20record%20a%20song%20online" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">W</a>
   <script src="studioSongs.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="script.js"></script>
   <script>
     const songGrid = document.getElementById("songGrid");
@@ -136,6 +187,7 @@
       card.addEventListener("pointerleave", stopPreview);
     });
   </script>
+  <script src="studioReviews.js"></script>
   <script>
     const recorderEl=document.getElementById("recorder"), recordBtn=document.getElementById("recordBtn"), stopBtn=document.getElementById("stopBtn"), playBtn=document.getElementById("playBtn"), rerecordBtn=document.getElementById("rerecordBtn"), timerEl=document.getElementById("timer"), statusEl=document.getElementById("recorderStatus"), fileSize=document.getElementById("fileSize"), player=document.getElementById("audioPlayer"), voiceFile=document.getElementById("voiceFile"), form=document.getElementById("studioForm");
     let mediaRecorder, chunks=[], stream, timer, seconds=0, mp3Url="", mp3Blob=null;

@@ -54,8 +54,6 @@ button, input, textarea, select { font: inherit; }
 .hero-slide.is-active { opacity: 1; transform: scale(1); pointer-events: auto; }
 .hero-slide::after { content: ""; position: absolute; inset: 30% 0 0; background: linear-gradient(transparent, rgba(7,20,52,.88)); }
 .hero-slide img { width: 100%; height: 100%; object-fit: cover; }
-.showcase-offers { position: absolute; z-index: 3; top: 20px; left: 20px; right: 20px; display: flex; flex-wrap: wrap; gap: 8px; }
-.showcase-offers span { padding: 7px 11px; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; background: rgba(7,20,52,.68); color: white; font-size: .76rem; font-weight: 800; backdrop-filter: blur(8px); }
 .slide-caption { position: absolute; z-index: 1; left: 24px; right: 24px; bottom: 58px; color: white; display: grid; gap: 5px; }
 .slide-caption span { color: #ffe082; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; font-size: .76rem; }
 .slide-caption strong { font-family: "Poppins", sans-serif; font-size: clamp(1.25rem, 2.2vw, 1.8rem); line-height: 1.2; }
@@ -193,6 +191,48 @@ section { padding: 76px 0; }
 .song-details h3 { margin: 0 0 8px; color: var(--navy); font-family: "Poppins", sans-serif; font-size: 1.14rem; line-height: 1.3; }
 .song-credit, .song-produced { margin: 5px 0; color: var(--muted); font-size: .84rem; }
 .song-produced { color: #4a3b78; font-weight: 700; }
+.song-review-summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 15px; padding-top: 13px; border-top: 1px solid #eee9f6; }
+.review-load-status { min-height: 0; margin: 0; text-align: center; color: var(--muted); font-size: .85rem; }
+.song-review-stars, .review-stars, .review-average-stars { color: #e8a900; letter-spacing: .08em; white-space: nowrap; }
+.song-review-stars { font-size: 1.15rem; }
+.song-more-button { border: 0; border-radius: 999px; padding: 8px 12px; background: #f2edff; color: var(--purple); font-weight: 800; cursor: pointer; }
+.song-more-button:hover, .song-more-button:focus-visible { background: #e6dcff; }
+.song-review-dialog { width: min(1050px, calc(100vw - 28px)); max-width: none; max-height: calc(100vh - 28px); padding: 0; border: 0; border-radius: 22px; color: var(--ink); box-shadow: 0 28px 80px rgba(17, 15, 44, .35); }
+.song-review-dialog::backdrop { background: rgba(15, 12, 35, .72); backdrop-filter: blur(4px); }
+.review-dialog-shell { padding: 24px; }
+.review-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding-bottom: 18px; border-bottom: 1px solid #eee9f6; }
+.review-dialog-header h2 { margin: 5px 0; color: var(--navy); font-family: "Poppins", sans-serif; font-size: clamp(1.35rem, 3vw, 2rem); }
+.review-average { color: var(--muted); font-size: .82rem; }
+.review-average-stars { font-size: 1.15rem; }
+.review-close { flex: 0 0 auto; width: 42px; height: 42px; border: 0; border-radius: 50%; background: #f2edff; color: var(--purple); font-size: 1.8rem; cursor: pointer; }
+.review-dialog-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr); gap: 26px; padding-top: 20px; }
+.review-list-column h3, .review-form-column h3 { margin: 0 0 12px; color: var(--navy); font-family: "Poppins", sans-serif; }
+.review-video { aspect-ratio: 16 / 9; margin-bottom: 18px; overflow: hidden; border-radius: 14px; background: #140f27; }
+.review-video iframe { width: 100%; height: 100%; border: 0; }
+.review-list { display: grid; gap: 12px; max-height: 42vh; overflow-y: auto; padding-right: 5px; }
+.review-empty { padding: 16px; border: 1px dashed #d7ceec; border-radius: 14px; color: var(--muted); }
+.review-item { padding: 15px; border: 1px solid #eee9f6; border-radius: 14px; background: #fcfbff; }
+.review-item-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.review-item-name { color: var(--navy); font-weight: 800; }
+.review-item-date { color: var(--muted); font-size: .75rem; }
+.review-badge { display: inline-block; margin: 7px 0 0; padding: 3px 8px; border-radius: 999px; background: #fff3cc; color: #745400; font-size: .7rem; font-weight: 800; }
+.review-item-comment { margin: 10px 0; color: #41475a; white-space: pre-wrap; overflow-wrap: anywhere; }
+.review-helpful { border: 1px solid #ded5f2; border-radius: 999px; padding: 6px 10px; background: white; color: var(--purple); font-weight: 800; cursor: pointer; }
+.review-helpful:disabled { cursor: default; opacity: .7; }
+.review-form-column { align-self: start; padding: 20px; border: 1px solid #eee9f6; border-radius: 16px; background: #faf8ff; }
+.review-form-column > p { margin: 0 0 12px; color: var(--muted); font-size: .88rem; }
+.review-status { min-height: 22px; margin: 8px 0; color: #5a378b; font-size: .85rem; font-weight: 700; }
+.review-form-column form > label:not(.artist-testimonial), .rating-fieldset legend { display: block; margin: 12px 0 5px; color: var(--navy); font-weight: 800; }
+.review-form-column input:not([type="radio"]):not([type="checkbox"]), .review-form-column textarea { width: 100%; border: 1px solid #dcd7e8; border-radius: 10px; padding: 10px 12px; background: white; color: var(--ink); font: inherit; }
+.rating-fieldset { margin: 10px 0; padding: 0; border: 0; }
+.rating-choices { display: flex; gap: 3px; }
+.rating-choices label { display: inline-grid; position: relative; place-items: center; padding: 1px; color: #c8c3d1; font-size: 2rem; cursor: pointer; }
+.rating-choices input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.rating-choices label.is-selected { color: #e8a900; }
+.rating-choices label:focus-within { outline: 2px solid var(--purple); outline-offset: 2px; border-radius: 4px; }
+.artist-testimonial { display: flex; align-items: center; gap: 8px; margin: 14px 0; color: #41475a; font-size: .88rem; }
+.artist-testimonial input { accent-color: var(--purple); }
+.review-form-column .btn { width: 100%; }
 
 .recorder { background: #f7f6ff; border: 2px dashed #cfc4f6; border-radius: 16px; padding: 20px; text-align: center; }
 .recorder-status { font-weight: 800; color: var(--purple); min-height: 24px; }
@@ -244,12 +284,13 @@ section { padding: 76px 0; }
   .hero-actions .btn { width: auto; min-height: 44px; padding: 9px 10px; font-size: .84rem; }
   .hero-actions .btn:first-child { grid-column: 1 / -1; }
   .hero-showcase { height: min(34vh, 280px); min-height: 210px; border-width: 5px; border-radius: 20px; }
-  .showcase-offers { top: 12px; left: 12px; right: 12px; gap: 6px; }
-  .showcase-offers span { padding: 6px 9px; font-size: .66rem; }
   .slide-caption { left: 16px; right: 16px; bottom: 48px; }
   .slide-caption strong { font-size: 1.25rem; }
   .slide-controls { left: 16px; bottom: 18px; }
   .info-grid, .cards-grid, .badge-grid, .pricing-grid, .process, .project-grid, .studio-grid, .song-grid, .form-grid, .package-options { grid-template-columns: 1fr; }
+  .review-dialog-shell { padding: 17px; }
+  .review-dialog-layout { grid-template-columns: 1fr; gap: 18px; }
+  .review-list { max-height: 34vh; }
   .section-head h2, .content-section h2 { font-size: 2rem; }
   .project-preview { height: 220px; }
   .footer-grid { grid-template-columns: 1fr; }
