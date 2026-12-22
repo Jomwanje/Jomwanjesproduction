@@ -8,6 +8,7 @@ const SHELL_FILES = [
   "./style.css",
   "./assets/logo.jpg",
   "./assets/favicon.png",
+  "./assets/client-referral-rewards.jpg",
   "./assets/app-icon-192.png",
   "./assets/app-icon-512.png"
 ];
