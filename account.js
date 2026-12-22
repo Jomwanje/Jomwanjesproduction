@@ -23,6 +23,7 @@
   const messageFileInput = document.getElementById("messageFile");
   const messageRecordingStatus = document.getElementById("messageRecordingStatus");
   const messageAudioPreview = document.getElementById("messageAudioPreview");
+  const referralCodeInput = document.getElementById("referralCodeInput");
 
   let database;
   let session = null;
@@ -115,6 +116,7 @@
   function setWorkspaceVisible(visible) {
     authPanel.hidden = visible;
     workspace.hidden = !visible;
+    document.body.classList.toggle("has-client-session", visible);
     topSignOutButton.hidden = !visible;
     document.getElementById("heroCreateAccount").hidden = visible;
     document.getElementById("heroSignIn").hidden = visible;
@@ -152,6 +154,7 @@
 
     isOwner = (currentUser.email || "").toLowerCase() === OWNER_EMAIL;
     setWorkspaceVisible(true);
+    workspace.classList.toggle("is-owner", isOwner);
     const pushConfigured = Boolean(config?.vapidPublicKey);
     notificationButton.disabled = !pushConfigured;
     notificationButton.textContent = pushConfigured
@@ -167,6 +170,13 @@
       ? "Client conversations"
       : "Your chats";
     document.getElementById("profileCard").hidden = isOwner;
+    const referralNavLink = document.getElementById("referralNavLink");
+    referralNavLink.href = isOwner ? "#referralAdminCard" : "#profileCard";
+    document.getElementById("workspaceReferralNavLabel").textContent = isOwner
+      ? "Payout reviews"
+      : "Referral rewards";
+    document.getElementById("workspaceReferralStats").hidden = isOwner;
+    document.getElementById("workspaceBalanceStats").hidden = isOwner;
     document.getElementById("notificationButton").hidden = isOwner;
     document.getElementById("referralAdminCard").hidden = !isOwner;
     await loadProfileAndReferrals();
@@ -231,6 +241,8 @@
     const activeByUser = new Map(earnings.map((row) => [row.referred_user_id, row]));
     document.getElementById("referralActiveCount").textContent = String(earnings.length);
     document.getElementById("referralBalance").textContent = formatReferralAmount(availableBalance);
+    document.getElementById("workspaceReferralCount").textContent = String(earnings.length);
+    document.getElementById("workspaceReferralBalance").textContent = formatReferralAmount(availableBalance);
     const amountInput = document.getElementById("referralRequestForm").elements.namedItem("amount");
     amountInput.max = availableBalance.toFixed(2);
     document.getElementById("referralRequestForm").querySelector('button[type="submit"]').disabled =
@@ -363,6 +375,7 @@
       .order("updated_at", { ascending: false });
     if (error) throw error;
     conversations = data || [];
+    document.getElementById("workspaceConversationCount").textContent = String(conversations.length);
     const names = new Map();
     if (isOwner && conversations.length) {
       const clientIds = [...new Set(conversations.map((item) => item.client_id))];
@@ -1582,6 +1595,14 @@
       });
     });
     document.getElementById("copyReferralLink").addEventListener("click", copyReferralLink);
+    document.querySelectorAll(".workspace-nav-link[href^='#']").forEach((link) => {
+      link.addEventListener("click", () => {
+        document.querySelectorAll(".workspace-nav-link").forEach((navLink) => {
+          navLink.removeAttribute("aria-current");
+        });
+        link.setAttribute("aria-current", "page");
+      });
+    });
     document.getElementById("newConversationButton").addEventListener("click", () => {
       const card = document.getElementById("newConversationCard");
       newConversationFormOpen = card.hidden;
@@ -1642,9 +1663,14 @@
   });
   setUpInstallPrompt();
   document.addEventListener("DOMContentLoaded", () => {
-    if (referralCodeFromUrl()) {
-      document.getElementById("referralCodeInput").value = referralCodeFromUrl();
-      saveReferralCode(referralCodeFromUrl());
+    const referralCode = referralCodeFromUrl();
+    if (referralCode) {
+      referralCodeInput.value = referralCode;
+      referralCodeInput.readOnly = true;
+      document.getElementById("referralCodeLabelText").textContent = "Referral code from your invitation";
+      document.getElementById("referralCodeHelp").hidden = false;
+      document.getElementById("referralInviteBanner").hidden = false;
+      saveReferralCode(referralCode);
     }
     initializePortal().catch((error) => {
       console.error("Could not initialize the client portal.", error);

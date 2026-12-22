@@ -10,6 +10,20 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Client Account | Jomwanje's Productions</title>
   <meta name="description" content="Create a secure client account to discuss your project, share files, track payments and receive replies from Jomwanje's Productions.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Client Referral Rewards | Jomwanje's Productions">
+  <meta property="og:description" content="Refer 6 active clients and earn KSh 3,000. Earn KSh 500 for each client after their full payment is verified.">
+  <meta property="og:url" content="https://jomwanje.github.io/Jomwanjesproduction/account.html">
+  <meta property="og:image" content="https://jomwanje.github.io/Jomwanjesproduction/assets/client-referral-rewards.jpg">
+  <meta property="og:image:secure_url" content="https://jomwanje.github.io/Jomwanjesproduction/assets/client-referral-rewards.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="720">
+  <meta property="og:image:height" content="960">
+  <meta property="og:image:alt" content="Refer 6 active clients and earn KSh 3,000: KSh 500 for each referred client after verified full payment, paid to M-Pesa or kept as service credit.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Client Referral Rewards | Jomwanje's Productions">
+  <meta name="twitter:description" content="Refer 6 active clients and earn KSh 3,000. Earn KSh 500 for each client after their full payment is verified.">
+  <meta name="twitter:image" content="https://jomwanje.github.io/Jomwanjesproduction/assets/client-referral-rewards.jpg">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/favicon.png">
@@ -55,6 +69,15 @@
     </section>
     <section class="account-content">
       <div class="container">
+        <section id="referralInviteBanner" class="account-card referral-invite-banner" aria-labelledby="referralInviteTitle" hidden>
+          <div>
+            <span class="account-kicker">Client referral rewards</span>
+            <h2 id="referralInviteTitle">You’ve been invited to Jomwanje’s Productions</h2>
+            <p class="account-muted">Create your free client account using this referral link. Your inviter earns KSh 500 after your full payment is verified.</p>
+            <a class="btn btn-purple" href="#signUpForm">Continue to sign up</a>
+          </div>
+          <img src="assets/client-referral-rewards.jpg" alt="Refer 6 active clients and earn KSh 3,000. Each client earns KSh 500 after verified full payment, redeemable through M-Pesa or service credit." width="720" height="960" fetchpriority="high">
+        </section>
         <p id="accountStatus" class="account-status" role="status" aria-live="polite"></p>
         <section id="authPanel" class="account-card" aria-labelledby="authTitle">
           <h2 id="authTitle">Sign in or create an account</h2>
@@ -72,7 +95,7 @@
               <label>Your name<input name="display_name" autocomplete="name" minlength="2" maxlength="80" required></label>
               <label>Email<input name="email" type="email" autocomplete="email" required></label>
               <label>Password<input name="password" type="password" autocomplete="new-password" minlength="10" required></label>
-              <label>Referral code (optional)<input id="referralCodeInput" name="referral_code" maxlength="20" autocomplete="off"></label>
+              <label class="referral-code-field"><span id="referralCodeLabelText">Referral code (optional)</span><input id="referralCodeInput" name="referral_code" maxlength="20" autocomplete="off"><small id="referralCodeHelp" hidden>Added automatically from your invitation link and locked.</small></label>
               <button class="btn btn-primary" type="submit">Create account</button>
             </form>
           </div>
@@ -90,17 +113,55 @@
           </form>
         </section>
 
-        <div id="workspace" hidden>
-          <section class="account-card account-toolbar">
-            <div>
-              <h2 id="welcomeTitle">Your workspace</h2>
-              <p id="signedInEmail" class="account-muted"></p>
+        <div id="workspace" class="workspace-app" hidden>
+          <aside class="workspace-sidebar">
+            <div class="workspace-sidebar-brand">
+              <span class="workspace-brand-mark" aria-hidden="true">JP</span>
+              <span><strong>Jomwanje’s</strong><small>CLIENT WORKSPACE</small></span>
             </div>
-            <div class="account-actions">
-              <button id="notificationButton" class="btn btn-outline-dark" type="button">Enable reply notifications</button>
+            <p class="workspace-nav-label">WORKSPACE</p>
+            <nav class="workspace-nav" aria-label="Client workspace navigation">
+              <a class="workspace-nav-link" href="#workspaceDashboard" aria-current="page"><span class="workspace-nav-index" aria-hidden="true">01</span>Dashboard</a>
+              <a class="workspace-nav-link" href="#workspaceMessages"><span class="workspace-nav-index" aria-hidden="true">02</span>Inbox &amp; projects</a>
+              <a id="referralNavLink" class="workspace-nav-link" href="#profileCard"><span class="workspace-nav-index" aria-hidden="true">03</span><span id="workspaceReferralNavLabel">Referral rewards</span></a>
+              <a class="workspace-nav-link" href="contact.html"><span class="workspace-nav-index" aria-hidden="true">04</span>Get support</a>
+            </nav>
+            <div class="workspace-sidebar-footer">
+              <span class="workspace-secure-mark" aria-hidden="true">✓</span>
+              <span><strong>Private &amp; secure</strong><small>Your project stays in your workspace</small></span>
             </div>
-            <p id="notificationSetupHint" class="account-muted notification-setup-hint" hidden>Reply notifications are not configured yet. Messages will still appear in your inbox. <a href="https://github.com/Jomwanje/Jomwanjesproduction/blob/main/supabase/README.md#set-up-reply-push-notifications-vapid" target="_blank" rel="noopener noreferrer">See the site-owner setup steps</a>.</p>
-          </section>
+          </aside>
+          <div class="workspace-main">
+            <section id="workspaceDashboard" class="workspace-dashboard">
+              <section class="account-card account-toolbar">
+                <div>
+                  <span class="workspace-eyebrow">YOUR CLIENT DASHBOARD</span>
+                  <h2 id="welcomeTitle">Your workspace</h2>
+                  <p id="signedInEmail" class="account-muted"></p>
+                </div>
+                <div class="account-actions">
+                  <button id="notificationButton" class="btn btn-outline-dark" type="button">Enable reply notifications</button>
+                </div>
+                <p id="notificationSetupHint" class="account-muted notification-setup-hint" hidden>Reply notifications are not configured yet. Messages will still appear in your inbox. <a href="https://github.com/Jomwanje/Jomwanjesproduction/blob/main/supabase/README.md#set-up-reply-push-notifications-vapid" target="_blank" rel="noopener noreferrer">See the site-owner setup steps</a>.</p>
+              </section>
+              <div class="workspace-stat-grid">
+                <a class="workspace-stat-card workspace-stat-conversations" href="#workspaceMessages">
+                  <span class="workspace-stat-label">Conversations</span>
+                  <strong id="workspaceConversationCount">0</strong>
+                  <span class="workspace-stat-caption">Your project chats</span>
+                </a>
+                <a id="workspaceReferralStats" class="workspace-stat-card workspace-stat-referrals" href="#profileCard">
+                  <span class="workspace-stat-label">Active referrals</span>
+                  <strong id="workspaceReferralCount">0</strong>
+                  <span class="workspace-stat-caption">Clients with verified payments</span>
+                </a>
+                <a id="workspaceBalanceStats" class="workspace-stat-card workspace-stat-balance" href="#profileCard">
+                  <span class="workspace-stat-label">Available rewards</span>
+                  <strong id="workspaceReferralBalance">KSh 0</strong>
+                  <span class="workspace-stat-caption">Request M-Pesa or use as credit</span>
+                </a>
+              </div>
+            </section>
 
           <section id="newConversationCard" class="account-card" hidden>
             <h2>Start a conversation</h2>
@@ -112,7 +173,7 @@
             </form>
           </section>
 
-          <section class="workspace-grid">
+          <section id="workspaceMessages" class="workspace-grid">
             <aside class="account-card conversation-sidebar">
               <div class="conversation-sidebar-heading">
                 <h2 id="conversationListTitle">Your chats</h2>
@@ -222,6 +283,7 @@
             <div id="referralAdminQueue" class="referral-admin-queue"></div>
           </section>
           <p class="storage-notice">Large file uploads use resumable transfer. The maximum is configured at 1 GB per file; actual upload availability depends on the Supabase storage plan and project limits.</p>
+          </div>
         </div>
       </div>
     </section>
