@@ -34,11 +34,11 @@
     <section class="account-hero">
       <div class="container">
         <span class="account-kicker">Private client workspace</span>
-        <h1>Your project, all in one place</h1>
-        <p>Start a private conversation, share lyrics and project files, get a written quote, and follow payment updates from one workspace.</p>
+        <h1 id="accountHeroTitle">Your project, all in one place</h1>
+        <p id="accountHeroDescription">Start a private conversation, share lyrics and project files, get a written quote, and follow payment updates from one workspace.</p>
         <div class="account-hero-actions">
-          <a class="btn btn-primary" href="#signUpForm">Create your free account</a>
-          <a class="btn btn-white" href="#signInForm">Sign in to your workspace</a>
+          <a id="heroCreateAccount" class="btn btn-primary" href="#signUpForm">Create your free account</a>
+          <a id="heroSignIn" class="btn btn-white" href="#signInForm">Sign in to your workspace</a>
           <button id="installAppButton" class="btn btn-outline" type="button">Install on this device</button>
         </div>
         <p class="account-hero-note">Private project messages · Secure file sharing · Clear project updates</p>
@@ -93,17 +93,7 @@
             <p id="notificationSetupHint" class="account-muted notification-setup-hint" hidden>Reply notifications are not configured yet. Messages will still appear in your inbox. <a href="https://github.com/Jomwanje/Jomwanjesproduction/blob/main/supabase/README.md#set-up-reply-push-notifications-vapid" target="_blank" rel="noopener noreferrer">See the site-owner setup steps</a>.</p>
           </section>
 
-          <section id="profileCard" class="account-card referral-card">
-            <div>
-              <h2>Your referral link</h2>
-              <p class="account-muted">Earn 1 point after a referred client’s first project has a verified 50% deposit. Points have no cash value or redemption until a reward policy is announced.</p>
-              <label class="referral-link-label">Share this link<input id="referralLink" readonly></label>
-              <button id="copyReferralLink" class="btn btn-outline-dark" type="button">Copy referral link</button>
-            </div>
-            <div class="referral-points"><strong id="referralPoints">0</strong><span>referral points</span></div>
-          </section>
-
-          <section id="newConversationCard" class="account-card">
+          <section id="newConversationCard" class="account-card" hidden>
             <h2>Start a conversation</h2>
             <p class="account-muted">Tell us what you need. We’ll reply here with questions or a written quote.</p>
             <form id="newConversationForm" class="account-form">
@@ -115,17 +105,23 @@
 
           <section class="workspace-grid">
             <aside class="account-card conversation-sidebar">
-              <h2 id="conversationListTitle">Your conversations</h2>
+              <div class="conversation-sidebar-heading">
+                <h2 id="conversationListTitle">Your chats</h2>
+                <button id="newConversationButton" class="btn btn-outline-dark" type="button" aria-controls="newConversationCard" aria-expanded="false" hidden>New conversation</button>
+              </div>
               <div id="conversationList" class="conversation-list"></div>
             </aside>
             <section class="account-card conversation-workspace" aria-label="Selected conversation">
               <div id="noConversation" class="empty-workspace">
-                <h2>Select a conversation</h2>
-                <p>Your messages and project files will appear here.</p>
+                <h2>Let’s talk about your next project</h2>
+                <p>Choose a chat or start a conversation. We’ll reply here with updates, quotes and answers.</p>
               </div>
               <div id="conversationPanel" hidden>
                 <div class="conversation-heading">
-                  <div><h2 id="conversationTitle"></h2><p id="conversationMeta" class="account-muted"></p></div>
+                  <div class="conversation-contact">
+                    <span class="conversation-avatar" aria-hidden="true">JP</span>
+                    <div><h2 id="conversationTitle"></h2><p id="conversationMeta" class="account-muted"></p></div>
+                  </div>
                   <span id="conversationStatus" class="status-pill"></span>
                 </div>
                 <div id="quotePanel" class="quote-panel" hidden>
@@ -155,10 +151,10 @@
                   <div id="paymentHistory" class="payment-history"></div>
                   <div id="adminPaymentQueue" class="admin-payment-queue" hidden></div>
                 </div>
-                <div id="messageList" class="message-list" aria-live="polite"></div>
+                <div id="messageList" class="message-list" role="log" aria-label="Conversation messages" aria-live="polite"></div>
                 <form id="messageForm" class="message-form">
                   <label for="messageBody">Message</label>
-                  <textarea id="messageBody" name="body" rows="3" maxlength="6000" placeholder="Write a message, share lyrics or ask a question. Press Enter to send; Shift+Enter for a new line."></textarea>
+                  <textarea id="messageBody" name="body" rows="3" maxlength="6000" placeholder="Message Jomwanje’s Productions… Press Enter to send; Shift+Enter for a new line."></textarea>
                   <div class="message-audio-tools">
                     <div class="message-audio-actions">
                       <button id="recordMessageButton" class="btn btn-outline-dark" type="button">Record audio</button>
@@ -170,10 +166,51 @@
                   </div>
                   <label class="file-picker">Attach a file (up to 1 GB)<input id="messageFile" name="file" type="file"><span id="fileStatus" class="account-muted">Files are stored privately and shared only with the conversation participants.</span></label>
                   <progress id="uploadProgress" max="100" value="0" hidden></progress>
-                  <button class="btn btn-purple" type="submit">Send message</button>
+                  <div class="message-send-row"><span>Private chat · Your messages stay in this workspace</span><button class="btn btn-purple" type="submit">Send message</button></div>
                 </form>
               </div>
             </section>
+          </section>
+          <section id="profileCard" class="account-card referral-card">
+            <div>
+              <h2>Invite clients. Earn KSh 500 each.</h2>
+              <p class="account-muted">An invite becomes active when they fully pay any order, including music or web design. Earn KSh 500 once per active client. Withdraw your balance through M-Pesa, or keep it for service credit. Six active clients earn KSh 3,000.</p>
+              <label class="referral-link-label">Share this link<input id="referralLink" readonly></label>
+              <button id="copyReferralLink" class="btn btn-outline-dark" type="button">Copy referral link</button>
+            </div>
+            <div class="referral-wallet">
+              <div class="referral-points"><strong id="referralActiveCount">0</strong><span>active clients</span></div>
+              <div class="referral-balance"><span>Available balance</span><strong id="referralBalance">KSh 0</strong></div>
+            </div>
+            <section class="referral-details" aria-labelledby="referralActivityTitle">
+              <h3 id="referralActivityTitle">Invite activity</h3>
+              <p class="account-muted">Pending invites become active after their full order payment is verified. Each client can earn you KSh 500 once.</p>
+              <div id="referralActivity" class="referral-activity"></div>
+            </section>
+            <section class="referral-details" aria-labelledby="referralRequestTitle">
+              <h3 id="referralRequestTitle">Withdraw or use your balance</h3>
+              <form id="referralRequestForm" class="referral-request-form">
+                <label>Amount (KSh)<input name="amount" type="number" min="1" step="0.01" required></label>
+                <label>Choose how to use it
+                  <select name="request_type" required>
+                    <option value="payout">Request M-Pesa payout</option>
+                    <option value="service_credit">Apply to a quoted order</option>
+                  </select>
+                </label>
+                <label id="referralPhoneField">M-Pesa phone number<input name="payout_phone" type="tel" autocomplete="tel" placeholder="e.g. 07XXXXXXXX"></label>
+                <label id="referralOrderField" hidden>Quoted order
+                  <select name="conversation_id"></select>
+                </label>
+                <button class="btn btn-purple" type="submit">Submit request</button>
+              </form>
+              <p class="account-muted">M-Pesa payouts are reviewed and sent by the company. Order credit is applied to the selected KSh quote after review.</p>
+              <div id="referralRequestHistory" class="referral-request-history"></div>
+            </section>
+          </section>
+          <section id="referralAdminCard" class="account-card referral-admin-card" hidden>
+            <h2>Referral reward requests</h2>
+            <p class="account-muted">Review M-Pesa payouts and service-credit requests. Record the M-Pesa transaction reference when marking a payout as paid.</p>
+            <div id="referralAdminQueue" class="referral-admin-queue"></div>
           </section>
           <p class="storage-notice">Large file uploads use resumable transfer. The maximum is configured at 1 GB per file; actual upload availability depends on the Supabase storage plan and project limits.</p>
         </div>

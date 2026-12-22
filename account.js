@@ -29,6 +29,7 @@
   let currentUser = null;
   let selectedConversation = null;
   let renderedUserId = null;
+  let newConversationFormOpen = false;
   let conversations = [];
   let conversationChannel = null;
   let messageChannel = null;
@@ -97,6 +98,12 @@
     }).format(Number(amount));
   }
 
+  function formatReferralAmount(amount) {
+    return `KSh ${new Intl.NumberFormat(undefined, {
+      maximumFractionDigits: 2
+    }).format(Number(amount))}`;
+  }
+
   function appendText(parent, tag, className, text) {
     const element = document.createElement(tag);
     if (className) element.className = className;
@@ -109,6 +116,14 @@
     authPanel.hidden = visible;
     workspace.hidden = !visible;
     topSignOutButton.hidden = !visible;
+    document.getElementById("heroCreateAccount").hidden = visible;
+    document.getElementById("heroSignIn").hidden = visible;
+    document.getElementById("accountHeroTitle").textContent = visible
+      ? "Chat with Jomwanje’s Productions"
+      : "Your project, all in one place";
+    document.getElementById("accountHeroDescription").textContent = visible
+      ? "Questions, project updates, music files and quotes—all in one private conversation. Send a message and we’ll reply here."
+      : "Start a private conversation, share lyrics and project files, get a written quote, and follow payment updates from one workspace.";
   }
 
   async function showSession(nextSession) {
@@ -150,19 +165,22 @@
     document.getElementById("newConversationCard").hidden = isOwner;
     document.getElementById("conversationListTitle").textContent = isOwner
       ? "Client conversations"
-      : "Your conversations";
+      : "Your chats";
     document.getElementById("profileCard").hidden = isOwner;
     document.getElementById("notificationButton").hidden = isOwner;
+    document.getElementById("referralAdminCard").hidden = !isOwner;
     await loadProfileAndReferrals();
     await loadConversations();
+    configureReferralRequestForm();
     await applyReferralCode();
+    if (isOwner) await loadReferralAdminQueue();
     await setupRealtime();
     const requestedConversation = new URLSearchParams(window.location.search).get("conversation");
     if (requestedConversation && conversations.some((item) => item.id === requestedConversation)) {
       await selectConversation(requestedConversation);
     } else if (selectedConversation && conversations.some((item) => item.id === selectedConversation.id)) {
       await selectConversation(selectedConversation.id);
-    } else if (conversations.length && isOwner) {
+    } else if (conversations.length) {
       await selectConversation(conversations[0].id);
     }
   }
@@ -183,13 +201,134 @@
     shareUrl.searchParams.set("ref", profile.referral_code);
     document.getElementById("referralLink").value = shareUrl.href;
 
-    const { data: points, error: pointsError } = await database
-      .from("client_referral_points")
-      .select("points")
-      .eq("user_id", currentUser.id);
-    if (pointsError) throw pointsError;
-    document.getElementById("referralPoints").textContent =
-      String((points || []).reduce((total, row) => total + row.points, 0));
+    const [invitesResult, earningsResult, requestsResult] = await Promise.all([
+      database
+        .from("client_profiles")
+        .select("user_id,display_name,created_at")
+        .eq("referred_by", currentUser.id)
+        .order("created_at", { ascending: false }),
+      database
+        .from("client_referral_earnings")
+        .select("referred_user_id,amount,created_at")
+        .eq("user_id", currentUser.id),
+      database
+        .from("client_referral_requests")
+        .select("id,amount,request_type,payout_phone,status,payment_reference,created_at")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false })
+    ]);
+    if (invitesResult.error) throw invitesResult.error;
+    if (earningsResult.error) throw earningsResult.error;
+    if (requestsResult.error) throw requestsResult.error;
+
+    const earnings = earningsResult.data || [];
+    const requests = requestsResult.data || [];
+    const earnedTotal = earnings.reduce((total, row) => total + Number(row.amount), 0);
+    const reservedTotal = requests
+      .filter((row) => ["pending", "paid", "applied"].includes(row.status))
+      .reduce((total, row) => total + Number(row.amount), 0);
+    const availableBalance = Math.max(0, earnedTotal - reservedTotal);
+    const activeByUser = new Map(earnings.map((row) => [row.referred_user_id, row]));
+    document.getElementById("referralActiveCount").textContent = String(earnings.length);
+    document.getElementById("referralBalance").textContent = formatReferralAmount(availableBalance);
+    const amountInput = document.getElementById("referralRequestForm").elements.namedItem("amount");
+    amountInput.max = availableBalance.toFixed(2);
+    document.getElementById("referralRequestForm").querySelector('button[type="submit"]').disabled =
+      availableBalance < 1;
+
+    const activity = document.getElementById("referralActivity");
+    activity.replaceChildren();
+    if (!invitesResult.data?.length) {
+      appendText(activity, "p", "account-muted", "No invited clients yet. Share your link to get started.");
+    } else {
+      invitesResult.data.forEach((invite) => {
+        const earning = activeByUser.get(invite.user_id);
+        const row = document.createElement("div");
+        row.className = "referral-activity-row";
+        const details = document.createElement("div");
+        appendText(details, "strong", "", invite.display_name);
+        appendText(details, "span", "", `Joined ${formatDate(invite.created_at)}`);
+        const state = appendText(
+          row,
+          "span",
+          `referral-activity-state${earning ? " is-active" : ""}`,
+          earning ? `Active · ${formatReferralAmount(earning.amount)}` : "Inactive · pending"
+        );
+        state.setAttribute("aria-label", earning
+          ? "Active: full order payment verified"
+          : "Inactive: awaiting full order payment verification");
+        row.prepend(details);
+        activity.append(row);
+      });
+    }
+
+    const history = document.getElementById("referralRequestHistory");
+    history.replaceChildren();
+    if (!requests.length) {
+      appendText(history, "p", "account-muted", "Your payout and service-credit requests will appear here.");
+    } else {
+      requests.forEach((request) => {
+        const row = document.createElement("div");
+        row.className = "referral-request-row";
+        const details = document.createElement("div");
+        const kind = request.request_type === "payout" ? "M-Pesa payout" : "Order service credit";
+        appendText(details, "strong", "", `${kind} · ${formatReferralAmount(request.amount)}`);
+        const reference = request.payment_reference
+          ? `M-Pesa ref: ${request.payment_reference}`
+          : request.payout_phone
+            ? `To ${request.payout_phone}`
+            : `Requested ${formatDate(request.created_at)}`;
+        appendText(details, "span", "", reference);
+        const state = appendText(row, "span", "referral-activity-state", request.status);
+        state.setAttribute("aria-label", `Request status: ${request.status}`);
+        row.append(details);
+        history.append(row);
+      });
+    }
+  }
+
+  function configureReferralRequestForm() {
+    if (isOwner) return;
+    const form = document.getElementById("referralRequestForm");
+    const requestType = form.elements.namedItem("request_type");
+    const phoneField = document.getElementById("referralPhoneField");
+    const phoneInput = form.elements.namedItem("payout_phone");
+    const orderField = document.getElementById("referralOrderField");
+    const orderSelect = form.elements.namedItem("conversation_id");
+    const isPayout = requestType.value === "payout";
+    phoneField.hidden = !isPayout;
+    phoneInput.required = isPayout;
+    orderField.hidden = isPayout;
+    orderSelect.required = !isPayout;
+    if (isPayout) {
+      form.querySelector('button[type="submit"]').disabled =
+        Number(form.elements.namedItem("amount").max || 0) < 1;
+      return;
+    }
+
+    const selectedId = orderSelect.value;
+    orderSelect.replaceChildren();
+    const eligibleOrders = conversations.filter((item) =>
+      item.quoted_amount && item.quoted_currency === "KES" &&
+      !["completed", "cancelled"].includes(item.status)
+    );
+    eligibleOrders.forEach((conversation) => {
+      const option = document.createElement("option");
+      option.value = conversation.id;
+      option.textContent = `${conversation.subject} · ${formatAmount(conversation.quoted_amount, "KES")}`;
+      orderSelect.append(option);
+    });
+    if (eligibleOrders.some((item) => item.id === selectedId)) orderSelect.value = selectedId;
+    orderSelect.disabled = eligibleOrders.length === 0;
+    if (!eligibleOrders.length) {
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = "A quoted KSh order is needed first";
+      orderSelect.append(option);
+    }
+    form.querySelector('button[type="submit"]').disabled =
+      eligibleOrders.length === 0 ||
+      Number(form.elements.namedItem("amount").max || 0) < 1;
   }
 
   async function applyReferralCode() {
@@ -235,6 +374,12 @@
       (profiles || []).forEach((profile) => names.set(profile.user_id, profile.display_name));
     }
 
+    const hasConversations = conversations.length > 0;
+    const newConversationCard = document.getElementById("newConversationCard");
+    const newConversationButton = document.getElementById("newConversationButton");
+    newConversationCard.hidden = isOwner || (hasConversations && !newConversationFormOpen);
+    newConversationButton.hidden = isOwner || !hasConversations;
+    newConversationButton.setAttribute("aria-expanded", String(!newConversationCard.hidden));
     conversationList.replaceChildren();
     if (!conversations.length) {
       appendText(
@@ -267,6 +412,133 @@
       });
       conversationList.append(button);
     });
+  }
+
+  async function submitReferralRequest(event) {
+    event.preventDefault();
+    if (isOwner) return;
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const requestType = String(values.get("request_type"));
+    const { error } = await database.rpc("request_client_referral_reward", {
+      _amount: Number(values.get("amount")),
+      _request_type: requestType,
+      _payout_phone: requestType === "payout" ? String(values.get("payout_phone") || "").trim() : null,
+      _conversation_id: requestType === "service_credit" ? values.get("conversation_id") || null : null
+    });
+    if (error) throw error;
+    form.reset();
+    configureReferralRequestForm();
+    await loadProfileAndReferrals();
+    setStatus(requestType === "payout"
+      ? "M-Pesa payout request submitted. The company will review it and record the payment reference here."
+      : "Service-credit request submitted. The company will review it and apply approved credit to your selected order.");
+  }
+
+  async function loadReferralAdminQueue() {
+    if (!isOwner) return;
+    const queue = document.getElementById("referralAdminQueue");
+    const { data: requests, error } = await database
+      .from("client_referral_requests")
+      .select("id,user_id,amount,request_type,payout_phone,conversation_id,status,created_at")
+      .eq("status", "pending")
+      .order("created_at", { ascending: true });
+    if (error) throw error;
+
+    queue.replaceChildren();
+    if (!requests?.length) {
+      appendText(queue, "p", "account-muted", "No referral reward requests need review.");
+      return;
+    }
+    const userIds = [...new Set(requests.map((request) => request.user_id))];
+    const { data: profiles, error: profilesError } = await database
+      .from("client_profiles")
+      .select("user_id,display_name")
+      .in("user_id", userIds);
+    if (profilesError) throw profilesError;
+    const names = new Map((profiles || []).map((profile) => [profile.user_id, profile.display_name]));
+
+    requests.forEach((request) => {
+      const item = document.createElement("article");
+      item.className = "referral-admin-item";
+      const summary = document.createElement("div");
+      const requestName = request.request_type === "payout" ? "M-Pesa payout" : "Order service credit";
+      appendText(summary, "strong", "", `${names.get(request.user_id) || "Client"} · ${requestName}`);
+      const conversation = conversations.find((row) => row.id === request.conversation_id);
+      const detail = request.request_type === "payout"
+        ? `To ${request.payout_phone} · ${formatReferralAmount(request.amount)}`
+        : `${conversation?.subject || "Quoted order"} · ${formatReferralAmount(request.amount)}`;
+      appendText(summary, "span", "", `${detail} · requested ${formatDate(request.created_at)}`);
+      const actions = document.createElement("div");
+      actions.className = "referral-admin-actions";
+
+      if (request.request_type === "payout") {
+        const reference = document.createElement("input");
+        reference.type = "text";
+        reference.maxLength = 200;
+        reference.placeholder = "M-Pesa transaction reference";
+        reference.setAttribute("aria-label", "M-Pesa transaction reference");
+        const paidButton = document.createElement("button");
+        paidButton.type = "button";
+        paidButton.className = "btn btn-purple";
+        paidButton.textContent = "Mark paid";
+        paidButton.addEventListener("click", () => {
+          if (!reference.value.trim()) {
+            reference.focus();
+            setStatus("Enter the M-Pesa transaction reference before marking the payout paid.", true);
+            return;
+          }
+          processReferralRequest(request.id, "paid", reference.value.trim()).catch((error) => {
+            console.error("Could not mark the referral payout as paid.", error);
+            setStatus(error.message || "The payout status could not be updated.", true);
+          });
+        });
+        actions.append(reference, paidButton);
+      } else {
+        const applyButton = document.createElement("button");
+        applyButton.type = "button";
+        applyButton.className = "btn btn-purple";
+        applyButton.textContent = "Apply service credit";
+        applyButton.addEventListener("click", () => {
+          if (!window.confirm(`Apply ${formatReferralAmount(request.amount)} to this quoted order?`)) return;
+          processReferralRequest(request.id, "applied").catch((error) => {
+            console.error("Could not apply referral service credit.", error);
+            setStatus(error.message || "The service credit could not be applied.", true);
+          });
+        });
+        actions.append(applyButton);
+      }
+
+      const rejectButton = document.createElement("button");
+      rejectButton.type = "button";
+      rejectButton.className = "btn btn-outline-dark";
+      rejectButton.textContent = "Reject";
+      rejectButton.addEventListener("click", () => {
+        if (!window.confirm("Reject this referral reward request and return its amount to the client's available balance?")) return;
+        processReferralRequest(request.id, "rejected").catch((error) => {
+          console.error("Could not reject the referral request.", error);
+          setStatus(error.message || "The referral request could not be rejected.", true);
+        });
+      });
+      actions.append(rejectButton);
+      item.append(summary, actions);
+      queue.append(item);
+    });
+  }
+
+  async function processReferralRequest(requestId, decision, paymentReference = null) {
+    const { error } = await database.rpc("process_client_referral_request", {
+      _request_id: requestId,
+      _decision: decision,
+      _payment_reference: paymentReference
+    });
+    if (error) throw error;
+    await loadReferralAdminQueue();
+    setStatus(decision === "paid"
+      ? "M-Pesa payout marked paid and its transaction reference recorded."
+      : decision === "applied"
+        ? "Referral service credit applied to the quoted order."
+        : "Referral reward request rejected; the reserved balance is available to the client again.");
   }
 
   async function selectConversation(conversationId) {
@@ -351,7 +623,7 @@
     if (error) throw error;
     messageList.replaceChildren();
     if (!rows?.length) {
-      appendText(messageList, "p", "account-muted", "No messages in this conversation yet.");
+      appendText(messageList, "p", "account-muted", "This is the start of your conversation. Send a message and the team will reply here.");
       return;
     }
     for (const message of rows) {
@@ -549,6 +821,35 @@
           });
         }
       )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "client_referral_earnings" },
+        () => {
+          if (!isOwner) {
+            loadProfileAndReferrals().catch((error) => {
+              console.error("Could not refresh referral activity.", error);
+              setStatus("Referral activity could not be refreshed. Please reload the page.", true);
+            });
+          }
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "client_referral_requests" },
+        () => {
+          if (isOwner) {
+            loadReferralAdminQueue().catch((error) => {
+              console.error("Could not refresh referral reward requests.", error);
+              setStatus("Referral reward requests could not be refreshed.", true);
+            });
+          } else {
+            loadProfileAndReferrals().catch((error) => {
+              console.error("Could not refresh referral reward history.", error);
+              setStatus("Referral reward history could not be refreshed.", true);
+            });
+          }
+        }
+      )
       .subscribe();
   }
 
@@ -719,6 +1020,7 @@
       setStatus("Your project request was created, but the initial message could not be sent. Open it and send the message again.", true);
     }
     form.reset();
+    newConversationFormOpen = false;
     await loadConversations();
     await selectConversation(conversation.id);
     if (!status.dataset.error) setStatus("Your project request has been sent.");
@@ -1276,6 +1578,27 @@
       });
     });
     document.getElementById("copyReferralLink").addEventListener("click", copyReferralLink);
+    document.getElementById("newConversationButton").addEventListener("click", () => {
+      const card = document.getElementById("newConversationCard");
+      newConversationFormOpen = card.hidden;
+      card.hidden = !card.hidden;
+      document.getElementById("newConversationButton").setAttribute(
+        "aria-expanded",
+        String(!card.hidden)
+      );
+      if (!card.hidden) {
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        card.querySelector('input[name="subject"]').focus({ preventScroll: true });
+      }
+    });
+    const referralRequestForm = document.getElementById("referralRequestForm");
+    referralRequestForm.addEventListener("submit", (event) => {
+      submitReferralRequest(event).catch((error) => {
+        console.error("Could not submit the referral reward request.", error);
+        setStatus(error.message || "The reward request could not be submitted.", true);
+      });
+    });
+    referralRequestForm.elements.namedItem("request_type").addEventListener("change", configureReferralRequestForm);
     notificationButton.addEventListener("click", enableNotifications);
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./service-worker.js", { scope: "./" })

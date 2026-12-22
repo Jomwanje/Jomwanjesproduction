@@ -22,14 +22,15 @@ The customer workspace lives at `/account.html`. It uses the existing Supabase p
 ### Database and authentication
 
 1. Run `client-portal.sql` in the Supabase SQL Editor. It creates client profiles (including existing Auth users), conversations, messages, payment submissions, referral points and push subscriptions. It enables participant-only row-level security and a private `client-files` Storage bucket.
-2. In **Authentication → URL Configuration**, use `https://jomwanje.github.io/Jomwanjesproduction/` as the site URL and add `https://jomwanje.github.io/Jomwanjesproduction/account.html` to the redirect allowlist. Add a local development URL only if you use one.
-3. Create the Google OAuth credentials in Google Cloud; they do not come from Supabase:
+2. Run `referral-rewards.sql` in the SQL Editor after the portal schema. It upgrades referral awards to KSh 500 per referred client after the client's full order payment is verified, and adds invite activity, wallet balances, M-Pesa payout requests and reviewed service-credit requests. Existing referred clients with a fully verified order are credited once by this upgrade.
+3. In **Authentication → URL Configuration**, use `https://jomwanje.github.io/Jomwanjesproduction/` as the site URL and add `https://jomwanje.github.io/Jomwanjesproduction/account.html` to the redirect allowlist. Add a local development URL only if you use one.
+4. Create the Google OAuth credentials in Google Cloud; they do not come from Supabase:
    - Open **Google Auth Platform → Clients** in the Google Cloud Console, choose **Create client**, and select **Web application**. If prompted, first configure the app's branding and audience.
    - Under **Authorized JavaScript origins**, add `https://jomwanje.github.io` (the origin has no repository path).
    - Under **Authorized redirect URIs**, add `https://raxiidmenlhuqajxmcrl.supabase.co/auth/v1/callback`. This callback belongs in Google Cloud, not the Supabase redirect-URL allowlist.
    - Create the client and copy its **Client ID** and **Client secret**. In Supabase, open **Authentication → Providers → Google**, enable Google sign-in, and paste both values into the fields shown there. Never put the client secret in this repository or the browser config.
-4. Email/password registration, email confirmation and password recovery use Supabase Auth email links. Configure a reliable SMTP sender and review Auth email templates/rate limits before inviting customers.
-5. Sign into the portal using `jomwanjegachui@gmail.com` to access the company inbox. Only this verified email can see all conversations, quote projects or verify/reject payments.
+5. Email/password registration, email confirmation and password recovery use Supabase Auth email links. Configure a reliable SMTP sender and review Auth email templates/rate limits before inviting customers.
+6. Sign into the portal using `jomwanjegachui@gmail.com` to access the company inbox. Only this verified email can see all conversations, quote projects, verify/reject payments or process referral rewards.
 
 ### Files and payments
 
@@ -39,9 +40,10 @@ The customer workspace lives at `/account.html`. It uses the existing Supabase p
 - Payment instructions displayed in the portal: M-Pesa Paybill **542542**, account **40678**; M-Pesa phone **0717 065073**; I&M Bank, Joseph Mwaura Njenga, account **059073338946150**, Mwea Branch. The SQL rules require a quote, prevent overpayment, and block the company from marking work in progress until verified payments total at least 50% of the quote. M-Pesa submissions are limited to KES quotes; USD quotes accept bank transfer only.
 - The account information supplied does not include SWIFT/BIC or intermediary-bank details. Confirm whether the account accepts incoming USD transfers and provide any required routing details to international clients separately.
 
-### Referral points and app installation
+### Referral rewards and app installation
 
-- Each client gets a shareable referral link. One point is credited to the referrer after the referred client's first project reaches a **verified 50% deposit**. Points are currently non-cash and not redeemable; announce a redemption policy before assigning them a monetary value.
+- Each client gets a shareable referral link. A referred client appears as pending until **one of their orders is fully paid and all payments are verified**. Music and web-design orders both qualify. The referrer then earns KSh 500 once for that client, regardless of how many orders they place; six active referrals earn KSh 3,000. The account shows each invite's active/pending status and the available balance.
+- Clients can request an M-Pesa payout to a phone number or keep the balance for service credit on an open KSh-quoted order. Payouts are manual: the company sends the money and records the M-Pesa transaction reference when marking a request paid. Service credit is applied as a verified payment only after the company approves the request. Rejected requests return to the available balance. The wallet and approval checks run in the database so balances cannot be spent twice.
 - The PWA files (`manifest.webmanifest`, `service-worker.js` and the 192/512 px app icons) support installation on compatible HTTPS browsers. On iPhone/iPad, open the page in Safari, tap **Share**, then choose **Add to Home Screen**. On Android, use Chrome's **Install app** or **Add to Home screen** menu. Chat audio recording requires microphone permission and a secure HTTPS page.
 
 ### Set up reply push notifications (VAPID)
@@ -87,4 +89,5 @@ If you do not see the notification option become available after these steps, co
 2. Sign in as the company account in a separate browser profile; confirm that only the company account sees all client conversations.
 3. Send a text message, record and preview an audio message, and send a small file in each direction; test secure playback/download links while signed in as each participant.
 4. Create a quote, submit a test payment reference and verify it. Confirm that trying to start work before 50% is verified is rejected by the database; then verify enough payment and start the project.
-5. Test Google sign-in, referral signup/point award, app installation and push delivery only after provider credentials and the Edge Function are configured.
+5. Test Google sign-in and referral tracking: a linked client stays pending through partial payments, becomes active after a fully verified music or web-design order, and credits the referrer KSh 500 only once. Test an M-Pesa payout request and reference recording, then test a service-credit request on a quoted KSh order.
+6. Test app installation and push delivery only after provider credentials and the Edge Function are configured.
