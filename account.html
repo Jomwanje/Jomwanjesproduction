@@ -23,20 +23,25 @@
   <header class="nav">
     <div class="container nav-inner">
       <a class="brand" href="index.html"><img src="assets/logo.jpg" alt="Jomwanje's Productions logo" width="58" height="58"><span>Jomwanje's<small>PRODUCTION</small></span></a>
-      <button class="menu-toggle" type="button" aria-label="Open menu">Menu</button>
       <nav class="nav-links" aria-label="Main navigation">
         <a href="index.html">Home</a><a href="portfolio.html">Portfolio</a><a href="contact.html">Contact</a>
       </nav>
+      <button id="topSignOutButton" class="account-nav-signout" type="button" hidden>Sign out</button>
+      <button class="menu-toggle" type="button" aria-label="Open menu">Menu</button>
     </div>
   </header>
   <main>
     <section class="account-hero">
       <div class="container">
         <span class="account-kicker">Private client workspace</span>
-        <h1>Project messages, files and payments</h1>
-        <p>Create an account or sign in to talk with Jomwanje's Productions, share lyrics and project files, review your quote and track payment confirmation.</p>
-        <a class="btn btn-primary" href="#signInForm">Sign in</a>
-        <a class="btn btn-white" href="#signUpForm">Sign up</a>
+        <h1>Your project, all in one place</h1>
+        <p>Start a private conversation, share lyrics and project files, get a written quote, and follow payment updates from one workspace.</p>
+        <div class="account-hero-actions">
+          <a class="btn btn-primary" href="#signUpForm">Create your free account</a>
+          <a class="btn btn-white" href="#signInForm">Sign in to your workspace</a>
+          <button id="installAppButton" class="btn btn-outline" type="button">Install on this device</button>
+        </div>
+        <p class="account-hero-note">Private project messages · Secure file sharing · Clear project updates</p>
       </div>
     </section>
     <section class="account-content">
@@ -83,10 +88,9 @@
               <p id="signedInEmail" class="account-muted"></p>
             </div>
             <div class="account-actions">
-              <button id="installAppButton" class="btn btn-outline-dark" type="button">Install app</button>
               <button id="notificationButton" class="btn btn-outline-dark" type="button">Enable reply notifications</button>
-              <button id="signOutButton" class="btn btn-outline-dark" type="button">Sign out</button>
             </div>
+            <p id="notificationSetupHint" class="account-muted notification-setup-hint" hidden>Reply notifications are not configured yet. Messages will still appear in your inbox; the site owner needs to finish push setup.</p>
           </section>
 
           <section id="profileCard" class="account-card referral-card">
@@ -154,7 +158,16 @@
                 <div id="messageList" class="message-list" aria-live="polite"></div>
                 <form id="messageForm" class="message-form">
                   <label for="messageBody">Message</label>
-                  <textarea id="messageBody" name="body" rows="3" maxlength="6000" placeholder="Write a message, share lyrics or ask a question."></textarea>
+                  <textarea id="messageBody" name="body" rows="3" maxlength="6000" placeholder="Write a message, share lyrics or ask a question. Press Enter to send; Shift+Enter for a new line."></textarea>
+                  <div class="message-audio-tools">
+                    <div class="message-audio-actions">
+                      <button id="recordMessageButton" class="btn btn-outline-dark" type="button">Record audio</button>
+                      <button id="stopMessageRecordingButton" class="btn btn-purple" type="button" hidden disabled>Stop recording</button>
+                      <button id="clearMessageRecordingButton" class="text-button" type="button" hidden>Discard recording</button>
+                    </div>
+                    <p id="messageRecordingStatus" class="account-muted" role="status" aria-live="polite">Record a voice note or song directly in this conversation.</p>
+                    <audio id="messageAudioPreview" controls preload="none" aria-label="Recorded message preview" hidden></audio>
+                  </div>
                   <label class="file-picker">Attach a file (up to 1 GB)<input id="messageFile" name="file" type="file"><span id="fileStatus" class="account-muted">Files are stored privately and shared only with the conversation participants.</span></label>
                   <progress id="uploadProgress" max="100" value="0" hidden></progress>
                   <button class="btn btn-purple" type="submit">Send message</button>

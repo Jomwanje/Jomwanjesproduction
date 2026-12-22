@@ -42,7 +42,7 @@ The customer workspace lives at `/account.html`. It uses the existing Supabase p
 ### Referral points and app notifications
 
 - Each client gets a shareable referral link. One point is credited to the referrer after the referred client's first project reaches a **verified 50% deposit**. Points are currently non-cash and not redeemable; announce a redemption policy before assigning them a monetary value.
-- The PWA files (`manifest.webmanifest`, `service-worker.js` and the 192/512 px app icons) support installation on compatible HTTPS browsers. iPhone/iPad users install from the browser's **Add to Home Screen** menu.
+- The PWA files (`manifest.webmanifest`, `service-worker.js` and the 192/512 px app icons) support installation on compatible HTTPS browsers. On iPhone/iPad, open the page in Safari, tap **Share**, then choose **Add to Home Screen**. On Android, use Chrome's **Install app** or **Add to Home screen** menu. Chat audio recording requires microphone permission and a secure HTTPS page.
 - Web Push needs VAPID credentials and a deployed Supabase Edge Function. Generate a VAPID pair in a private environment (for example, `npx web-push generate-vapid-keys`), copy only the public key to `client-portal-config.js`, and add the public key, private key and `mailto:jomwanjegachui@gmail.com` subject to the Supabase project's Edge Function secrets. Do not commit or share the private key.
 
   ```powershell
@@ -55,6 +55,6 @@ The customer workspace lives at `/account.html`. It uses the existing Supabase p
 
 1. Register a test client, confirm the email and verify password reset.
 2. Sign in as the company account in a separate browser profile; confirm that only the company account sees all client conversations.
-3. Send a message and a small file in each direction; test secure download links while signed in as each participant.
+3. Send a text message, record and preview an audio message, and send a small file in each direction; test secure playback/download links while signed in as each participant.
 4. Create a quote, submit a test payment reference and verify it. Confirm that trying to start work before 50% is verified is rejected by the database; then verify enough payment and start the project.
 5. Test Google sign-in, referral signup/point award, app installation and push delivery only after provider credentials and the Edge Function are configured.

@@ -17,6 +17,12 @@
   const resetForm = document.getElementById("resetForm");
   const updatePasswordForm = document.getElementById("updatePasswordForm");
   const googleSignInButton = document.getElementById("googleSignInButton");
+  const topSignOutButton = document.getElementById("topSignOutButton");
+  const notificationButton = document.getElementById("notificationButton");
+  const notificationSetupHint = document.getElementById("notificationSetupHint");
+  const messageFileInput = document.getElementById("messageFile");
+  const messageRecordingStatus = document.getElementById("messageRecordingStatus");
+  const messageAudioPreview = document.getElementById("messageAudioPreview");
 
   let database;
   let session = null;
@@ -28,6 +34,11 @@
   let messageChannel = null;
   let serviceWorkerRegistration = null;
   let deferredInstallPrompt = null;
+  let messageRecorder = null;
+  let messageRecordingStream = null;
+  let messageRecordingChunks = [];
+  let recordedMessageFile = null;
+  let messageAudioPreviewUrl = "";
   let isOwner = false;
   let passwordRecoveryActive = false;
 
@@ -97,6 +108,7 @@
   function setWorkspaceVisible(visible) {
     authPanel.hidden = visible;
     workspace.hidden = !visible;
+    topSignOutButton.hidden = !visible;
   }
 
   async function showSession(nextSession) {
@@ -104,6 +116,7 @@
     currentUser = nextSession?.user || null;
     renderedUserId = currentUser?.id || null;
     if (!currentUser) {
+      if (messageRecorder?.state === "recording") messageRecorder.stop();
       setWorkspaceVisible(false);
       authTitle.textContent = "Sign in or create an account";
       selectedConversation = null;
@@ -124,6 +137,12 @@
 
     isOwner = (currentUser.email || "").toLowerCase() === OWNER_EMAIL;
     setWorkspaceVisible(true);
+    const pushConfigured = Boolean(config?.vapidPublicKey);
+    notificationButton.disabled = !pushConfigured;
+    notificationButton.textContent = pushConfigured
+      ? "Enable reply notifications"
+      : "Reply notifications unavailable";
+    notificationSetupHint.hidden = pushConfigured;
     document.getElementById("welcomeTitle").textContent = isOwner
       ? "Company inbox"
       : "Your workspace";
@@ -251,6 +270,12 @@
   }
 
   async function selectConversation(conversationId) {
+    if (
+      selectedConversation?.id !== conversationId &&
+      messageRecorder?.state === "recording"
+    ) {
+      messageRecorder.stop();
+    }
     selectedConversation = conversations.find((item) => item.id === conversationId);
     if (!selectedConversation) return;
     conversationPanel.hidden = false;
@@ -352,6 +377,36 @@
         fileLink.href = "#";
         const sizeInMb = Math.max(0.01, message.file_size / (1024 * 1024));
         fileLink.textContent = `${message.file_name} · ${sizeInMb.toFixed(1)} MB · preparing secure download`;
+        if (message.content_type?.startsWith("audio/")) {
+          const playButton = document.createElement("button");
+          playButton.type = "button";
+          playButton.className = "btn btn-outline-dark";
+          playButton.textContent = "Play audio message";
+          const audioPlayer = document.createElement("audio");
+          audioPlayer.controls = true;
+          audioPlayer.preload = "none";
+          audioPlayer.hidden = true;
+          audioPlayer.setAttribute("aria-label", `Audio message from ${message.sender_id === currentUser.id ? "you" : "the other participant"}`);
+          playButton.addEventListener("click", async () => {
+            playButton.disabled = true;
+            playButton.textContent = "Preparing audio...";
+            try {
+              const { data, error: audioUrlError } = await database.storage
+                .from(BUCKET)
+                .createSignedUrl(message.attachment_path, 600);
+              if (audioUrlError) throw audioUrlError;
+              audioPlayer.src = data.signedUrl;
+              audioPlayer.hidden = false;
+              playButton.hidden = true;
+            } catch (error) {
+              console.error("Could not prepare audio playback.", error);
+              playButton.disabled = false;
+              playButton.textContent = "Play audio message";
+              setStatus("This audio message could not be played. Try downloading it instead.", true);
+            }
+          });
+          item.append(playButton, audioPlayer);
+        }
         fileLink.addEventListener("click", async (event) => {
           event.preventDefault();
           fileLink.setAttribute("aria-disabled", "true");
@@ -669,12 +724,137 @@
     if (!status.dataset.error) setStatus("Your project request has been sent.");
   }
 
+  function clearMessageRecording() {
+    if (messageAudioPreviewUrl) URL.revokeObjectURL(messageAudioPreviewUrl);
+    messageAudioPreviewUrl = "";
+    recordedMessageFile = null;
+    messageRecordingChunks = [];
+    messageAudioPreview.pause();
+    messageAudioPreview.removeAttribute("src");
+    messageAudioPreview.hidden = true;
+    document.getElementById("recordMessageButton").disabled = false;
+    document.getElementById("recordMessageButton").textContent = "Record audio";
+    document.getElementById("stopMessageRecordingButton").hidden = true;
+    document.getElementById("stopMessageRecordingButton").disabled = true;
+    document.getElementById("clearMessageRecordingButton").hidden = true;
+    messageFileInput.disabled = false;
+    document.querySelector('#messageForm button[type="submit"]').disabled = false;
+    messageRecordingStatus.textContent = "Record a voice note or song directly in this conversation.";
+    fileStatus.textContent = "Files are stored privately and shared only with the conversation participants.";
+  }
+
+  async function startMessageRecording() {
+    if (!selectedConversation) {
+      setStatus("Open a conversation before recording a message.", true);
+      return;
+    }
+    if (!window.MediaRecorder || !navigator.mediaDevices?.getUserMedia) {
+      setStatus("Audio recording is not supported in this browser. Attach an audio file instead.", true);
+      return;
+    }
+    clearMessageRecording();
+    messageFileInput.value = "";
+    fileStatus.textContent = "Files are stored privately and shared only with the conversation participants.";
+    const conversationId = selectedConversation.id;
+    const recordButton = document.getElementById("recordMessageButton");
+    const stopButton = document.getElementById("stopMessageRecordingButton");
+    const submitButton = document.querySelector('#messageForm button[type="submit"]');
+    recordButton.disabled = true;
+    messageFileInput.disabled = true;
+    submitButton.disabled = true;
+    messageRecordingStatus.textContent = "Requesting microphone access...";
+    try {
+      messageRecordingStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (selectedConversation?.id !== conversationId) {
+        messageRecordingStream.getTracks().forEach((track) => track.stop());
+        messageRecordingStream = null;
+        clearMessageRecording();
+        return;
+      }
+      const supportedTypes = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm", "audio/ogg;codecs=opus"];
+      const mimeType = typeof MediaRecorder.isTypeSupported === "function"
+        ? supportedTypes.find((type) => MediaRecorder.isTypeSupported(type))
+        : "";
+      messageRecorder = mimeType
+        ? new MediaRecorder(messageRecordingStream, { mimeType })
+        : new MediaRecorder(messageRecordingStream);
+      messageRecordingChunks = [];
+      messageRecorder.addEventListener("dataavailable", (recordingEvent) => {
+        if (recordingEvent.data?.size) messageRecordingChunks.push(recordingEvent.data);
+      });
+      messageRecorder.addEventListener("stop", () => {
+        const recordingType = messageRecorder?.mimeType ||
+          messageRecordingChunks.find((chunk) => chunk.type)?.type ||
+          "audio/webm";
+        const extension = recordingType.includes("mp4")
+          ? "m4a"
+          : recordingType.includes("ogg")
+            ? "ogg"
+            : "webm";
+        const recording = new File(messageRecordingChunks, `voice-message.${extension}`, {
+          type: recordingType
+        });
+        messageRecorder = null;
+        if (messageRecordingStream) {
+          messageRecordingStream.getTracks().forEach((track) => track.stop());
+          messageRecordingStream = null;
+        }
+        messageRecordingChunks = [];
+        if (!currentUser || selectedConversation?.id !== conversationId) {
+          clearMessageRecording();
+          messageRecordingStatus.textContent = "Recording discarded because the conversation changed or you signed out.";
+          return;
+        }
+        stopButton.hidden = true;
+        stopButton.disabled = true;
+        recordButton.disabled = false;
+        messageFileInput.disabled = false;
+        submitButton.disabled = false;
+        if (!recording.size) {
+          messageRecordingStatus.textContent = "No audio was captured. Check microphone permission and try again.";
+          return;
+        }
+        if (recording.size > MAX_FILE_SIZE) {
+          messageRecordingStatus.textContent = "This recording exceeds the 1 GB attachment limit.";
+          setStatus("The recording is too large to attach. Record a shorter message.", true);
+          return;
+        }
+        recordedMessageFile = recording;
+        messageAudioPreviewUrl = URL.createObjectURL(recording);
+        messageAudioPreview.src = messageAudioPreviewUrl;
+        messageAudioPreview.hidden = false;
+        recordButton.textContent = "Record again";
+        document.getElementById("clearMessageRecordingButton").hidden = false;
+        const sizeInMb = Math.max(0.01, recording.size / (1024 * 1024));
+        messageRecordingStatus.textContent = `Recording ready (${sizeInMb.toFixed(1)} MB). Preview it, then send it with your message.`;
+        fileStatus.textContent = "Recorded audio is ready to upload privately with this message.";
+      }, { once: true });
+      messageRecorder.addEventListener("error", (recordingEvent) => {
+        console.error("The browser could not record this audio message.", recordingEvent.error);
+        setStatus("Audio recording stopped because the browser reported an error.", true);
+      });
+      messageRecorder.start(1000);
+      stopButton.hidden = false;
+      stopButton.disabled = false;
+      messageRecordingStatus.textContent = "Recording... Select Stop recording when you are finished.";
+    } catch (error) {
+      if (messageRecordingStream) {
+        messageRecordingStream.getTracks().forEach((track) => track.stop());
+        messageRecordingStream = null;
+      }
+      clearMessageRecording();
+      console.error("Could not start an audio message recording.", error);
+      messageRecordingStatus.textContent = "Microphone access was not available.";
+      setStatus(error.message || "Allow microphone access and try recording again.", true);
+    }
+  }
+
   async function submitMessage(event) {
     event.preventDefault();
     if (!selectedConversation) return;
     const form = event.currentTarget;
     const body = String(form.elements.namedItem("body").value || "").trim();
-    const file = document.getElementById("messageFile").files[0] || null;
+    const file = messageFileInput.files[0] || recordedMessageFile;
     if (!body && !file) {
       setStatus("Write a message or choose a file before sending.", true);
       return;
@@ -697,6 +877,7 @@
       }
       const notificationDelivered = await sendMessage(selectedConversation.id, body, attachment);
       form.reset();
+      clearMessageRecording();
       fileStatus.textContent = "Files are stored privately and shared only with the conversation participants.";
       await loadMessages();
       if (!isOwner || notificationDelivered) setStatus("Your message has been sent.");
@@ -786,12 +967,25 @@
     return Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
   }
 
+  function isIosDevice() {
+    return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+
+  function isStandaloneApp() {
+    return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  }
+
   async function enableNotifications() {
     if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
       setStatus("This browser does not support web push notifications. You can still receive replies in your account.", true);
       return;
     }
-    if (!config.vapidPublicKey) {
+    if (isIosDevice() && !isStandaloneApp()) {
+      setStatus("On iPhone or iPad, first use Safari's Share menu and choose Add to Home Screen. Then open the installed app to enable notifications.");
+      return;
+    }
+    if (!config?.vapidPublicKey) {
       setStatus("Push notifications need VAPID key setup by the site owner before they can be enabled.", true);
       return;
     }
@@ -833,7 +1027,7 @@
     window.addEventListener("beforeinstallprompt", (event) => {
       event.preventDefault();
       deferredInstallPrompt = event;
-      installButton.hidden = false;
+      installButton.textContent = "Install app";
     });
     window.addEventListener("appinstalled", () => {
       deferredInstallPrompt = null;
@@ -841,11 +1035,23 @@
       setStatus("The client workspace app has been installed.");
     });
     installButton.addEventListener("click", async () => {
+      if (isStandaloneApp()) {
+        installButton.hidden = true;
+        setStatus("The client workspace is already installed on this device.");
+        return;
+      }
       if (!deferredInstallPrompt) {
-        setStatus("Use your browser menu and choose Install app or Add to Home Screen.");
+        if (isIosDevice()) {
+          setStatus("On iPhone or iPad, open this page in Safari, tap Share, then choose Add to Home Screen.");
+        } else if (/android/i.test(navigator.userAgent)) {
+          setStatus("On Android, open Chrome's menu (⋮) and choose Install app or Add to Home screen. If it is missing, reload this page in Chrome and try again.");
+        } else {
+          setStatus("Open your browser menu and choose Install app or Add to Home Screen.");
+        }
         return;
       }
       try {
+        installButton.disabled = true;
         deferredInstallPrompt.prompt();
         const result = await deferredInstallPrompt.userChoice;
         if (result.outcome === "accepted") {
@@ -859,9 +1065,10 @@
         setStatus(error.message || "App installation could not be started.", true);
       } finally {
         deferredInstallPrompt = null;
+        installButton.disabled = false;
       }
     });
-    if (window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) {
+    if (isStandaloneApp()) {
       installButton.hidden = true;
     }
   }
@@ -979,7 +1186,8 @@
       }
     });
 
-    document.getElementById("signOutButton").addEventListener("click", async () => {
+    topSignOutButton.addEventListener("click", async () => {
+      topSignOutButton.disabled = true;
       try {
         const { error } = await database.auth.signOut();
         if (error) setStatus(error.message, true);
@@ -987,6 +1195,8 @@
       } catch (error) {
         console.error("Could not sign out.", error);
         setStatus(error.message || "Sign-out failed.", true);
+      } finally {
+        topSignOutButton.disabled = false;
       }
     });
   }
@@ -1017,7 +1227,32 @@
         setStatus(error.message || "The project request could not be created.", true);
       }
     });
-    document.getElementById("messageForm").addEventListener("submit", submitMessage);
+    const messageForm = document.getElementById("messageForm");
+    messageForm.addEventListener("submit", submitMessage);
+    document.getElementById("recordMessageButton").addEventListener("click", () => {
+      startMessageRecording().catch((error) => {
+        console.error("Could not start an audio message recording.", error);
+        setStatus(error.message || "Audio recording could not be started.", true);
+      });
+    });
+    document.getElementById("stopMessageRecordingButton").addEventListener("click", () => {
+      if (messageRecorder?.state === "recording") {
+        document.getElementById("stopMessageRecordingButton").disabled = true;
+        messageRecorder.stop();
+      }
+    });
+    document.getElementById("clearMessageRecordingButton").addEventListener("click", clearMessageRecording);
+    messageFileInput.addEventListener("change", () => {
+      if (!messageFileInput.files.length) return;
+      clearMessageRecording();
+      messageRecordingStatus.textContent = "A file is selected to attach with your message.";
+    });
+    messageForm.elements.namedItem("body").addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        if (!messageForm.querySelector('button[type="submit"]').disabled) messageForm.requestSubmit();
+      }
+    });
     document.getElementById("quoteForm").addEventListener("submit", async (event) => {
       try {
         await saveQuote(event);
@@ -1041,8 +1276,7 @@
       });
     });
     document.getElementById("copyReferralLink").addEventListener("click", copyReferralLink);
-    document.getElementById("notificationButton").addEventListener("click", enableNotifications);
-    setUpInstallPrompt();
+    notificationButton.addEventListener("click", enableNotifications);
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./service-worker.js", { scope: "./" })
         .then((registration) => { serviceWorkerRegistration = registration; })
@@ -1085,7 +1319,9 @@
   window.addEventListener("beforeunload", () => {
     if (conversationChannel && database) database.removeChannel(conversationChannel);
     if (messageChannel && database) database.removeChannel(messageChannel);
+    if (messageRecordingStream) messageRecordingStream.getTracks().forEach((track) => track.stop());
   });
+  setUpInstallPrompt();
   document.addEventListener("DOMContentLoaded", () => {
     if (referralCodeFromUrl()) {
       document.getElementById("referralCodeInput").value = referralCodeFromUrl();

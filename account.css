@@ -1,7 +1,14 @@
 .account-page { background: #f4f6fc; }
 .account-hero { padding: 48px 0; background: var(--gradient); color: white; }
-.account-hero h1 { margin: 8px 0; font-family: "Poppins", sans-serif; line-height: 1.12; font-size: clamp(1.8rem, 4vw, 3rem); }
+.account-hero h1 { max-width: 800px; margin: 8px 0; font-family: "Poppins", sans-serif; line-height: 1.12; font-size: clamp(1.8rem, 4vw, 3rem); }
 .account-hero p { max-width: 760px; margin: 0; }
+.account-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.account-hero-actions .btn { min-width: 190px; min-height: 52px; box-shadow: 0 8px 22px rgba(7, 27, 70, .18); }
+.account-hero-actions .btn-primary { color: #17223b; }
+.account-hero-actions .btn-outline { border-width: 2px; }
+.account-hero-note { margin-top: 16px !important; color: rgba(255,255,255,.86); font-size: .88rem; }
+.account-nav-signout { margin-left: 6px; padding: 10px 13px; border: 0; border-radius: 10px; background: var(--purple); color: white; font: inherit; font-weight: 800; white-space: nowrap; cursor: pointer; }
+.account-nav-signout:hover { background: var(--navy); }
 .account-kicker { color: #ffe082; font-size: .76rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
 .account-content { padding: 34px 0 70px; }
 .account-status { min-height: 1.6em; margin: 0 0 14px; color: var(--navy); font-weight: 700; }
@@ -11,7 +18,10 @@
 .account-card h3 { margin: 0 0 12px; color: var(--navy); font-size: 1rem; }
 .account-muted { margin: 0 0 14px; color: var(--muted); font-size: .9rem; }
 .auth-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.auth-layout > .account-form { align-content: start; padding: 20px; border: 1px solid #e4e8f2; border-radius: 14px; background: #f8f9fd; }
 .account-form { display: grid; gap: 12px; }
+.auth-layout > .account-form h3 { font-size: 1.08rem; }
+.auth-layout > .account-form .btn { min-height: 50px; margin-top: 3px; }
 .account-form label, .quote-form label, .payment-form label, .referral-link-label { display: grid; gap: 5px; color: var(--navy); font-size: .88rem; font-weight: 800; }
 .account-form input, .account-form textarea, .account-form select, .quote-form input, .quote-form select, .payment-form input, .payment-form select, .referral-link-label input { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #d9dfed; border-radius: 10px; background: white; color: var(--ink); }
 .account-form textarea, .message-form textarea { resize: vertical; }
@@ -25,6 +35,7 @@
 .account-toolbar h2 { margin: 0; }
 .account-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .account-actions .btn { min-height: 40px; padding: 9px 12px; font-size: .82rem; }
+.notification-setup-hint { flex-basis: 100%; margin: -8px 0 0; }
 .referral-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px; }
 .referral-card .account-muted { max-width: 720px; margin-bottom: 10px; }
 .referral-link-label { max-width: 680px; margin-bottom: 9px; }
@@ -50,10 +61,16 @@
 .message-item.is-mine { justify-self: end; background: #eee9ff; }
 .message-item header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-bottom: 4px; color: var(--muted); font-size: .72rem; }
 .message-item p { margin: 0; white-space: pre-wrap; }
+.message-item audio { display: block; width: 100%; margin-top: 10px; }
 .message-attachment { display: inline-flex; margin-top: 9px; color: var(--purple); font-size: .84rem; font-weight: 800; text-decoration: underline; }
 .message-form { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid #e8ebf3; }
 .message-form > label:first-child { color: var(--navy); font-weight: 800; }
 .message-form textarea { width: 100%; min-height: 96px; padding: 12px; border: 1px solid #d9dfed; border-radius: 10px; }
+.message-audio-tools { display: grid; gap: 8px; padding: 12px; border: 1px solid #e3e7f0; border-radius: 12px; background: #f8f9fd; }
+.message-audio-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.message-audio-tools .account-muted { margin: 0; }
+.message-audio-tools audio { width: 100%; }
+.message-audio-tools [hidden] { display: none !important; }
 .file-picker { display: grid; gap: 5px; color: var(--navy); font-weight: 800; }
 .file-picker input { font-weight: 400; }
 .file-picker .account-muted { margin: 0; font-weight: 400; }
@@ -84,6 +101,9 @@
   .conversation-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {
+  .account-hero { padding: 36px 0; }
+  .account-hero-actions { display: grid; }
+  .account-hero-actions .btn { width: 100%; }
   .account-content { padding-top: 22px; }
   .account-card { padding: 18px; }
   .auth-layout, .referral-card, .quote-form, .payment-form { grid-template-columns: 1fr; }
