@@ -39,17 +39,47 @@ The customer workspace lives at `/account.html`. It uses the existing Supabase p
 - Payment instructions displayed in the portal: M-Pesa Paybill **542542**, account **40678**; M-Pesa phone **0717 065073**; I&M Bank, Joseph Mwaura Njenga, account **059073338946150**, Mwea Branch. The SQL rules require a quote, prevent overpayment, and block the company from marking work in progress until verified payments total at least 50% of the quote. M-Pesa submissions are limited to KES quotes; USD quotes accept bank transfer only.
 - The account information supplied does not include SWIFT/BIC or intermediary-bank details. Confirm whether the account accepts incoming USD transfers and provide any required routing details to international clients separately.
 
-### Referral points and app notifications
+### Referral points and app installation
 
 - Each client gets a shareable referral link. One point is credited to the referrer after the referred client's first project reaches a **verified 50% deposit**. Points are currently non-cash and not redeemable; announce a redemption policy before assigning them a monetary value.
 - The PWA files (`manifest.webmanifest`, `service-worker.js` and the 192/512 px app icons) support installation on compatible HTTPS browsers. On iPhone/iPad, open the page in Safari, tap **Share**, then choose **Add to Home Screen**. On Android, use Chrome's **Install app** or **Add to Home screen** menu. Chat audio recording requires microphone permission and a secure HTTPS page.
-- Web Push needs VAPID credentials and a deployed Supabase Edge Function. Generate a VAPID pair in a private environment (for example, `npx web-push generate-vapid-keys`), copy only the public key to `client-portal-config.js`, and add the public key, private key and `mailto:jomwanjegachui@gmail.com` subject to the Supabase project's Edge Function secrets. Do not commit or share the private key.
 
-  ```powershell
-  supabase functions deploy send-message-notification --project-ref raxiidmenlhuqajxmcrl
-  ```
+### Set up reply push notifications (VAPID)
 
-  Customers must grant browser notification permission; iOS push requires the site to be installed as a web app. Without VAPID setup, conversation messages and in-page Realtime updates still work, but push notifications are unavailable.
+Push notifications stay unavailable until you generate a VAPID key pair, save the keys in the right places, and deploy the notification function. Do these steps as the site owner. You need **Node.js/npm** and a Supabase account with permission to change Edge Function secrets.
+
+1. **Generate a key pair on your own computer.** Open PowerShell and run:
+
+   ```powershell
+   npx --yes web-push generate-vapid-keys --json
+   ```
+
+   The output contains `publicKey` and `privateKey`. Keep the PowerShell window private. Do not paste the private key into chat, a website, GitHub, or this repository. Generate the pair once and keep using the same pair.
+
+2. **Publish only the public key.** Open `client-portal-config.js` in the repository and replace the empty `vapidPublicKey` value with the generated `publicKey`, keeping the quotes. Save and push that change to GitHub. The public key is meant to be used by the website; never put the private key in this file.
+
+3. **Save all three values as Supabase Edge Function secrets.** Open [Edge Function Secrets for this Supabase project](https://supabase.com/dashboard/project/raxiidmenlhuqajxmcrl/functions/secrets). Choose **Add new secret**, then create these exact name/value pairs:
+
+   | Name | Value |
+   | --- | --- |
+   | `VAPID_PUBLIC_KEY` | The same generated `publicKey` used in `client-portal-config.js` |
+   | `VAPID_PRIVATE_KEY` | The generated `privateKey` (keep this only in Supabase secrets) |
+   | `VAPID_SUBJECT` | `mailto:jomwanjegachui@gmail.com` |
+
+   Click **Save**. The private key must never be committed to GitHub or placed in browser code.
+
+4. **Deploy the notification function.** Install the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) if it is not already installed. On Windows, the CLI documentation lists Scoop as an installation option. Open a VS Code terminal in the repository folder (the folder containing `supabase`), then run:
+
+   ```powershell
+   supabase login
+   supabase functions deploy send-message-notification --project-ref raxiidmenlhuqajxmcrl
+   ```
+
+   Follow the login prompt in your browser. The deploy command publishes `supabase/functions/send-message-notification` to this project.
+
+5. **Turn notifications on for each device.** After the website's public-key update is live and the function is deployed, sign into the client account on the device and choose **Enable reply notifications**. Allow the browser's notification prompt. On iPhone/iPad, first install the site from Safari using **Share → Add to Home Screen**, then open the installed app and enable notifications. Send a test reply from the company account.
+
+If you do not see the notification option become available after these steps, confirm that the public key in the website matches `VAPID_PUBLIC_KEY`, all three secrets were saved, and the function deploy completed successfully. Without this setup, conversation messages and in-page Realtime updates still work, but push notifications do not.
 
 ### Smoke test
 
