@@ -75,7 +75,7 @@ Push notifications stay unavailable until you generate a VAPID key pair, save th
    supabase functions deploy send-message-notification --project-ref raxiidmenlhuqajxmcrl
    ```
 
-   Follow the login prompt in your browser. The deploy command publishes `supabase/functions/send-message-notification` to this project.
+   `supabase login` prompts for a Supabase Personal Access Token; dashboard sign-in alone does not authenticate the CLI. Create a token from [Supabase Account → Access Tokens](https://supabase.com/dashboard/account/tokens), then paste it only into the local terminal prompt. Never send it in chat or commit it. The deploy command publishes `supabase/functions/send-message-notification` to this project.
 
 5. **Turn notifications on for each device.** After the website's public-key update is live and the function is deployed, sign into the client account on the device and choose **Enable reply notifications**. Allow the browser's notification prompt. On iPhone/iPad, first install the site from Safari using **Share → Add to Home Screen**, then open the installed app and enable notifications. Send a test reply from the company account.
 
