@@ -50,6 +50,33 @@
     else delete status.dataset.error;
   }
 
+  function conversationStatusLabel(value) {
+    return ({
+      new: "New project",
+      quoted: "Quote ready",
+      in_progress: "In progress",
+      completed: "Completed",
+      cancelled: "Closed"
+    })[value] || value.replaceAll("_", " ");
+  }
+
+  function paymentStatusLabel(value) {
+    return ({
+      pending: "In review",
+      verified: "Confirmed",
+      rejected: "Not verified"
+    })[value] || value;
+  }
+
+  function referralRequestStatusLabel(value) {
+    return ({
+      pending: "In review",
+      paid: "Paid",
+      applied: "Used on order",
+      rejected: "Declined"
+    })[value] || value;
+  }
+
   function referralCodeFromUrl() {
     return new URLSearchParams(window.location.search).get("ref")?.trim().toUpperCase() || "";
   }
@@ -245,6 +272,11 @@
     document.getElementById("workspaceReferralBalance").textContent = formatReferralAmount(availableBalance);
     const amountInput = document.getElementById("referralRequestForm").elements.namedItem("amount");
     amountInput.max = availableBalance.toFixed(2);
+    if (!amountInput.value || Number(amountInput.value) > availableBalance) {
+      amountInput.value = availableBalance >= 1 ? availableBalance.toFixed(2) : "";
+    }
+    document.getElementById("withdrawRewardsButton").disabled = availableBalance < 1;
+    document.getElementById("useReferralCreditButton").disabled = availableBalance < 1;
     document.getElementById("referralRequestForm").querySelector('button[type="submit"]').disabled =
       availableBalance < 1;
 
@@ -291,8 +323,9 @@
             ? `To ${request.payout_phone}`
             : `Requested ${formatDate(request.created_at)}`;
         appendText(details, "span", "", reference);
-        const state = appendText(row, "span", "referral-activity-state", request.status);
-        state.setAttribute("aria-label", `Request status: ${request.status}`);
+        const requestStatus = referralRequestStatusLabel(request.status);
+        const state = appendText(row, "span", "referral-activity-state", requestStatus);
+        state.setAttribute("aria-label", `Request status: ${requestStatus}`);
         row.append(details);
         history.append(row);
       });
@@ -303,17 +336,21 @@
     if (isOwner) return;
     const form = document.getElementById("referralRequestForm");
     const requestType = form.elements.namedItem("request_type");
+    const amountLabel = document.getElementById("referralAmountLabel");
+    const submitButton = document.getElementById("requestReferralButton");
     const phoneField = document.getElementById("referralPhoneField");
     const phoneInput = form.elements.namedItem("payout_phone");
     const orderField = document.getElementById("referralOrderField");
     const orderSelect = form.elements.namedItem("conversation_id");
     const isPayout = requestType.value === "payout";
+    amountLabel.textContent = isPayout ? "Amount to withdraw (KSh)" : "Amount to use (KSh)";
+    submitButton.textContent = isPayout ? "Request withdrawal" : "Apply to this order";
     phoneField.hidden = !isPayout;
     phoneInput.required = isPayout;
     orderField.hidden = isPayout;
     orderSelect.required = !isPayout;
     if (isPayout) {
-      form.querySelector('button[type="submit"]').disabled =
+      submitButton.disabled =
         Number(form.elements.namedItem("amount").max || 0) < 1;
       return;
     }
@@ -338,9 +375,17 @@
       option.textContent = "A quoted KSh order is needed first";
       orderSelect.append(option);
     }
-    form.querySelector('button[type="submit"]').disabled =
+    submitButton.disabled =
       eligibleOrders.length === 0 ||
       Number(form.elements.namedItem("amount").max || 0) < 1;
+  }
+
+  function openReferralRequest(requestType) {
+    const form = document.getElementById("referralRequestForm");
+    form.elements.namedItem("request_type").value = requestType;
+    form.hidden = false;
+    configureReferralRequestForm();
+    form.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   async function applyReferralCode() {
@@ -415,7 +460,7 @@
       appendText(button, "strong", "", conversation.subject);
       const identity = isOwner
         ? `${names.get(conversation.client_id) || "Client"} · ${conversation.status.replaceAll("_", " ")}`
-        : `${conversation.status.replaceAll("_", " ")} · ${formatDate(conversation.updated_at)}`;
+        : `${conversationStatusLabel(conversation.status)} · ${formatDate(conversation.updated_at)}`;
       appendText(button, "span", "", identity);
       button.addEventListener("click", () => {
         selectConversation(conversation.id).catch((error) => {
@@ -441,6 +486,7 @@
     });
     if (error) throw error;
     form.reset();
+    form.hidden = true;
     configureReferralRequestForm();
     await loadProfileAndReferrals();
     setStatus(requestType === "payout"
@@ -570,7 +616,7 @@
       ? "Reply to the client and manage the project quote."
       : `Started ${formatDate(selectedConversation.created_at)}`;
     document.getElementById("conversationStatus").textContent =
-      selectedConversation.status.replaceAll("_", " ");
+      conversationStatusLabel(selectedConversation.status);
     conversationList.querySelectorAll(".conversation-choice").forEach((button) => {
       button.setAttribute(
         "aria-current",
@@ -589,24 +635,27 @@
     const quotePanel = document.getElementById("quotePanel");
     const quoteForm = document.getElementById("quoteForm");
     const paymentForm = document.getElementById("paymentForm");
+    const payQuoteButton = document.getElementById("payQuoteButton");
     const summary = document.getElementById("quoteSummary");
     const hasQuote = selectedConversation.quoted_amount !== null;
     quotePanel.hidden = !hasQuote && !isOwner;
     quoteForm.hidden = !isOwner;
-    paymentForm.hidden = isOwner || !hasQuote;
+    paymentForm.hidden = true;
+    payQuoteButton.hidden = isOwner || !hasQuote;
+    payQuoteButton.textContent = "Pay this quote";
     summary.replaceChildren();
     if (hasQuote) {
       appendText(
         summary,
         "p",
         "quote-summary",
-        `Project quote: ${formatAmount(selectedConversation.quoted_amount, selectedConversation.quoted_currency)}`
+        `Your project quote: ${formatAmount(selectedConversation.quoted_amount, selectedConversation.quoted_currency)}`
       );
       appendText(
         summary,
         "p",
         "account-muted",
-        `At least ${formatAmount(Number(selectedConversation.quoted_amount) * 0.5, selectedConversation.quoted_currency)} (50%) must be verified before work starts.`
+        `Pay securely using the details in the payment card. At least ${formatAmount(Number(selectedConversation.quoted_amount) * 0.5, selectedConversation.quoted_currency)} must be verified before work starts.`
       );
     } else if (isOwner) {
       appendText(summary, "p", "quote-summary", "Create a written quote for this project.");
@@ -692,6 +741,67 @@
           });
           item.append(playButton, audioPlayer);
         }
+        if (message.content_type?.startsWith("video/")) {
+          const playButton = document.createElement("button");
+          playButton.type = "button";
+          playButton.className = "btn btn-outline-dark";
+          playButton.textContent = "Play video";
+          const videoPlayer = document.createElement("video");
+          videoPlayer.controls = true;
+          videoPlayer.playsInline = true;
+          videoPlayer.preload = "metadata";
+          videoPlayer.hidden = true;
+          videoPlayer.setAttribute("aria-label", `Video message from ${message.sender_id === currentUser.id ? "you" : "the other participant"}`);
+          playButton.addEventListener("click", async () => {
+            playButton.disabled = true;
+            playButton.textContent = "Preparing video...";
+            try {
+              const { data, error: videoUrlError } = await database.storage
+                .from(BUCKET)
+                .createSignedUrl(message.attachment_path, 600);
+              if (videoUrlError) throw videoUrlError;
+              videoPlayer.src = data.signedUrl;
+              videoPlayer.hidden = false;
+              playButton.hidden = true;
+            } catch (error) {
+              console.error("Could not prepare video playback.", error);
+              playButton.disabled = false;
+              playButton.textContent = "Play video";
+              setStatus("This video could not be played. Try downloading it instead.", true);
+            }
+          });
+          item.append(playButton, videoPlayer);
+        }
+        if (message.content_type?.startsWith("image/")) {
+          const previewButton = document.createElement("button");
+          previewButton.type = "button";
+          previewButton.className = "btn btn-outline-dark";
+          previewButton.textContent = "View photo";
+          const imagePreview = document.createElement("img");
+          imagePreview.hidden = true;
+          imagePreview.alt = message.file_name;
+          imagePreview.loading = "lazy";
+          imagePreview.className = "message-image-preview";
+          previewButton.addEventListener("click", async () => {
+            previewButton.disabled = true;
+            previewButton.textContent = "Preparing photo...";
+            try {
+              const { data, error: imageUrlError } = await database.storage
+                .from(BUCKET)
+                .createSignedUrl(message.attachment_path, 600);
+              if (imageUrlError) throw imageUrlError;
+              imagePreview.src = data.signedUrl;
+              imagePreview.hidden = false;
+              previewButton.hidden = true;
+            } catch (error) {
+              console.error("Could not prepare image preview.", error);
+              previewButton.disabled = false;
+              previewButton.textContent = "View photo";
+              setStatus("This photo could not be opened. Try downloading it instead.", true);
+            }
+          });
+          item.append(previewButton, imagePreview);
+        }
         fileLink.addEventListener("click", async (event) => {
           event.preventDefault();
           fileLink.setAttribute("aria-disabled", "true");
@@ -716,6 +826,47 @@
     messageList.scrollTop = messageList.scrollHeight;
   }
 
+  function createPaymentEvidence(payment) {
+    const details = document.createElement("details");
+    details.className = "payment-evidence";
+    appendText(details, "summary", "", "Review payment details");
+    const reference = appendText(
+      details,
+      "p",
+      "payment-reference",
+      payment.transaction_reference
+    );
+    reference.setAttribute("aria-label", "Client payment confirmation");
+    if (payment.receipt_path) {
+      const receiptButton = document.createElement("button");
+      receiptButton.type = "button";
+      receiptButton.className = "text-button";
+      receiptButton.textContent = `Open receipt: ${payment.receipt_file_name}`;
+      receiptButton.addEventListener("click", async () => {
+        receiptButton.disabled = true;
+        receiptButton.textContent = "Preparing secure receipt link...";
+        try {
+          const { data, error } = await database.storage
+            .from(BUCKET)
+            .createSignedUrl(payment.receipt_path, 600, {
+              download: payment.receipt_file_name
+            });
+          if (error) throw error;
+          window.location.assign(data.signedUrl);
+        } catch (error) {
+          console.error("Could not open the client payment receipt.", error);
+          receiptButton.disabled = false;
+          receiptButton.textContent = `Open receipt: ${payment.receipt_file_name}`;
+          setStatus("This receipt could not be opened. Please try again.", true);
+        }
+      });
+      details.append(receiptButton);
+    } else {
+      appendText(details, "p", "account-muted", "No receipt was attached.");
+    }
+    return details;
+  }
+
   async function loadPayments() {
     const history = document.getElementById("paymentHistory");
     const queue = document.getElementById("adminPaymentQueue");
@@ -727,7 +878,7 @@
     }
     const { data: payments, error } = await database
       .from("client_payments")
-      .select("id,client_id,amount,currency,method,transaction_reference,status,submitted_at")
+      .select("id,client_id,amount,currency,method,transaction_reference,receipt_path,receipt_file_name,status,submitted_at")
       .eq("conversation_id", selectedConversation.id)
       .order("submitted_at", { ascending: false });
     if (error) throw error;
@@ -735,18 +886,44 @@
     const verifiedTotal = rows
       .filter((payment) => payment.status === "verified")
       .reduce((total, payment) => total + Number(payment.amount), 0);
-    const remaining = Math.max(Number(selectedConversation.quoted_amount) - rows
-      .filter((payment) => ["pending", "verified"].includes(payment.status))
-      .reduce((total, payment) => total + Number(payment.amount), 0), 0);
+    const pendingTotal = rows
+      .filter((payment) => payment.status === "pending")
+      .reduce((total, payment) => total + Number(payment.amount), 0);
+    const remaining = Math.max(
+      Number(selectedConversation.quoted_amount) - verifiedTotal - pendingTotal,
+      0
+    );
     if (!isOwner) {
-      document.getElementById("paymentForm").elements.namedItem("amount").max =
-        String(remaining);
-      document.getElementById("paymentForm").elements.namedItem("amount").disabled = remaining <= 0;
+      const paymentForm = document.getElementById("paymentForm");
+      const amountInput = paymentForm.elements.namedItem("amount");
+      const payQuoteButton = document.getElementById("payQuoteButton");
+      amountInput.max = String(remaining);
+      if (paymentForm.hidden || !amountInput.value || Number(amountInput.value) > remaining) {
+        amountInput.value = remaining > 0 ? remaining.toFixed(2) : "";
+      }
+      amountInput.disabled = remaining <= 0;
+      payQuoteButton.hidden = remaining <= 0 ||
+        ["completed", "cancelled"].includes(selectedConversation.status);
+      if (remaining <= 0) paymentForm.hidden = true;
+      let progress = document.getElementById("quotePaymentProgress");
+      if (!progress) {
+        progress = appendText(
+          document.getElementById("quoteSummary"),
+          "p",
+          "quote-payment-progress",
+          ""
+        );
+        progress.id = "quotePaymentProgress";
+      }
+      progress.textContent =
+        `${formatAmount(verifiedTotal, selectedConversation.quoted_currency)} verified · ` +
+        `${formatAmount(pendingTotal, selectedConversation.quoted_currency)} awaiting review · ` +
+        `${formatAmount(remaining, selectedConversation.quoted_currency)} left to pay`;
     }
     rows.forEach((payment) => {
       const row = document.createElement("div");
       row.className = "payment-row";
-      const statusText = `${payment.status}${isOwner ? ` · ${payment.method.replaceAll("_", " ")} · ref ${payment.transaction_reference}` : ""}`;
+      const statusText = `${isOwner ? payment.status : paymentStatusLabel(payment.status)}${isOwner ? ` · ${payment.method.replaceAll("_", " ")}` : ""}`;
       appendText(
         row,
         "span",
@@ -754,10 +931,11 @@
         `${formatAmount(payment.amount, payment.currency)} · ${formatDate(payment.submitted_at)}`
       );
       appendText(row, "span", "", statusText);
+      const evidence = isOwner ? createPaymentEvidence(payment) : null;
       if (isOwner && payment.status === "pending") {
         const controls = document.createElement("div");
         controls.className = "admin-payment-item";
-        controls.append(row);
+        controls.append(row, evidence);
         const actions = document.createElement("div");
         ["verified", "rejected"].forEach((nextStatus) => {
           const button = document.createElement("button");
@@ -775,7 +953,14 @@
         controls.append(actions);
         queue.append(controls);
       } else {
-        history.append(row);
+        if (evidence) {
+          const historyItem = document.createElement("div");
+          historyItem.className = "payment-history-item";
+          historyItem.append(row, evidence);
+          history.append(historyItem);
+        } else {
+          history.append(row);
+        }
       }
     });
     if (!rows.length) {
@@ -907,7 +1092,11 @@
     return name.replace(/[\\/\u0000-\u001f\u007f]/g, "_").slice(0, 180) || "shared-file";
   }
 
-  async function uploadFile(file, conversationId) {
+  async function uploadFile(
+    file,
+    conversationId,
+    { progressElement = uploadProgress, statusElement = fileStatus } = {}
+  ) {
     if (!window.tus || !window.tus.Upload) {
       throw new Error("The resumable upload service did not load. Please reload and try again.");
     }
@@ -936,16 +1125,16 @@
           request.setHeader("Authorization", `Bearer ${session.access_token}`);
         },
         onProgress(bytesUploaded, bytesTotal) {
-          uploadProgress.hidden = false;
-          uploadProgress.value = Math.round((bytesUploaded / bytesTotal) * 100);
-          fileStatus.textContent = `Uploading ${safeName}: ${uploadProgress.value}%`;
+          progressElement.hidden = false;
+          progressElement.value = Math.round((bytesUploaded / bytesTotal) * 100);
+          statusElement.textContent = `Uploading ${safeName}: ${progressElement.value}%`;
         },
         onError(error) {
           reject(error);
         },
         onSuccess() {
-          uploadProgress.hidden = true;
-          uploadProgress.value = 0;
+          progressElement.hidden = true;
+          progressElement.value = 0;
           resolve({
             path,
             fileName: safeName,
@@ -964,7 +1153,7 @@
           path = previous.metadata.objectName;
           metadata.objectName = path;
           upload.resumeFromPreviousUpload(previous);
-          fileStatus.textContent = `Resuming ${safeName} upload...`;
+          statusElement.textContent = `Resuming ${safeName} upload...`;
         }
         upload.start();
       }).catch(reject);
@@ -1048,14 +1237,14 @@
     messageAudioPreview.removeAttribute("src");
     messageAudioPreview.hidden = true;
     document.getElementById("recordMessageButton").disabled = false;
-    document.getElementById("recordMessageButton").textContent = "Record audio";
+    document.getElementById("recordMessageButton").textContent = "Record voice or music";
     document.getElementById("stopMessageRecordingButton").hidden = true;
     document.getElementById("stopMessageRecordingButton").disabled = true;
     document.getElementById("clearMessageRecordingButton").hidden = true;
     messageFileInput.disabled = false;
     document.querySelector('#messageForm button[type="submit"]').disabled = false;
-    messageRecordingStatus.textContent = "Record a voice note or song directly in this conversation.";
-    fileStatus.textContent = "Files are stored privately and shared only with the conversation participants.";
+    messageRecordingStatus.textContent = "Record a voice note or music directly in this chat.";
+    fileStatus.textContent = "Attach audio, video, or a file. It will be shared only in this conversation.";
   }
 
   async function startMessageRecording() {
@@ -1069,7 +1258,7 @@
     }
     clearMessageRecording();
     messageFileInput.value = "";
-    fileStatus.textContent = "Files are stored privately and shared only with the conversation participants.";
+    fileStatus.textContent = "Attach audio, video, or a file. It will be shared only in this conversation.";
     const conversationId = selectedConversation.id;
     const recordButton = document.getElementById("recordMessageButton");
     const stopButton = document.getElementById("stopMessageRecordingButton");
@@ -1142,7 +1331,7 @@
         document.getElementById("clearMessageRecordingButton").hidden = false;
         const sizeInMb = Math.max(0.01, recording.size / (1024 * 1024));
         messageRecordingStatus.textContent = `Recording ready (${sizeInMb.toFixed(1)} MB). Preview it, then send it with your message.`;
-        fileStatus.textContent = "Recorded audio is ready to upload privately with this message.";
+        fileStatus.textContent = "Your recording is ready to send.";
       }, { once: true });
       messageRecorder.addEventListener("error", (recordingEvent) => {
         console.error("The browser could not record this audio message.", recordingEvent.error);
@@ -1187,13 +1376,13 @@
     try {
       let attachment = null;
       if (file) {
-        fileStatus.textContent = "Preparing resumable upload...";
+        fileStatus.textContent = `Preparing ${file.name}...`;
         attachment = await uploadFile(file, selectedConversation.id);
       }
       const notificationDelivered = await sendMessage(selectedConversation.id, body, attachment);
       form.reset();
       clearMessageRecording();
-      fileStatus.textContent = "Files are stored privately and shared only with the conversation participants.";
+      fileStatus.textContent = "Attach audio, video, or a file. It will be shared only in this conversation.";
       await loadMessages();
       if (!isOwner || notificationDelivered) setStatus("Your message has been sent.");
     } catch (error) {
@@ -1226,7 +1415,7 @@
     conversations = conversations.map((item) => item.id === data.id ? data : item);
     await loadConversations();
     await selectConversation(data.id);
-    setStatus("Project quote saved. The client can now submit a payment for verification.");
+    setStatus("Quote saved. The client can review it and choose Pay this quote.");
   }
 
   async function startProjectWork() {
@@ -1248,19 +1437,74 @@
   async function submitPayment(event) {
     event.preventDefault();
     if (!selectedConversation || isOwner) return;
-    const values = new FormData(event.currentTarget);
-    const { error } = await database.from("client_payments").insert({
-      conversation_id: selectedConversation.id,
-      client_id: currentUser.id,
-      amount: Number(values.get("amount")),
-      currency: selectedConversation.quoted_currency,
-      method: values.get("method"),
-      transaction_reference: String(values.get("reference") || "").trim()
-    });
-    if (error) throw error;
-    event.currentTarget.reset();
-    await loadPayments();
-    setStatus("Payment details submitted. The company will verify the transfer before work starts.");
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const amount = Number(values.get("amount"));
+    const transactionReference = String(values.get("reference") || "").trim();
+    if (!transactionReference) {
+      throw new Error("Paste the M-Pesa confirmation or bank reference.");
+    }
+    if (!Number.isFinite(amount) || amount <= 0) {
+      throw new Error("Enter the amount you paid.");
+    }
+    const submitButton = form.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    try {
+      const receipt = form.elements.namedItem("receipt").files[0] || null;
+      let receiptDetails = null;
+      if (receipt) {
+        const isImage = receipt.type.startsWith("image/") ||
+          /\.(png|jpe?g|gif|webp|heic|heif)$/i.test(receipt.name);
+        const isPdf = receipt.type === "application/pdf" || /\.pdf$/i.test(receipt.name);
+        if (!isImage && !isPdf) {
+          throw new Error("Attach a receipt image or PDF.");
+        }
+        if (!receipt.size || receipt.size > MAX_FILE_SIZE) {
+          throw new Error("Choose a non-empty receipt smaller than 1 GB.");
+        }
+        const receiptStatus = document.getElementById("paymentReceiptStatus");
+        receiptStatus.textContent = "Uploading your receipt securely...";
+        receiptDetails = await uploadFile(receipt, selectedConversation.id, {
+          progressElement: document.getElementById("paymentReceiptProgress"),
+          statusElement: receiptStatus
+        });
+        receiptStatus.textContent = `${receipt.name} is attached to your payment.`;
+      }
+      const payment = {
+        conversation_id: selectedConversation.id,
+        client_id: currentUser.id,
+        amount,
+        currency: selectedConversation.quoted_currency,
+        method: values.get("method"),
+        transaction_reference: transactionReference
+      };
+      if (receiptDetails) {
+        payment.receipt_path = receiptDetails.path;
+        payment.receipt_file_name = receiptDetails.fileName;
+        payment.receipt_file_size = receiptDetails.fileSize;
+        payment.receipt_content_type = receiptDetails.contentType;
+      }
+      const { error } = await database.from("client_payments").insert(payment);
+      if (error) throw error;
+      form.reset();
+      form.hidden = true;
+      document.getElementById("payQuoteButton").textContent = "Pay this quote";
+      document.getElementById("paymentReceiptStatus").textContent =
+        "A receipt helps us verify your payment faster.";
+      await loadPayments();
+      setStatus("Payment sent for review. We’ll confirm it here after checking the transaction.");
+    } finally {
+      submitButton.disabled = false;
+      const progress = document.getElementById("paymentReceiptProgress");
+      progress.hidden = true;
+      progress.value = 0;
+    }
+  }
+
+  function chooseMessageAttachment(accept) {
+    messageFileInput.value = "";
+    messageFileInput.accept = accept;
+    messageFileInput.click();
   }
 
   async function copyReferralLink() {
@@ -1309,25 +1553,24 @@
         ? await Notification.requestPermission()
         : Notification.permission;
       if (permission !== "granted") {
-        setStatus("Notification permission was not granted. You can change it in your browser settings.", true);
+        setStatus(
+          permission === "denied"
+            ? "Notifications are blocked for this site. Allow them in your browser's site settings, then try again. Replies will still appear in your inbox."
+            : "Choose Allow on the notification prompt to turn on reply alerts. Replies will still appear in your inbox.",
+          permission === "denied"
+        );
         return;
       }
       serviceWorkerRegistration = serviceWorkerRegistration ||
         await navigator.serviceWorker.register("./service-worker.js", { scope: "./" });
-      const subscription = await serviceWorkerRegistration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: decodeBase64Url(config.vapidPublicKey)
-      });
-      const { error: removeError } = await database
-        .from("client_push_subscriptions")
-        .delete()
-        .eq("user_id", currentUser.id)
-        .eq("endpoint", subscription.endpoint);
-      if (removeError) throw removeError;
-      const { error } = await database.from("client_push_subscriptions").insert({
-        user_id: currentUser.id,
-        endpoint: subscription.endpoint,
-        subscription: subscription.toJSON()
+      const subscription = await serviceWorkerRegistration.pushManager.getSubscription() ||
+        await serviceWorkerRegistration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: decodeBase64Url(config.vapidPublicKey)
+        });
+      const { error } = await database.rpc("register_client_push_subscription", {
+        _endpoint: subscription.endpoint,
+        _subscription: subscription.toJSON()
       });
       if (error) throw error;
       setStatus("Reply notifications are enabled for this browser.");
@@ -1548,6 +1791,15 @@
     });
     const messageForm = document.getElementById("messageForm");
     messageForm.addEventListener("submit", submitMessage);
+    document.getElementById("attachAudioButton").addEventListener("click", () => {
+      chooseMessageAttachment("audio/*");
+    });
+    document.getElementById("attachVideoButton").addEventListener("click", () => {
+      chooseMessageAttachment("image/*,video/*");
+    });
+    document.getElementById("attachFileButton").addEventListener("click", () => {
+      chooseMessageAttachment("");
+    });
     document.getElementById("recordMessageButton").addEventListener("click", () => {
       startMessageRecording().catch((error) => {
         console.error("Could not start an audio message recording.", error);
@@ -1562,9 +1814,11 @@
     });
     document.getElementById("clearMessageRecordingButton").addEventListener("click", clearMessageRecording);
     messageFileInput.addEventListener("change", () => {
-      if (!messageFileInput.files.length) return;
+      const file = messageFileInput.files[0];
+      if (!file) return;
       clearMessageRecording();
-      messageRecordingStatus.textContent = "A file is selected to attach with your message.";
+      const sizeInMb = Math.max(0.01, file.size / (1024 * 1024));
+      fileStatus.textContent = `${file.name} · ${sizeInMb.toFixed(1)} MB · ready to send`;
     });
     messageForm.elements.namedItem("body").addEventListener("keydown", (event) => {
       if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
@@ -1579,6 +1833,21 @@
         console.error("Could not save the project quote.", error);
         setStatus(error.message || "The project quote could not be saved.", true);
       }
+    });
+    document.getElementById("payQuoteButton").addEventListener("click", () => {
+      const paymentForm = document.getElementById("paymentForm");
+      const button = document.getElementById("payQuoteButton");
+      paymentForm.hidden = !paymentForm.hidden;
+      button.textContent = paymentForm.hidden ? "Pay this quote" : "Hide payment details";
+      if (!paymentForm.hidden) {
+        paymentForm.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    });
+    document.getElementById("paymentReceiptFile").addEventListener("change", (event) => {
+      const receipt = event.currentTarget.files[0];
+      document.getElementById("paymentReceiptStatus").textContent = receipt
+        ? `${receipt.name} is ready to attach to your payment.`
+        : "A receipt helps us verify your payment faster.";
     });
     document.getElementById("paymentForm").addEventListener("submit", async (event) => {
       try {
@@ -1595,6 +1864,18 @@
       });
     });
     document.getElementById("copyReferralLink").addEventListener("click", copyReferralLink);
+    document.getElementById("withdrawRewardsButton").addEventListener("click", () => {
+      openReferralRequest("payout");
+    });
+    document.getElementById("useReferralCreditButton").addEventListener("click", () => {
+      openReferralRequest("service_credit");
+    });
+    document.getElementById("cancelReferralRequestButton").addEventListener("click", () => {
+      const form = document.getElementById("referralRequestForm");
+      form.reset();
+      form.hidden = true;
+      configureReferralRequestForm();
+    });
     document.querySelectorAll(".workspace-nav-link[href^='#']").forEach((link) => {
       link.addEventListener("click", () => {
         document.querySelectorAll(".workspace-nav-link").forEach((navLink) => {
@@ -1623,7 +1904,6 @@
         setStatus(error.message || "The reward request could not be submitted.", true);
       });
     });
-    referralRequestForm.elements.namedItem("request_type").addEventListener("change", configureReferralRequestForm);
     notificationButton.addEventListener("click", enableNotifications);
     if (new URLSearchParams(window.location.search).get("action") === "reset-password") {
       passwordRecoveryActive = true;

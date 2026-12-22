@@ -3,14 +3,14 @@ Jomwanje's Productions is a web design and development service based in Eldoret,
 
 ## Client account portal
 
-The site includes a private customer workspace at `account.html` for Google or email/password sign-in, email password recovery, real-time project chats with audio recording and private file sharing, payment-reference submissions and KSh 500 referral rewards. The company signs into the same page using `jomwanjegachui@gmail.com` to reply, send files, create quotes, verify payments and process reward requests. The secure PWA can be installed from Chrome on Android or other supported browsers without sideloading an APK.
+The site includes a private customer workspace at `account.html` for Google or email/password sign-in, email password recovery, real-time project chats with audio/video/file attachments, in-chat voice/music recording, quote payments with private receipt uploads, and KSh 500 referral rewards. The company signs into the same page using `jomwanjegachui@gmail.com` to reply, send files, create quotes, verify payment evidence and process reward requests. The secure PWA can be installed from Chrome on Android or other supported browsers without sideloading an APK.
 
 Before using the portal:
 
-1. Run [`supabase/client-portal.sql`](./supabase/client-portal.sql), then [`supabase/referral-rewards.sql`](./supabase/referral-rewards.sql), in the existing Supabase project's SQL Editor. The second script adds transparent referral activity, KSh 500 wallet earnings, M-Pesa payout requests and order service-credit processing. It also activates each referred client only after a full order payment is verified.
+1. Run [`supabase/client-portal.sql`](./supabase/client-portal.sql), then [`supabase/referral-rewards.sql`](./supabase/referral-rewards.sql), then [`supabase/client-portal-upgrades.sql`](./supabase/client-portal-upgrades.sql), in the existing Supabase project's SQL Editor. The scripts add transparent referral activity, KSh 500 wallet earnings, M-Pesa payout requests, receipt-backed payments and idempotent push-subscription registration. A referred client becomes active only after a full order payment is verified.
 2. In Supabase **Authentication → URL Configuration**, set the site URL to `https://jomwanje.github.io/Jomwanjesproduction/` and add `https://jomwanje.github.io/Jomwanjesproduction/account.html` as an allowed redirect URL.
 3. Enable Google under **Authentication → Providers → Google**. Store the Google OAuth client ID and secret in the Supabase dashboard; the Google OAuth callback URI is `https://raxiidmenlhuqajxmcrl.supabase.co/auth/v1/callback`.
 4. Use a Supabase plan and Storage settings that allow files up to 1 GiB per object. The site uses resumable TUS uploads in 6 MiB chunks, but the project's plan may impose a lower maximum. Large storage usage may incur provider charges.
-5. See [`supabase/README.md`](./supabase/README.md) for email, payment, referral and push-notification setup. M-Pesa and bank transfers are submitted for manual verification; the site does not claim that a payment succeeded just because a client enters a reference.
+5. See [`supabase/README.md`](./supabase/README.md) for email, payment, referral and push-notification setup. M-Pesa and bank transfers are submitted for manual verification; the site does not claim that a payment succeeded just because a client enters a reference or uploads a receipt.
 
 Only the existing Supabase publishable key is used in browser code. Never add the service-role key, Google client secret or VAPID private key to this repository.

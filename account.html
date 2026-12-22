@@ -196,6 +196,7 @@
                 </div>
                 <div id="quotePanel" class="quote-panel" hidden>
                   <div id="quoteSummary"></div>
+                  <button id="payQuoteButton" class="btn btn-primary pay-quote-button" type="button" hidden>Pay this quote</button>
                   <form id="quoteForm" class="quote-form" hidden>
                     <label>Project total<input name="amount" type="number" min="0.01" step="0.01" required></label>
                     <label>Currency<select name="currency"><option value="KES">KES</option><option value="USD">USD</option></select></label>
@@ -206,17 +207,20 @@
                     <button id="startProjectButton" class="btn btn-purple" type="button">Mark project in progress</button>
                   </div>
                   <form id="paymentForm" class="payment-form" hidden>
-                    <h3>Submit a payment for verification</h3>
-                    <p class="account-muted">Pay at least 50% of the quote to begin work. Your payment remains pending until the company verifies it.</p>
+                    <h3>Payment details</h3>
+                    <p class="account-muted">Pay using one of the options below. Then send the confirmation details and, if available, a receipt for the team to verify.</p>
                     <div class="payment-instructions">
-                      <strong>M-Pesa Paybill</strong><span>Paybill: 542542 · Account: 40678</span>
-                      <strong>M-Pesa phone</strong><span>Send to: 0717 065073</span>
-                      <strong>Bank transfer</strong><span>I&amp;M Bank · Joseph Mwaura Njenga · Account 059073338946150 · Mwea Branch · KES or USD. Confirm applicable USD routing details before sending an international transfer.</span>
+                      <div><strong>M-Pesa Paybill</strong><span>Paybill 542542 · Account 40678</span></div>
+                      <div><strong>M-Pesa phone</strong><span>Send to 0717 065073</span></div>
+                      <div><strong>Bank transfer</strong><span>I&amp;M Bank · Joseph Mwaura Njenga · Account 059073338946150 · Mwea Branch. For international USD transfers, confirm routing details with us first.</span></div>
                     </div>
-                    <label>Payment method<select name="method" required><option value="mpesa_paybill">M-Pesa Paybill</option><option value="mpesa_phone">M-Pesa phone</option><option value="bank_transfer">Bank transfer</option></select></label>
-                    <label>Amount<input name="amount" type="number" min="0.01" step="0.01" required></label>
-                    <label>Transaction / transfer reference<input name="reference" maxlength="200" required></label>
-                    <button class="btn btn-primary" type="submit">Submit payment for verification</button>
+                    <label>How did you pay?<select name="method" required><option value="mpesa_paybill">M-Pesa Paybill</option><option value="mpesa_phone">M-Pesa phone</option><option value="bank_transfer">Bank transfer</option></select></label>
+                    <label>Amount paid<input name="amount" type="number" min="0.01" step="0.01" required></label>
+                    <label class="payment-reference-field">M-Pesa confirmation message or transaction / bank reference<textarea name="reference" rows="4" maxlength="3000" required placeholder="Paste the full M-Pesa message, transaction code, or bank transfer reference."></textarea></label>
+                    <label class="payment-receipt-field">Attach receipt (optional)<input id="paymentReceiptFile" name="receipt" type="file" accept="image/*,.pdf"><span class="account-muted">Photo or PDF. Your receipt is visible only to you and the company.</span></label>
+                    <p id="paymentReceiptStatus" class="account-muted" role="status" aria-live="polite">A receipt helps us verify your payment faster.</p>
+                    <progress id="paymentReceiptProgress" max="100" value="0" hidden></progress>
+                    <button class="btn btn-primary" type="submit">Send payment for verification</button>
                   </form>
                   <div id="paymentHistory" class="payment-history"></div>
                   <div id="adminPaymentQueue" class="admin-payment-queue" hidden></div>
@@ -224,19 +228,27 @@
                 <div id="messageList" class="message-list" role="log" aria-label="Conversation messages" aria-live="polite"></div>
                 <form id="messageForm" class="message-form">
                   <label for="messageBody">Message</label>
-                  <textarea id="messageBody" name="body" rows="3" maxlength="6000" placeholder="Message Jomwanje’s Productions… Press Enter to send; Shift+Enter for a new line."></textarea>
+                  <textarea id="messageBody" name="body" rows="3" maxlength="6000" placeholder="Write a message… Press Enter to send."></textarea>
+                  <div class="message-composer-toolbar" aria-label="Message attachments">
+                    <div class="message-attach-actions">
+                      <button id="attachAudioButton" class="btn btn-outline-dark" type="button">Attach audio</button>
+                      <button id="attachVideoButton" class="btn btn-outline-dark" type="button">Photo / video</button>
+                      <button id="attachFileButton" class="btn btn-outline-dark" type="button">Attach file</button>
+                    </div>
+                    <button id="recordMessageButton" class="btn btn-purple" type="button">Record voice or music</button>
+                  </div>
+                  <input id="messageFile" name="file" type="file" aria-label="Choose a message attachment" hidden>
+                  <p id="fileStatus" class="attachment-status" role="status" aria-live="polite">Attach audio, video, or a file. It will be shared only in this conversation.</p>
                   <div class="message-audio-tools">
                     <div class="message-audio-actions">
-                      <button id="recordMessageButton" class="btn btn-outline-dark" type="button">Record audio</button>
                       <button id="stopMessageRecordingButton" class="btn btn-purple" type="button" hidden disabled>Stop recording</button>
-                      <button id="clearMessageRecordingButton" class="text-button" type="button" hidden>Discard recording</button>
+                      <button id="clearMessageRecordingButton" class="text-button" type="button" hidden>Remove recording</button>
                     </div>
-                    <p id="messageRecordingStatus" class="account-muted" role="status" aria-live="polite">Record a voice note or song directly in this conversation.</p>
+                    <p id="messageRecordingStatus" class="account-muted" role="status" aria-live="polite">Record a voice note or music directly in this chat.</p>
                     <audio id="messageAudioPreview" controls preload="none" aria-label="Recorded message preview" hidden></audio>
                   </div>
-                  <label class="file-picker">Attach a file (up to 1 GB)<input id="messageFile" name="file" type="file"><span id="fileStatus" class="account-muted">Files are stored privately and shared only with the conversation participants.</span></label>
                   <progress id="uploadProgress" max="100" value="0" hidden></progress>
-                  <div class="message-send-row"><span>Private chat · Your messages stay in this workspace</span><button class="btn btn-purple" type="submit">Send message</button></div>
+                  <div class="message-send-row"><span>Your messages are shared with the company team.</span><button class="btn btn-purple" type="submit">Send</button></div>
                 </form>
               </div>
             </section>
@@ -250,7 +262,14 @@
             </div>
             <div class="referral-wallet">
               <div class="referral-points"><strong id="referralActiveCount">0</strong><span>active clients</span></div>
-              <div class="referral-balance"><span>Available balance</span><strong id="referralBalance">KSh 0</strong></div>
+              <div class="referral-balance">
+                <span>Available balance</span>
+                <strong id="referralBalance">KSh 0</strong>
+                <div class="referral-balance-actions">
+                  <button id="withdrawRewardsButton" class="btn btn-purple" type="button">Withdraw</button>
+                  <button id="useReferralCreditButton" class="text-button" type="button">Use for an order</button>
+                </div>
+              </div>
             </div>
             <section class="referral-details" aria-labelledby="referralActivityTitle">
               <h3 id="referralActivityTitle">Invite activity</h3>
@@ -258,22 +277,21 @@
               <div id="referralActivity" class="referral-activity"></div>
             </section>
             <section class="referral-details" aria-labelledby="referralRequestTitle">
-              <h3 id="referralRequestTitle">Withdraw or use your balance</h3>
-              <form id="referralRequestForm" class="referral-request-form">
-                <label>Amount (KSh)<input name="amount" type="number" min="1" step="0.01" required></label>
-                <label>Choose how to use it
-                  <select name="request_type" required>
-                    <option value="payout">Request M-Pesa payout</option>
-                    <option value="service_credit">Apply to a quoted order</option>
-                  </select>
-                </label>
+              <h3 id="referralRequestTitle">Use your rewards</h3>
+              <p class="account-muted">Choose Withdraw for an M-Pesa payout, or use your balance on an eligible KSh order.</p>
+              <form id="referralRequestForm" class="referral-request-form" hidden>
+                <input type="hidden" name="request_type" value="payout">
+                <label><span id="referralAmountLabel">Amount to withdraw (KSh)</span><input name="amount" type="number" min="1" step="0.01" required></label>
                 <label id="referralPhoneField">M-Pesa phone number<input name="payout_phone" type="tel" autocomplete="tel" placeholder="e.g. 07XXXXXXXX"></label>
                 <label id="referralOrderField" hidden>Quoted order
                   <select name="conversation_id"></select>
                 </label>
-                <button class="btn btn-purple" type="submit">Submit request</button>
+                <div class="referral-request-actions">
+                  <button id="requestReferralButton" class="btn btn-purple" type="submit">Request withdrawal</button>
+                  <button id="cancelReferralRequestButton" class="btn btn-outline-dark" type="button">Cancel</button>
+                </div>
               </form>
-              <p class="account-muted">M-Pesa payouts are reviewed and sent by the company. Order credit is applied to the selected KSh quote after review.</p>
+              <p class="account-muted referral-request-note">M-Pesa payouts and order credits are reviewed by the company. Your request status will appear here.</p>
               <div id="referralRequestHistory" class="referral-request-history"></div>
             </section>
           </section>

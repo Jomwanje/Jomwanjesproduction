@@ -23,20 +23,21 @@ The customer workspace lives at `/account.html`. It uses the existing Supabase p
 
 1. Run `client-portal.sql` in the Supabase SQL Editor. It creates client profiles (including existing Auth users), conversations, messages, payment submissions, referral points and push subscriptions. It enables participant-only row-level security and a private `client-files` Storage bucket.
 2. Run `referral-rewards.sql` in the SQL Editor after the portal schema. It upgrades referral awards to KSh 500 per referred client after the client's full order payment is verified, and adds invite activity, wallet balances, M-Pesa payout requests and reviewed service-credit requests. Existing referred clients with a fully verified order are credited once by this upgrade.
-3. In **Authentication → URL Configuration**, use `https://jomwanje.github.io/Jomwanjesproduction/` as the site URL and add `https://jomwanje.github.io/Jomwanjesproduction/account.html` to the redirect allowlist. Add a local development URL only if you use one.
-4. Create the Google OAuth credentials in Google Cloud; they do not come from Supabase:
+3. Run `client-portal-upgrades.sql` after both scripts. It adds private receipt metadata to payment submissions, accepts full transaction messages, and installs the secure `register_client_push_subscription` RPC so repeat notification setup updates an existing browser endpoint instead of failing on its unique constraint.
+4. In **Authentication → URL Configuration**, use `https://jomwanje.github.io/Jomwanjesproduction/` as the site URL and add `https://jomwanje.github.io/Jomwanjesproduction/account.html` to the redirect allowlist. Add a local development URL only if you use one.
+5. Create the Google OAuth credentials in Google Cloud; they do not come from Supabase:
    - Open **Google Auth Platform → Clients** in the Google Cloud Console, choose **Create client**, and select **Web application**. If prompted, first configure the app's branding and audience.
    - Under **Authorized JavaScript origins**, add `https://jomwanje.github.io` (the origin has no repository path).
    - Under **Authorized redirect URIs**, add `https://raxiidmenlhuqajxmcrl.supabase.co/auth/v1/callback`. This callback belongs in Google Cloud, not the Supabase redirect-URL allowlist.
    - Create the client and copy its **Client ID** and **Client secret**. In Supabase, open **Authentication → Providers → Google**, enable Google sign-in, and paste both values into the fields shown there. Never put the client secret in this repository or the browser config.
-5. Email/password registration, email confirmation and password recovery use Supabase Auth email links. Configure a reliable SMTP sender and review Auth email templates/rate limits before inviting customers.
-6. Sign into the portal using `jomwanjegachui@gmail.com` to access the company inbox. Only this verified email can see all conversations, quote projects, verify/reject payments or process referral rewards.
+6. Email/password registration, email confirmation and password recovery use Supabase Auth email links. Configure a reliable SMTP sender and review Auth email templates/rate limits before inviting customers.
+7. Sign into the portal using `jomwanjegachui@gmail.com` to access the company inbox. Only this verified email can see all conversations, quote projects, verify/reject payments or process referral rewards.
 
 ### Files and payments
 
 - The bucket is private. Storage policies restrict uploads and downloads to the authenticated client or the company account participating in that conversation. The portal uses TUS resumable uploads and sets a 1 GiB per-file bucket limit.
 - Supabase plan-level limits can prevent 1 GiB uploads even though the bucket is configured for that size. Check the project's Storage plan/maximum object size before advertising 1 GiB to customers. Storage and bandwidth may be billable.
-- Customers submit payment details and a transaction reference; this is **manual verification**, not an automated M-Pesa integration. Review the receipt/reference and confirm funds have arrived before selecting **Verify payment**.
+- A client opens **Pay this quote** to see the M-Pesa or bank details, enters the amount and full transaction confirmation, and can attach an image/PDF receipt. This is **manual verification**, not an automated M-Pesa integration. The company opens **Review payment details**, checks the transaction and receipt, and confirms the funds have arrived before selecting **Verify payment**.
 - Payment instructions displayed in the portal: M-Pesa Paybill **542542**, account **40678**; M-Pesa phone **0717 065073**; I&M Bank, Joseph Mwaura Njenga, account **059073338946150**, Mwea Branch. The SQL rules require a quote, prevent overpayment, and block the company from marking work in progress until verified payments total at least 50% of the quote. M-Pesa submissions are limited to KES quotes; USD quotes accept bank transfer only.
 - The account information supplied does not include SWIFT/BIC or intermediary-bank details. Confirm whether the account accepts incoming USD transfers and provide any required routing details to international clients separately.
 
@@ -48,7 +49,7 @@ The customer workspace lives at `/account.html`. It uses the existing Supabase p
 
 ### Set up reply push notifications (VAPID)
 
-Push notifications stay unavailable until you generate a VAPID key pair, save the keys in the right places, and deploy the notification function. Do these steps as the site owner. You need **Node.js/npm** and a Supabase account with permission to change Edge Function secrets.
+Push notifications stay unavailable until you generate a VAPID key pair, save the keys in the right places, and deploy the notification function. Do these steps as the site owner. You need **Node.js/npm** and a Supabase account with permission to change Edge Function secrets. Run `client-portal-upgrades.sql` first so repeated notification setup safely upserts the endpoint.
 
 1. **Generate a key pair on your own computer.** Open PowerShell and run:
 
@@ -87,7 +88,7 @@ If you do not see the notification option become available after these steps, co
 
 1. Register a test client, confirm the email and verify password reset.
 2. Sign in as the company account in a separate browser profile; confirm that only the company account sees all client conversations.
-3. Send a text message, record and preview an audio message, and send a small file in each direction; test secure playback/download links while signed in as each participant.
-4. Create a quote, submit a test payment reference and verify it. Confirm that trying to start work before 50% is verified is rejected by the database; then verify enough payment and start the project.
+3. Send a text message, attach audio/photo/video/files, record and preview a voice/music message, and test secure media playback/download links while signed in as each participant.
+4. Create a quote, open **Pay this quote**, submit a test transaction confirmation with a receipt, and verify it as the company. Confirm that trying to start work before 50% is verified is rejected by the database; then verify enough payment and start the project.
 5. Test Google sign-in and referral tracking: a linked client stays pending through partial payments, becomes active after a fully verified music or web-design order, and credits the referrer KSh 500 only once. Test an M-Pesa payout request and reference recording, then test a service-credit request on a quoted KSh order.
 6. Test app installation and push delivery only after provider credentials and the Edge Function are configured.
