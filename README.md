@@ -1,2 +1,16 @@
 # Jomwanjesproduction
-Jomwanje's Production is a web design, music production and video editing business based in Kitale, Kenya. We create business websites, e-commerce websites, music videos and audio production for clients in Kenya and worldwide. We offer online appointments and online services. Contact us on WhatsApp for orders.
+Jomwanje's Productions is a web design and development service based in Eldoret, Kenya. It builds business websites, e-commerce websites and custom web applications and works remotely with clients in Kenya, the United States, the United Kingdom, Canada, Australia, the United Arab Emirates, Saudi Arabia, Qatar, Ireland, Netherlands, Germany, South Africa, Nigeria and Ghana. Music production services are also available online. Contact the business through WhatsApp or email for a project quote.
+
+## Client account portal
+
+The site includes a private customer workspace at `account.html` for Google or email/password sign-in, email password recovery, project conversations, private file sharing, payment-reference submissions and referral points. The company signs into the same page using `jomwanjegachui@gmail.com` to reply, send files, create quotes and verify payments. The PWA can be installed from supported browsers.
+
+Before using the portal:
+
+1. Run [`supabase/client-portal.sql`](./supabase/client-portal.sql) in the existing Supabase project's SQL Editor. It creates the account tables and row-level security policies, a private `client-files` bucket configured for files up to 1 GiB, Realtime subscriptions and the 50% verified-deposit gate. It also creates profiles for existing Supabase Auth users.
+2. In Supabase **Authentication → URL Configuration**, set the site URL to `https://jomwanje.github.io/Jomwanjesproduction/` and add `https://jomwanje.github.io/Jomwanjesproduction/account.html` as an allowed redirect URL.
+3. Enable Google under **Authentication → Providers → Google**. Store the Google OAuth client ID and secret in the Supabase dashboard; the Google OAuth callback URI is `https://raxiidmenlhuqajxmcrl.supabase.co/auth/v1/callback`.
+4. Use a Supabase plan and Storage settings that allow files up to 1 GiB per object. The site uses resumable TUS uploads in 6 MiB chunks, but the project's plan may impose a lower maximum. Large storage usage may incur provider charges.
+5. See [`supabase/README.md`](./supabase/README.md) for email, payment, referral and push-notification setup. M-Pesa and bank transfers are submitted for manual verification; the site does not claim that a payment succeeded just because a client enters a reference.
+
+Only the existing Supabase publishable key is used in browser code. Never add the service-role key, Google client secret or VAPID private key to this repository.

@@ -1,0 +1,24 @@
+{
+  "name": "Jomwanje's Productions Client Workspace",
+  "short_name": "Jomwanje",
+  "description": "Private project messaging, file sharing and payment tracking.",
+  "start_url": "./account.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fc",
+  "theme_color": "#071b46",
+  "icons": [
+    {
+      "src": "./assets/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

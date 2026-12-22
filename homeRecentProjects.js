@@ -13,6 +13,8 @@
     const cover = document.createElement("img");
     cover.src = `https://img.youtube.com/vi/${encodeURIComponent(song.videoId)}/hqdefault.jpg`;
     cover.alt = `Cover for ${song.title} by ${song.artist}`;
+    cover.width = 480;
+    cover.height = 360;
     cover.loading = "lazy";
     cover.decoding = "async";
 

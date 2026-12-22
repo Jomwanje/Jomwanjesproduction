@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#071b46">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Client Account | Jomwanje's Productions</title>
+  <meta name="description" content="Create a secure client account to discuss your project, share files, track payments and receive replies from Jomwanje's Productions.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="account.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
+  <script src="client-portal-config.js"></script>
+</head>
+<body class="account-page">
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html"><img src="assets/logo.jpg" alt="Jomwanje's Productions logo" width="58" height="58"><span>Jomwanje's<small>PRODUCTION</small></span></a>
+      <button class="menu-toggle" type="button" aria-label="Open menu">Menu</button>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="index.html">Home</a><a href="portfolio.html">Portfolio</a><a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="account-hero">
+      <div class="container">
+        <span class="account-kicker">Private client workspace</span>
+        <h1>Project messages, files and payments</h1>
+        <p>Create an account or sign in to talk with Jomwanje's Productions, share lyrics and project files, review your quote and track payment confirmation.</p>
+        <a class="btn btn-primary" href="#signUpForm">Sign up</a>
+      </div>
+    </section>
+    <section class="account-content">
+      <div class="container">
+        <p id="accountStatus" class="account-status" role="status" aria-live="polite"></p>
+        <section id="authPanel" class="account-card" aria-labelledby="authTitle">
+          <h2 id="authTitle">Sign in or create an account</h2>
+          <p class="account-muted">Use a verified email address. Email confirmation may be required before your first sign-in.</p>
+          <div class="auth-layout">
+            <form id="signInForm" class="account-form">
+              <h3>Sign in with email</h3>
+              <label>Email<input name="email" type="email" autocomplete="email" required></label>
+              <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+              <button class="btn btn-purple" type="submit">Sign in</button>
+              <button class="text-button" id="showResetForm" type="button">Forgot your password?</button>
+            </form>
+            <form id="signUpForm" class="account-form">
+              <h3>Create an account</h3>
+              <label>Your name<input name="display_name" autocomplete="name" minlength="2" maxlength="80" required></label>
+              <label>Email<input name="email" type="email" autocomplete="email" required></label>
+              <label>Password<input name="password" type="password" autocomplete="new-password" minlength="10" required></label>
+              <label>Referral code (optional)<input id="referralCodeInput" name="referral_code" maxlength="20" autocomplete="off"></label>
+              <button class="btn btn-primary" type="submit">Create account</button>
+            </form>
+          </div>
+          <button id="googleSignInButton" class="btn btn-google" type="button">Continue with Google</button>
+          <form id="resetForm" class="account-form account-form-narrow" hidden>
+            <h3>Reset your password</h3>
+            <p class="account-muted">We will email you a secure password-reset link.</p>
+            <label>Email<input name="email" type="email" autocomplete="email" required></label>
+            <button class="btn btn-purple" type="submit">Send reset link</button>
+          </form>
+          <form id="updatePasswordForm" class="account-form account-form-narrow" hidden>
+            <h3>Choose a new password</h3>
+            <label>New password<input name="password" type="password" autocomplete="new-password" minlength="10" required></label>
+            <button class="btn btn-purple" type="submit">Update password</button>
+          </form>
+        </section>
+
+        <div id="workspace" hidden>
+          <section class="account-card account-toolbar">
+            <div>
+              <h2 id="welcomeTitle">Your workspace</h2>
+              <p id="signedInEmail" class="account-muted"></p>
+            </div>
+            <div class="account-actions">
+              <button id="installAppButton" class="btn btn-outline-dark" type="button">Install app</button>
+              <button id="notificationButton" class="btn btn-outline-dark" type="button">Enable reply notifications</button>
+              <button id="signOutButton" class="btn btn-outline-dark" type="button">Sign out</button>
+            </div>
+          </section>
+
+          <section id="profileCard" class="account-card referral-card">
+            <div>
+              <h2>Your referral link</h2>
+              <p class="account-muted">Earn 1 point after a referred client’s first project has a verified 50% deposit. Points have no cash value or redemption until a reward policy is announced.</p>
+              <label class="referral-link-label">Share this link<input id="referralLink" readonly></label>
+              <button id="copyReferralLink" class="btn btn-outline-dark" type="button">Copy referral link</button>
+            </div>
+            <div class="referral-points"><strong id="referralPoints">0</strong><span>referral points</span></div>
+          </section>
+
+          <section id="newConversationCard" class="account-card">
+            <h2>Start a conversation</h2>
+            <p class="account-muted">Tell us what you need. We’ll reply here with questions or a written quote.</p>
+            <form id="newConversationForm" class="account-form">
+              <label>Project or conversation subject<input name="subject" minlength="3" maxlength="120" required placeholder="e.g. Website for my business"></label>
+              <label>How can we help?<textarea name="message" rows="4" maxlength="6000" required placeholder="Describe your website, music or other project."></textarea></label>
+              <button class="btn btn-primary" type="submit">Send project request</button>
+            </form>
+          </section>
+
+          <section class="workspace-grid">
+            <aside class="account-card conversation-sidebar">
+              <h2 id="conversationListTitle">Your conversations</h2>
+              <div id="conversationList" class="conversation-list"></div>
+            </aside>
+            <section class="account-card conversation-workspace" aria-label="Selected conversation">
+              <div id="noConversation" class="empty-workspace">
+                <h2>Select a conversation</h2>
+                <p>Your messages and project files will appear here.</p>
+              </div>
+              <div id="conversationPanel" hidden>
+                <div class="conversation-heading">
+                  <div><h2 id="conversationTitle"></h2><p id="conversationMeta" class="account-muted"></p></div>
+                  <span id="conversationStatus" class="status-pill"></span>
+                </div>
+                <div id="quotePanel" class="quote-panel" hidden>
+                  <div id="quoteSummary"></div>
+                  <form id="quoteForm" class="quote-form" hidden>
+                    <label>Project total<input name="amount" type="number" min="0.01" step="0.01" required></label>
+                    <label>Currency<select name="currency"><option value="KES">KES</option><option value="USD">USD</option></select></label>
+                    <button class="btn btn-purple" type="submit">Save quote</button>
+                  </form>
+                  <div id="adminProjectActions" class="admin-payment-queue" hidden>
+                    <p class="account-muted">Work can only be started after at least 50% of the quote is verified.</p>
+                    <button id="startProjectButton" class="btn btn-purple" type="button">Mark project in progress</button>
+                  </div>
+                  <form id="paymentForm" class="payment-form" hidden>
+                    <h3>Submit a payment for verification</h3>
+                    <p class="account-muted">Pay at least 50% of the quote to begin work. Your payment remains pending until the company verifies it.</p>
+                    <div class="payment-instructions">
+                      <strong>M-Pesa Paybill</strong><span>Paybill: 542542 · Account: 40678</span>
+                      <strong>M-Pesa phone</strong><span>Send to: 0717 065073</span>
+                      <strong>Bank transfer</strong><span>I&amp;M Bank · Joseph Mwaura Njenga · Account 059073338946150 · Mwea Branch · KES or USD. Confirm applicable USD routing details before sending an international transfer.</span>
+                    </div>
+                    <label>Payment method<select name="method" required><option value="mpesa_paybill">M-Pesa Paybill</option><option value="mpesa_phone">M-Pesa phone</option><option value="bank_transfer">Bank transfer</option></select></label>
+                    <label>Amount<input name="amount" type="number" min="0.01" step="0.01" required></label>
+                    <label>Transaction / transfer reference<input name="reference" maxlength="200" required></label>
+                    <button class="btn btn-primary" type="submit">Submit payment for verification</button>
+                  </form>
+                  <div id="paymentHistory" class="payment-history"></div>
+                  <div id="adminPaymentQueue" class="admin-payment-queue" hidden></div>
+                </div>
+                <div id="messageList" class="message-list" aria-live="polite"></div>
+                <form id="messageForm" class="message-form">
+                  <label for="messageBody">Message</label>
+                  <textarea id="messageBody" name="body" rows="3" maxlength="6000" placeholder="Write a message, share lyrics or ask a question."></textarea>
+                  <label class="file-picker">Attach a file (up to 1 GB)<input id="messageFile" name="file" type="file"><span id="fileStatus" class="account-muted">Files are stored privately and shared only with the conversation participants.</span></label>
+                  <progress id="uploadProgress" max="100" value="0" hidden></progress>
+                  <button class="btn btn-purple" type="submit">Send message</button>
+                </form>
+              </div>
+            </section>
+          </section>
+          <p class="storage-notice">Large file uploads use resumable transfer. The maximum is configured at 1 GB per file; actual upload availability depends on the Supabase storage plan and project limits.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="container footer-bottom"><a href="index.html">Jomwanje's Productions</a> · <a href="contact.html">Contact the company</a></div>
+  </footer>
+  <script src="account.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
