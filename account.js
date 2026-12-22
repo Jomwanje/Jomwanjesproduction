@@ -1326,14 +1326,17 @@
 
   function setUpInstallPrompt() {
     const installButton = document.getElementById("installAppButton");
+    const installHelp = document.getElementById("installHelp");
     window.addEventListener("beforeinstallprompt", (event) => {
       event.preventDefault();
       deferredInstallPrompt = event;
       installButton.textContent = "Install app";
+      installHelp.hidden = true;
     });
     window.addEventListener("appinstalled", () => {
       deferredInstallPrompt = null;
       installButton.hidden = true;
+      installHelp.hidden = true;
       setStatus("The client workspace app has been installed.");
     });
     installButton.addEventListener("click", async () => {
@@ -1346,7 +1349,8 @@
         if (isIosDevice()) {
           setStatus("On iPhone or iPad, open this page in Safari, tap Share, then choose Add to Home Screen.");
         } else if (/android/i.test(navigator.userAgent)) {
-          setStatus("On Android, open Chrome's menu (⋮) and choose Install app or Add to Home screen. If it is missing, reload this page in Chrome and try again.");
+          installHelp.hidden = false;
+          setStatus("Chrome has not shown its one-tap install prompt yet. Follow the safe install steps below.");
         } else {
           setStatus("Open your browser menu and choose Install app or Add to Home Screen.");
         }
@@ -1600,14 +1604,6 @@
     });
     referralRequestForm.elements.namedItem("request_type").addEventListener("change", configureReferralRequestForm);
     notificationButton.addEventListener("click", enableNotifications);
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./service-worker.js", { scope: "./" })
-        .then((registration) => { serviceWorkerRegistration = registration; })
-        .catch((error) => {
-          console.error("Could not register the client workspace service worker.", error);
-        });
-    }
-
     if (new URLSearchParams(window.location.search).get("action") === "reset-password") {
       passwordRecoveryActive = true;
       authTitle.textContent = "Reset your password";

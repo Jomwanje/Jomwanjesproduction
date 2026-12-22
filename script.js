@@ -1,4 +1,11 @@
 document.addEventListener("DOMContentLoaded", () => {
+  if ("serviceWorker" in navigator && window.isSecureContext) {
+    navigator.serviceWorker.register("./service-worker.js", { scope: "./" })
+      .catch((error) => {
+        console.error("Could not register the site app service worker.", error);
+      });
+  }
+
   document.querySelectorAll("[data-current-year]").forEach((year) => {
     year.textContent = new Date().getFullYear();
   });

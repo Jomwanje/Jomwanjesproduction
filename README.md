@@ -3,7 +3,7 @@ Jomwanje's Productions is a web design and development service based in Eldoret,
 
 ## Client account portal
 
-The site includes a private customer workspace at `account.html` for Google or email/password sign-in, email password recovery, real-time project chats with audio recording and private file sharing, payment-reference submissions and KSh 500 referral rewards. The company signs into the same page using `jomwanjegachui@gmail.com` to reply, send files, create quotes, verify payments and process reward requests. The PWA can be installed from supported browsers.
+The site includes a private customer workspace at `account.html` for Google or email/password sign-in, email password recovery, real-time project chats with audio recording and private file sharing, payment-reference submissions and KSh 500 referral rewards. The company signs into the same page using `jomwanjegachui@gmail.com` to reply, send files, create quotes, verify payments and process reward requests. The secure PWA can be installed from Chrome on Android or other supported browsers without sideloading an APK.
 
 Before using the portal:
 

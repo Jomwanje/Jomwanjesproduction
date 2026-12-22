@@ -6,6 +6,9 @@
 .account-hero-actions .btn { min-width: 190px; min-height: 52px; box-shadow: 0 8px 22px rgba(7, 27, 70, .18); }
 .account-hero-actions .btn-primary { color: #17223b; }
 .account-hero-actions .btn-outline { border-width: 2px; }
+.install-help { max-width: 760px; margin-top: 18px; padding: 16px 18px; border: 1px solid rgba(255,255,255,.35); border-radius: 14px; background: rgba(7,27,70,.24); color: white; }
+.install-help ol { display: grid; gap: 7px; margin: 10px 0; padding-left: 22px; }
+.install-help p { margin: 0; color: rgba(255,255,255,.88); font-size: .86rem; }
 .account-hero-note { margin-top: 16px !important; color: rgba(255,255,255,.86); font-size: .88rem; }
 .account-nav-signout { margin-left: 6px; padding: 10px 13px; border: 0; border-radius: 10px; background: var(--purple); color: white; font: inherit; font-weight: 800; white-space: nowrap; cursor: pointer; }
 .account-nav-signout:hover { background: var(--navy); }

@@ -2,6 +2,7 @@
   "name": "Jomwanje's Productions Client Workspace",
   "short_name": "Jomwanje",
   "description": "Private project messaging, file sharing and payment tracking.",
+  "id": "./account.html",
   "start_url": "./account.html",
   "scope": "./",
   "display": "standalone",
