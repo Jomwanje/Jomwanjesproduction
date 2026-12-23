@@ -189,13 +189,19 @@
     }
   }
 
-  function isJumiaUrl(value) {
+  function normalizeProductUrl(value) {
+    const trimmedValue = value.trim();
+    const candidate = /^[a-z][a-z\d+.-]*:/i.test(trimmedValue)
+      ? trimmedValue
+      : `https://${trimmedValue}`;
     try {
-      const url = new URL(value);
-      return url.protocol === "https:" &&
-        (url.hostname === "jumia.co.ke" || url.hostname.endsWith(".jumia.co.ke"));
+      const url = new URL(candidate);
+      const hostname = url.hostname.toLowerCase();
+      const isJumiaKenya = hostname === "jumia.co.ke" || hostname.endsWith(".jumia.co.ke");
+      const isJumiaShortLink = hostname === "jmia.io" || hostname === "www.jmia.io";
+      return url.protocol === "https:" && (isJumiaKenya || isJumiaShortLink) ? url.href : null;
     } catch (error) {
-      return false;
+      return null;
     }
   }
 
@@ -303,15 +309,15 @@
     const title = String(formData.get("title") || "").trim();
     const category = String(formData.get("category") || "").trim();
     const priceLabel = String(formData.get("price_label") || "").trim();
-    const jumiaUrl = String(formData.get("jumia_url") || "").trim();
+    const jumiaUrl = normalizeProductUrl(String(formData.get("jumia_url") || ""));
     const description = String(formData.get("description") || "").trim();
     const files = Array.from(shopProductImages.files || []);
     if (!ownerId) {
       addShopProductStatus.textContent = "Sign in as the site owner to post products.";
       return;
     }
-    if (!isJumiaUrl(jumiaUrl)) {
-      addShopProductStatus.textContent = "Use a secure Jumia Kenya product link from jumia.co.ke.";
+    if (!jumiaUrl) {
+      addShopProductStatus.textContent = "Paste a secure JForce link from jmia.io or a Jumia Kenya product link.";
       return;
     }
     if (!files.length || files.length > maxProductImages) {

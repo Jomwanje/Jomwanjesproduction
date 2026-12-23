@@ -4,10 +4,17 @@ create table if not exists public.affiliate_products (
   description text not null default '' check (char_length(description) <= 1000),
   category text not null check (char_length(btrim(category)) between 2 and 40),
   price_label text not null default '' check (char_length(price_label) <= 80),
-  jumia_url text not null check (jumia_url ~* '^https://([a-z0-9-]+\.)*jumia\.co\.ke(/|$)'),
+  jumia_url text not null constraint affiliate_products_jumia_url_check
+    check (jumia_url ~* '^https://(([a-z0-9-]+\.)*jumia\.co\.ke|(www\.)?jmia\.io)(/|$)'),
   image_paths text[] not null check (cardinality(image_paths) between 1 and 8),
   created_at timestamptz not null default now()
 );
+
+alter table public.affiliate_products
+  drop constraint if exists affiliate_products_jumia_url_check;
+alter table public.affiliate_products
+  add constraint affiliate_products_jumia_url_check
+  check (jumia_url ~* '^https://(([a-z0-9-]+\.)*jumia\.co\.ke|(www\.)?jmia\.io)(/|$)');
 
 alter table public.affiliate_products enable row level security;
 revoke all on table public.affiliate_products from public, anon, authenticated;

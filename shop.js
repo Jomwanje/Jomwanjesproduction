@@ -12,21 +12,16 @@
   let catalogueReady = false;
   let slideshowTimers = [];
 
-  function isJumiaUrl(value) {
+  function isAllowedProductUrl(value) {
     try {
       const url = new URL(value);
+      const hostname = url.hostname.toLowerCase();
       return url.protocol === "https:" &&
-        (url.hostname === "jumia.co.ke" || url.hostname.endsWith(".jumia.co.ke"));
+        (hostname === "jumia.co.ke" || hostname.endsWith(".jumia.co.ke") ||
+          hostname === "jmia.io" || hostname === "www.jmia.io");
     } catch (error) {
       return false;
     }
-  }
-
-  function updateJumiaSearch() {
-    const url = new URL("https://www.jumia.co.ke/catalog/");
-    const query = searchInput.value.trim();
-    if (query) url.searchParams.set("q", query);
-    jumiaSearchLink.href = url.href;
   }
 
   function makeProductCard(product) {
@@ -93,7 +88,7 @@
       price.textContent = product.price_label;
       copy.append(price);
     }
-    if (isJumiaUrl(product.jumia_url)) {
+    if (isAllowedProductUrl(product.jumia_url)) {
       const buyLink = document.createElement("a");
       buyLink.className = "shop-buy-button";
       buyLink.href = product.jumia_url;
@@ -175,18 +170,16 @@
     catalogueReady = true;
     products = (data || []).filter((product) =>
       product.title && product.category && Array.isArray(product.image_paths) &&
-      product.image_paths.length && isJumiaUrl(product.jumia_url)
+      product.image_paths.length && isAllowedProductUrl(product.jumia_url)
     );
     renderProducts();
   }
 
   searchForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    updateJumiaSearch();
     renderProducts();
   });
   searchInput.addEventListener("input", () => {
-    updateJumiaSearch();
     renderProducts();
   });
   document.getElementById("retryShopLoad").addEventListener("click", () => {
@@ -204,6 +197,5 @@
 
   const initialQuery = new URLSearchParams(window.location.search).get("q");
   if (initialQuery) searchInput.value = initialQuery.slice(0, 100);
-  updateJumiaSearch();
   loadProducts().catch(showLoadError);
 })();
