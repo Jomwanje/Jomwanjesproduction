@@ -307,10 +307,7 @@
     const button = addShopProductForm.querySelector('button[type="submit"]');
     const formData = new FormData(addShopProductForm);
     const title = String(formData.get("title") || "").trim();
-    const category = String(formData.get("category") || "").trim();
-    const priceLabel = String(formData.get("price_label") || "").trim();
     const jumiaUrl = normalizeProductUrl(String(formData.get("jumia_url") || ""));
-    const description = String(formData.get("description") || "").trim();
     const files = Array.from(shopProductImages.files || []);
     if (!ownerId) {
       addShopProductStatus.textContent = "Sign in as the site owner to post products.";
@@ -352,9 +349,9 @@
       }
       const { error } = await database.from("affiliate_products").insert({
         title,
-        description,
-        category,
-        price_label: priceLabel,
+        description: "",
+        category: "Featured",
+        price_label: "",
         jumia_url: jumiaUrl,
         image_paths: uploadedPaths
       });
