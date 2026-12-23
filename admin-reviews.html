@@ -48,7 +48,7 @@
           <p>Add a Jumia Kenya product link and up to eight photos. The photos appear as a slideshow on the Shop Safely page; customers complete purchases on Jumia.</p>
           <form id="addShopProductForm" class="shop-product-admin-form">
             <label for="shopProductTitle">Product name and price</label>
-            <input id="shopProductTitle" name="title" type="text" required minlength="2" maxlength="120" placeholder="e.g. Affordable laptop for university — KSh 28,000">
+            <textarea id="shopProductTitle" name="title" rows="4" required minlength="2" maxlength="1000" placeholder="Paste the full product name and include the price, e.g. Affordable laptop for university — KSh 28,000"></textarea>
             <label for="shopProductUrl">Jumia Kenya product / affiliate link</label>
             <input id="shopProductUrl" name="jumia_url" type="text" inputmode="url" required maxlength="2048" placeholder="jmia.io/product-link or https://www.jumia.co.ke/..." autocomplete="url" spellcheck="false">
             <label for="shopProductImages">Product photos (1–8 images, up to 10 MB each)</label>

@@ -27,7 +27,7 @@
 .shop-hero-product-card:focus-visible { outline: 3px solid #ffd052; outline-offset: -3px; }
 .shop-hero-product-caption { position: absolute; z-index: 2; right: 14px; bottom: 46px; left: 14px; display: grid; gap: 7px; }
 .shop-hero-product-caption strong { display: -webkit-box; overflow: hidden; font-family: "Poppins", sans-serif; font-size: .98rem; line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.shop-hero-product-price { display: inline-flex; width: fit-content; padding: 5px 9px; border-radius: 999px; background: #ffd052; color: #17223b; font-size: .76rem; font-weight: 900; }
+.shop-hero-product-price { display: inline-flex; width: fit-content; padding: 6px 10px; border-radius: 999px; background: #ffd052; color: #17223b; font-size: .76rem; font-weight: 900; box-shadow: 0 4px 13px rgba(7,27,70,.22); }
 .shop-hero-product-track:hover, .shop-hero-product-track:focus-within { animation-play-state: paused; }
 @keyframes shop-hero-scroll { to { transform: translateX(-50%); } }
 .shop-catalogue { padding: 58px 0 70px; }
@@ -47,6 +47,7 @@
 .shop-product-card { display: flex; min-width: 0; flex-direction: column; overflow: hidden; border: 1px solid #e4e8f0; border-radius: 17px; background: white; box-shadow: 0 10px 27px rgba(31,43,89,.08); }
 .shop-product-gallery { position: relative; overflow: hidden; background: #eef1f7; }
 .shop-product-gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
+.shop-gallery-price { position: absolute; z-index: 2; top: 10px; left: 10px; max-width: calc(100% - 20px); padding: 6px 10px; border-radius: 999px; background: #ffd052; color: #17223b; font-size: .78rem; font-weight: 900; box-shadow: 0 4px 13px rgba(7,27,70,.18); }
 .shop-gallery-count { position: absolute; right: 10px; bottom: 10px; padding: 4px 9px; border-radius: 999px; background: rgba(7,27,70,.82); color: white; font-size: .72rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .shop-gallery-nav { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 9px; pointer-events: none; }
 .shop-gallery-nav button { display: grid; width: 37px; height: 37px; place-items: center; border: 1px solid rgba(7,27,70,.15); border-radius: 50%; background: rgba(255,255,255,.93); color: var(--navy); font-size: 1.25rem; font-weight: 900; cursor: pointer; pointer-events: auto; }

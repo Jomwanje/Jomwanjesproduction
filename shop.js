@@ -67,7 +67,7 @@
       title.textContent = display.title;
       const price = document.createElement("span");
       price.className = "shop-hero-product-price";
-      price.textContent = display.price || "Price on Jumia";
+      price.textContent = display.price ? `🏷️ ${display.price}` : "🏷️ Price on Jumia";
       caption.append(title, price);
       link.append(image, caption);
       return link;
@@ -115,7 +115,14 @@
     }
 
     showImage(0);
-    gallery.append(image, count);
+    gallery.append(image);
+    if (display.price) {
+      const priceBadge = document.createElement("span");
+      priceBadge.className = "shop-gallery-price";
+      priceBadge.textContent = `🏷️ ${display.price}`;
+      gallery.append(priceBadge);
+    }
+    gallery.append(count);
     if (imagePaths.length > 1) {
       const controls = document.createElement("div");
       controls.className = "shop-gallery-nav";
