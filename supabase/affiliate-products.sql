@@ -1,6 +1,7 @@
 create table if not exists public.affiliate_products (
   id uuid primary key default gen_random_uuid(),
-  title text not null check (char_length(btrim(title)) between 2 and 120),
+  title text not null constraint affiliate_products_title_check
+    check (char_length(btrim(title)) between 2 and 1000),
   description text not null default '' check (char_length(description) <= 1000),
   category text not null check (char_length(btrim(category)) between 2 and 40),
   price_label text not null default '' check (char_length(price_label) <= 80),
@@ -9,6 +10,12 @@ create table if not exists public.affiliate_products (
   image_paths text[] not null check (cardinality(image_paths) between 1 and 8),
   created_at timestamptz not null default now()
 );
+
+alter table public.affiliate_products
+  drop constraint if exists affiliate_products_title_check;
+alter table public.affiliate_products
+  add constraint affiliate_products_title_check
+  check (char_length(btrim(title)) between 2 and 1000);
 
 alter table public.affiliate_products
   drop constraint if exists affiliate_products_jumia_url_check;

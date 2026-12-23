@@ -380,7 +380,7 @@
       const cleanupError = await removeProductImages(uploadedPaths);
       addShopProductStatus.textContent = cleanupError
         ? "Could not post this product, and uploaded photos need cleanup in Supabase Storage."
-        : "Could not post this product. Check the product setup and try again.";
+        : `Could not post this product: ${error?.message || "Check the product setup and try again."}`;
     } finally {
       button.disabled = false;
       button.textContent = "Post product";
