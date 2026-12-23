@@ -103,10 +103,17 @@
         </section>
 
         <div id="workspace" class="workspace-app" hidden>
-          <aside class="workspace-sidebar">
+          <div class="workspace-mobile-bar">
+            <button id="workspaceMenuButton" class="workspace-menu-button" type="button" aria-label="Open workspace menu" aria-controls="workspaceSidebar" aria-expanded="true">
+              <span aria-hidden="true">☰</span>
+            </button>
+            <strong>Jomwanje's Pro App</strong>
+          </div>
+          <button id="workspaceMenuOverlay" class="workspace-menu-overlay" type="button" aria-label="Close workspace menu" hidden></button>
+          <aside id="workspaceSidebar" class="workspace-sidebar">
             <div class="workspace-sidebar-brand">
               <img src="assets/logo.jpg" alt="Jomwanje's Productions" width="42" height="42">
-              <span><strong>Jomwanje’s Productions</strong><small>CLIENT WORKSPACE</small></span>
+              <span><strong>Jomwanje's Pro App</strong><small>PRIVATE WORKSPACE</small></span>
             </div>
             <p class="workspace-nav-label">WORKSPACE</p>
             <nav class="workspace-nav" aria-label="Client workspace navigation">

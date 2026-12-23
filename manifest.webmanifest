@@ -1,6 +1,6 @@
 {
-  "name": "Jomwanje's Productions Client Workspace",
-  "short_name": "Jomwanje",
+  "name": "Jomwanje's Pro App",
+  "short_name": "Jomwanje's Pro App",
   "description": "Private project messaging, file sharing and payment tracking.",
   "id": "./account.html",
   "start_url": "./account.html",

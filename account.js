@@ -149,12 +149,22 @@
     workspaceSignOutButton.hidden = !visible;
     document.getElementById("heroClientWorkspace").hidden = visible;
     document.getElementById("installAppButton").hidden = visible;
+    setMobileWorkspaceMenu(visible && window.matchMedia("(max-width: 820px)").matches);
     document.getElementById("accountHeroTitle").textContent = visible
-      ? "Chat with Jomwanje’s Productions"
+      ? ""
       : "Your project, all in one place";
     document.getElementById("accountHeroDescription").textContent = visible
-      ? "Questions, project updates, music files and quotes—all in one private conversation. Send a message and we’ll reply here."
+      ? ""
       : "Start a private conversation, share lyrics and project files, get a written quote, and follow payment updates from one workspace.";
+  }
+
+  function setMobileWorkspaceMenu(open) {
+    const menuButton = document.getElementById("workspaceMenuButton");
+    const overlay = document.getElementById("workspaceMenuOverlay");
+    document.body.classList.toggle("workspace-menu-open", open);
+    menuButton.setAttribute("aria-expanded", String(open));
+    menuButton.setAttribute("aria-label", open ? "Close workspace menu" : "Open workspace menu");
+    overlay.hidden = !open;
   }
 
   async function showSession(nextSession) {
@@ -1824,6 +1834,22 @@
     });
     const messageForm = document.getElementById("messageForm");
     messageForm.addEventListener("submit", submitMessage);
+    document.getElementById("workspaceMenuButton").addEventListener("click", () => {
+      setMobileWorkspaceMenu(!document.body.classList.contains("workspace-menu-open"));
+    });
+    document.getElementById("workspaceMenuOverlay").addEventListener("click", () => {
+      setMobileWorkspaceMenu(false);
+    });
+    document.querySelectorAll(".workspace-nav-link").forEach((link) => {
+      link.addEventListener("click", () => {
+        if (window.matchMedia("(max-width: 820px)").matches) setMobileWorkspaceMenu(false);
+      });
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && document.body.classList.contains("workspace-menu-open")) {
+        setMobileWorkspaceMenu(false);
+      }
+    });
     document.getElementById("attachFileButton").addEventListener("click", () => {
       chooseMessageAttachment("");
     });
