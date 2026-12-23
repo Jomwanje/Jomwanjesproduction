@@ -7,6 +7,9 @@
   const emptyState = document.getElementById("shopNoResults");
   const loadError = document.getElementById("shopLoadError");
   const jumiaSearchLink = document.getElementById("jumiaSearchLink");
+  const heroFallback = document.getElementById("shopHeroFallback");
+  const heroProductWindow = document.getElementById("shopHeroProductWindow");
+  const heroProductTrack = document.getElementById("shopHeroProductTrack");
   let database;
   let products = [];
   let catalogueReady = false;
@@ -24,7 +27,74 @@
     }
   }
 
+  function getProductDisplay(product) {
+      const title = String(product.title || "").trim();
+      const pricePattern = /(?:\b(?:KSH|KES)\.?[\s:=]*[0-9][0-9,\s]*(?:\.[0-9]{1,2})?|[0-9][0-9,\s]*(?:\.[0-9]{1,2})?\s*(?:KSH|KES)\b)/i;
+      const match = title.match(pricePattern);
+      const parsedPrice = match ? match[0].replace(/\s+/g, " ").trim() : "";
+      let parsedTitle = title;
+      if (match) {
+        parsedTitle = `${title.slice(0, match.index)}${title.slice(match.index + match[0].length)}`
+          .replace(/^\s*(?:—|-|\||,)\s*/, "")
+          .replace(/\s*(?:—|-|\||,)\s*$/, "")
+          .trim();
+      }
+      return {
+        title: parsedTitle || title,
+        price: String(product.price_label || "").trim() || parsedPrice
+      };
+    }
+
+  function makeHeroProductCard(product) {
+      const display = getProductDisplay(product);
+      const link = document.createElement("a");
+      link.className = "shop-hero-product-card";
+      link.href = product.jumia_url;
+      link.target = "_blank";
+      link.rel = "sponsored nofollow noopener noreferrer";
+      link.setAttribute("aria-label", `${display.title}. ${display.price || "View price"} on Jumia Kenya`);
+
+      const image = document.createElement("img");
+      const { data } = database.storage.from(BUCKET).getPublicUrl(product.image_paths[0]);
+      image.src = data.publicUrl;
+      image.alt = display.title;
+      image.loading = "lazy";
+      image.decoding = "async";
+
+      const caption = document.createElement("span");
+      caption.className = "shop-hero-product-caption";
+      const title = document.createElement("strong");
+      title.textContent = display.title;
+      const price = document.createElement("span");
+      price.className = "shop-hero-product-price";
+      price.textContent = display.price || "Price on Jumia";
+      caption.append(title, price);
+      link.append(image, caption);
+      return link;
+    }
+
+  function renderHeroProducts() {
+      heroProductTrack.replaceChildren();
+      if (!products.length) {
+        heroFallback.hidden = false;
+        heroProductWindow.hidden = true;
+        return;
+      }
+      const firstSet = document.createElement("div");
+      firstSet.className = "shop-hero-product-group";
+      products.forEach((product) => firstSet.append(makeHeroProductCard(product)));
+      const secondSet = firstSet.cloneNode(true);
+      secondSet.setAttribute("aria-hidden", "true");
+      secondSet.querySelectorAll("a").forEach((link) => {
+        link.tabIndex = -1;
+      });
+      heroProductTrack.append(firstSet, secondSet);
+      heroFallback.hidden = true;
+      heroProductWindow.hidden = false;
+  }
+
   function makeProductCard(product) {
+    const display = getProductDisplay(product);
     const card = document.createElement("article");
     card.className = "shop-product-card";
 
@@ -40,7 +110,7 @@
       imageIndex = (index + imagePaths.length) % imagePaths.length;
       const { data } = database.storage.from(BUCKET).getPublicUrl(imagePaths[imageIndex]);
       image.src = data.publicUrl;
-      image.alt = `${product.title} product photo ${imageIndex + 1}`;
+      image.alt = `${display.title} product photo ${imageIndex + 1}`;
       count.textContent = `${imageIndex + 1} / ${imagePaths.length}`;
     }
 
@@ -51,12 +121,12 @@
       controls.className = "shop-gallery-nav";
       const previous = document.createElement("button");
       previous.type = "button";
-      previous.setAttribute("aria-label", `Previous ${product.title} photo`);
+      previous.setAttribute("aria-label", `Previous ${display.title} photo`);
       previous.textContent = "‹";
       previous.addEventListener("click", () => showImage(imageIndex - 1));
       const next = document.createElement("button");
       next.type = "button";
-      next.setAttribute("aria-label", `Next ${product.title} photo`);
+      next.setAttribute("aria-label", `Next ${display.title} photo`);
       next.textContent = "›";
       next.addEventListener("click", () => showImage(imageIndex + 1));
       controls.append(previous, next);
@@ -74,7 +144,7 @@
     category.className = "shop-product-category";
     category.textContent = product.category;
     const title = document.createElement("h3");
-    title.textContent = product.title;
+    title.textContent = display.title;
     copy.append(category, title);
     if (product.description) {
       const description = document.createElement("p");
@@ -82,10 +152,10 @@
       description.textContent = product.description;
       copy.append(description);
     }
-    if (product.price_label) {
+    if (display.price || !product.price_label) {
       const price = document.createElement("p");
       price.className = "shop-product-price";
-      price.textContent = product.price_label;
+      price.textContent = display.price || "Price on Jumia";
       copy.append(price);
     }
     if (isAllowedProductUrl(product.jumia_url)) {
@@ -173,6 +243,7 @@
       product.image_paths.length && isAllowedProductUrl(product.jumia_url)
     );
     renderProducts();
+    renderHeroProducts();
   }
 
   searchForm.addEventListener("submit", (event) => {

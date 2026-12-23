@@ -205,6 +205,21 @@
     }
   }
 
+  function parseNameAndPrice(value) {
+      const title = String(value || "").trim();
+      const pricePattern = /(?:\b(?:KSH|KES)\.?[\s:=]*[0-9][0-9,\s]*(?:\.[0-9]{1,2})?|[0-9][0-9,\s]*(?:\.[0-9]{1,2})?\s*(?:KSH|KES)\b)/i;
+      const match = title.match(pricePattern);
+      if (!match) return { title, price: "" };
+      const name = `${title.slice(0, match.index)}${title.slice(match.index + match[0].length)}`
+        .replace(/^\s*(?:—|-|\||,)\s*/, "")
+        .replace(/\s*(?:—|-|\||,)\s*$/, "")
+        .trim();
+      return {
+        title: name || title,
+        price: match[0].replace(/\s+/g, " ").trim()
+      };
+  }
+
   async function removeProductImages(paths) {
     if (!paths.length) return null;
     const { error } = await database.storage.from(productImageBucket).remove(paths);
@@ -307,6 +322,7 @@
     const button = addShopProductForm.querySelector('button[type="submit"]');
     const formData = new FormData(addShopProductForm);
     const title = String(formData.get("title") || "").trim();
+    const productDetails = parseNameAndPrice(title);
     const jumiaUrl = normalizeProductUrl(String(formData.get("jumia_url") || ""));
     const files = Array.from(shopProductImages.files || []);
     if (!ownerId) {
@@ -348,10 +364,10 @@
         uploadedPaths.push(path);
       }
       const { error } = await database.from("affiliate_products").insert({
-        title,
+        title: productDetails.title,
         description: "",
         category: "Featured",
-        price_label: "",
+        price_label: productDetails.price,
         jumia_url: jumiaUrl,
         image_paths: uploadedPaths
       });

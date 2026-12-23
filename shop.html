@@ -33,6 +33,25 @@
   </header>
   <main>
     <section class="shop-hero">
+      <div class="container shop-top-search">
+        <form id="shopSearchForm" class="shop-search" role="search">
+          <label class="visually-hidden" for="shopSearchInput">Search products</label>
+          <span aria-hidden="true">⌕</span>
+          <input id="shopSearchInput" name="q" type="search" maxlength="100" placeholder="Try “student laptop” or “budget phone”" autocomplete="off">
+          <button type="submit">Search picks</button>
+        </form>
+      </div>
+      <div class="container shop-product-marquee">
+        <div class="shop-hero-card shop-product-marquee-card" aria-label="Moving Jumia product picks">
+          <div id="shopHeroFallback" class="shop-hero-fallback">
+            <img src="assets/jumia-agent-shop.jpg" alt="Jomwanje's Productions JForce Agent invitation to shop safely on Jumia Kenya" width="960" height="540">
+          </div>
+          <div id="shopHeroProductWindow" class="shop-hero-product-window" aria-label="Moving Jumia product picks" hidden>
+            <div id="shopHeroProductTrack" class="shop-hero-product-track"></div>
+          </div>
+          <span>Shop safely on Jumia Kenya</span>
+        </div>
+      </div>
       <div class="container shop-hero-layout">
         <div class="shop-hero-copy">
           <span class="shop-agent-badge"><span aria-hidden="true">✓</span> JForce Agent · Kenya</span>
@@ -42,7 +61,7 @@
           <a class="shop-hero-button" href="#shopProducts">Browse product picks <span aria-hidden="true">↓</span></a>
           <p class="shop-external-note">This is an independent JForce Agent affiliate page. Products, payment and delivery are handled on Jumia Kenya.</p>
         </div>
-        <div class="shop-hero-card" aria-label="Shop safely with Jomwanje's JForce Agent picks">
+        <div class="shop-hero-card shop-hero-static-card" aria-label="Shop safely with Jomwanje's JForce Agent picks">
           <img src="assets/jumia-agent-shop.jpg" alt="Jomwanje's Productions JForce Agent invitation to shop safely on Jumia Kenya" width="960" height="540">
           <span>Shop safely on Jumia Kenya</span>
         </div>
@@ -55,12 +74,6 @@
           <div><span class="section-kicker">Kenya product picks</span><h2>Find something for your list</h2><p>Search these featured picks, or browse Jumia Kenya using my JForce link.</p></div>
           <span class="shop-safe-pill"><span aria-hidden="true">🔒</span> Checkout on Jumia</span>
         </div>
-        <form id="shopSearchForm" class="shop-search" role="search">
-          <label class="visually-hidden" for="shopSearchInput">Search products</label>
-          <span aria-hidden="true">⌕</span>
-          <input id="shopSearchInput" name="q" type="search" maxlength="100" placeholder="Try “student laptop” or “budget phone”" autocomplete="off">
-          <button type="submit">Search picks</button>
-        </form>
         <a id="jumiaSearchLink" class="shop-full-search" href="https://jforce.jumia.co.ke/s/XGXqnwe" target="_blank" rel="sponsored nofollow noopener noreferrer">Browse Jumia Kenya with my JForce link <span aria-hidden="true">↗</span></a>
         <p id="shopProductStatus" class="shop-product-status" role="status" aria-live="polite">Loading product picks…</p>
         <div id="shopProductGrid" class="shop-product-grid" aria-live="polite"></div>
