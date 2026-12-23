@@ -9,6 +9,21 @@
   const publishedReviewList = document.getElementById("publishedReviewList");
   const addSongForm = document.getElementById("addSongForm");
   const addSongStatus = document.getElementById("addSongStatus");
+  const addShopProductForm = document.getElementById("addShopProductForm");
+  const addShopProductStatus = document.getElementById("addShopProductStatus");
+  const shopAdminProductList = document.getElementById("shopAdminProductList");
+  const shopProductImages = document.getElementById("shopProductImages");
+  const productImageBucket = "shop-product-images";
+  const maxProductImages = 8;
+  const maxProductImageSize = 10 * 1024 * 1024;
+  const productImageExtensions = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "image/avif": "avif",
+    "image/gif": "gif"
+  };
+  let ownerId = "";
 
   if (!window.supabase || !window.supabase.createClient) {
     status.textContent = "The secure review service could not load. Please reload this page.";
@@ -20,6 +35,7 @@
 
   async function showSession(session) {
     if (!session) {
+      ownerId = "";
       signInPanel.hidden = false;
       dashboard.hidden = true;
       return;
@@ -28,6 +44,7 @@
     if ((session.user.email || "").toLowerCase() !== ownerEmail) {
       const { error } = await database.auth.signOut();
       if (error) console.error("Could not clear the unauthorized review-inbox session.", error);
+      ownerId = "";
       signInPanel.hidden = false;
       dashboard.hidden = true;
       status.textContent = `This account cannot manage reviews. Sign in as ${ownerEmail}.`;
@@ -35,9 +52,10 @@
     }
 
     status.textContent = "";
+    ownerId = session.user.id;
     signInPanel.hidden = true;
     dashboard.hidden = false;
-    await loadReviews();
+    await Promise.all([loadReviews(), loadShopProducts()]);
   }
 
   function songDetails(videoId) {
@@ -170,6 +188,185 @@
       status.textContent = "Could not load reviews. Please refresh and try again.";
     }
   }
+
+  function isJumiaUrl(value) {
+    try {
+      const url = new URL(value);
+      return url.protocol === "https:" &&
+        (url.hostname === "jumia.co.ke" || url.hostname.endsWith(".jumia.co.ke"));
+    } catch (error) {
+      return false;
+    }
+  }
+
+  async function removeProductImages(paths) {
+    if (!paths.length) return null;
+    const { error } = await database.storage.from(productImageBucket).remove(paths);
+    if (error) console.error("Could not remove product photos from storage.", error);
+    return error;
+  }
+
+  function makeShopAdminProduct(product) {
+    const card = document.createElement("article");
+    card.className = "shop-admin-product";
+    const cover = document.createElement("img");
+    cover.alt = `${product.title} product photo`;
+    cover.loading = "lazy";
+    if (product.image_paths?.[0]) {
+      cover.src = database.storage.from(productImageBucket).getPublicUrl(product.image_paths[0]).data.publicUrl;
+    }
+    const details = document.createElement("div");
+    const title = document.createElement("h4");
+    title.textContent = product.title;
+    const category = document.createElement("p");
+    category.textContent = `${product.category}${product.price_label ? ` · ${product.price_label}` : ""}`;
+    const link = document.createElement("a");
+    link.href = product.jumia_url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Open Jumia link ↗";
+    details.append(title, category, link);
+    const actions = document.createElement("div");
+    actions.className = "shop-admin-product-actions";
+    const photoCount = document.createElement("span");
+    photoCount.textContent = `${product.image_paths.length} ${product.image_paths.length === 1 ? "photo" : "photos"}`;
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "btn btn-danger";
+    remove.textContent = "Delete";
+    remove.addEventListener("click", () => deleteShopProduct(product, card, remove));
+    actions.append(photoCount, remove);
+    card.append(cover, details, actions);
+    return card;
+  }
+
+  async function loadShopProducts() {
+    shopAdminProductList.replaceChildren();
+    const { data, error } = await database
+      .from("affiliate_products")
+      .select("id,title,category,price_label,jumia_url,image_paths,created_at")
+      .order("created_at", { ascending: false });
+    if (error) {
+      console.error("Could not load Jumia affiliate products in the admin.", error);
+      const setupMessage = document.createElement("p");
+      setupMessage.className = "admin-form-status";
+      setupMessage.textContent = "Could not load products. Run supabase/affiliate-products.sql in the Supabase SQL Editor, then refresh this page.";
+      shopAdminProductList.append(setupMessage);
+      return;
+    }
+    if (!data?.length) {
+      const empty = document.createElement("p");
+      empty.className = "admin-empty";
+      empty.textContent = "No products posted yet.";
+      shopAdminProductList.append(empty);
+      return;
+    }
+    data.forEach((product) => shopAdminProductList.append(makeShopAdminProduct(product)));
+  }
+
+  async function deleteShopProduct(product, card, button) {
+    if (!window.confirm(`Delete "${product.title}" from the Shop Safely page?`)) return;
+    button.disabled = true;
+    button.textContent = "Deleting…";
+    addShopProductStatus.textContent = "";
+    try {
+      const { data, error } = await database
+        .from("affiliate_products")
+        .delete()
+        .eq("id", product.id)
+        .select("id")
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) {
+        addShopProductStatus.textContent = "This product was already deleted. Refresh the page.";
+        return;
+      }
+      const imageError = await removeProductImages(product.image_paths || []);
+      card.remove();
+      if (!shopAdminProductList.children.length) await loadShopProducts();
+      addShopProductStatus.textContent = imageError
+        ? "Product deleted, but some photo files could not be removed. Check Supabase Storage."
+        : "Product deleted.";
+    } catch (error) {
+      console.error("Could not delete the Jumia affiliate product.", error);
+      addShopProductStatus.textContent = "Could not delete this product. Please try again.";
+    } finally {
+      button.disabled = false;
+      button.textContent = "Delete";
+    }
+  }
+
+  addShopProductForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = addShopProductForm.querySelector('button[type="submit"]');
+    const formData = new FormData(addShopProductForm);
+    const title = String(formData.get("title") || "").trim();
+    const category = String(formData.get("category") || "").trim();
+    const priceLabel = String(formData.get("price_label") || "").trim();
+    const jumiaUrl = String(formData.get("jumia_url") || "").trim();
+    const description = String(formData.get("description") || "").trim();
+    const files = Array.from(shopProductImages.files || []);
+    if (!ownerId) {
+      addShopProductStatus.textContent = "Sign in as the site owner to post products.";
+      return;
+    }
+    if (!isJumiaUrl(jumiaUrl)) {
+      addShopProductStatus.textContent = "Use a secure Jumia Kenya product link from jumia.co.ke.";
+      return;
+    }
+    if (!files.length || files.length > maxProductImages) {
+      addShopProductStatus.textContent = "Choose between 1 and 8 product photos.";
+      return;
+    }
+    const unsupportedFile = files.find((file) => !productImageExtensions[file.type]);
+    if (unsupportedFile) {
+      addShopProductStatus.textContent = "Use JPG, PNG, WebP, AVIF or GIF image files.";
+      return;
+    }
+    const oversizedFile = files.find((file) => file.size > maxProductImageSize);
+    if (oversizedFile) {
+      addShopProductStatus.textContent = `${oversizedFile.name} is larger than the 10 MB per-photo limit.`;
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Uploading photos…";
+    addShopProductStatus.textContent = "Uploading product photos…";
+    const uploadedPaths = [];
+    try {
+      for (const file of files) {
+        const path = `${ownerId}/${crypto.randomUUID()}.${productImageExtensions[file.type]}`;
+        const { error } = await database.storage.from(productImageBucket).upload(path, file, {
+          cacheControl: "31536000",
+          contentType: file.type,
+          upsert: false
+        });
+        if (error) throw error;
+        uploadedPaths.push(path);
+      }
+      const { error } = await database.from("affiliate_products").insert({
+        title,
+        description,
+        category,
+        price_label: priceLabel,
+        jumia_url: jumiaUrl,
+        image_paths: uploadedPaths
+      });
+      if (error) throw error;
+      addShopProductForm.reset();
+      await loadShopProducts();
+      addShopProductStatus.textContent = "Product posted. It is now listed on the Shop Safely page.";
+    } catch (error) {
+      console.error("Could not post the Jumia affiliate product.", error);
+      const cleanupError = await removeProductImages(uploadedPaths);
+      addShopProductStatus.textContent = cleanupError
+        ? "Could not post this product, and uploaded photos need cleanup in Supabase Storage."
+        : "Could not post this product. Check the product setup and try again.";
+    } finally {
+      button.disabled = false;
+      button.textContent = "Post product";
+    }
+  });
 
   async function deleteReview(review, card, button, isPublished) {
     const confirmed = window.confirm(

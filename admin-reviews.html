@@ -43,6 +43,38 @@
             <p class="admin-form-status" id="addSongStatus" role="status" aria-live="polite"></p>
           </form>
         </section>
+        <section class="admin-song-section">
+          <h2>Post a Jumia product</h2>
+          <p>Add a Jumia Kenya product link and up to eight photos. The photos appear as a slideshow on the Shop Safely page; customers complete purchases on Jumia.</p>
+          <form id="addShopProductForm" class="shop-product-admin-form">
+            <label for="shopProductTitle">Product name</label>
+            <input id="shopProductTitle" name="title" type="text" required minlength="2" maxlength="120" placeholder="e.g. Affordable laptop for university">
+            <label for="shopProductCategory">Category</label>
+            <select id="shopProductCategory" name="category" required>
+              <option value="">Choose a category</option>
+              <option>Phones</option>
+              <option>Laptops</option>
+              <option>Audio &amp; headphones</option>
+              <option>Accessories</option>
+              <option>Fashion</option>
+              <option>Home &amp; living</option>
+              <option>Other</option>
+            </select>
+            <label for="shopProductPrice">Price note (optional)</label>
+            <input id="shopProductPrice" name="price_label" type="text" maxlength="80" placeholder="e.g. Check current price on Jumia">
+            <label for="shopProductUrl">Jumia Kenya product / affiliate link</label>
+            <input id="shopProductUrl" name="jumia_url" type="url" required placeholder="https://www.jumia.co.ke/..." autocomplete="url">
+            <label for="shopProductDescription">Short description (optional)</label>
+            <textarea id="shopProductDescription" name="description" rows="3" maxlength="1000" placeholder="Useful features, who it suits, or what to compare."></textarea>
+            <label for="shopProductImages">Product photos (1–8 images, up to 10 MB each)</label>
+            <input id="shopProductImages" name="images" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple required>
+            <p class="shop-admin-image-help">The selected photos will rotate on each product card. Use images you have permission to share.</p>
+            <button class="btn btn-primary" type="submit">Post product</button>
+            <p class="admin-form-status" id="addShopProductStatus" role="status" aria-live="polite"></p>
+          </form>
+          <h3 class="shop-admin-list-heading">Posted products</h3>
+          <div id="shopAdminProductList" class="shop-admin-product-list" aria-live="polite"></div>
+        </section>
         <div class="admin-toolbar">
           <h2>Review management</h2>
           <div class="admin-toolbar-actions">

@@ -14,3 +14,9 @@ Before using the portal:
 5. See [`supabase/README.md`](./supabase/README.md) for email, payment, referral and push-notification setup. M-Pesa and bank transfers are submitted for manual verification; the site does not claim that a payment succeeded just because a client enters a reference or uploads a receipt.
 
 Only the existing Supabase publishable key is used in browser code. Never add the service-role key, Google client secret or VAPID private key to this repository.
+
+## Jumia Kenya affiliate product page
+
+The public `shop.html` page lists product links posted by the site owner. Product pages, checkout, delivery and customer support remain on Jumia Kenya. Some links may earn an affiliate commission; pay-on-delivery availability depends on the item and delivery location.
+
+Before posting products, run [`supabase/affiliate-products.sql`](./supabase/affiliate-products.sql) in the existing Supabase project's SQL Editor. This creates the public product catalogue, the public product-photo bucket, and policies that let only the owner account upload or delete products and photos. Then open `admin-reviews.html`, sign in as `jomwanjegachui@gmail.com`, and use the **Post a Jumia product** section. Each product accepts up to eight photos (10 MB each) and a secure `jumia.co.ke` link.
