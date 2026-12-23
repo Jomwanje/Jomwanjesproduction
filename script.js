@@ -12,6 +12,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const toggle = document.querySelector(".menu-toggle");
   const links = document.querySelector(".nav-links");
+  if (links && !links.querySelector('a[href="account.html"]')) {
+    const workspaceLink = document.createElement("a");
+    workspaceLink.href = "account.html";
+    workspaceLink.className = "client-workspace-link";
+    workspaceLink.textContent = "Jomwanje's Pro App";
+    links.append(workspaceLink);
+  }
   if (toggle && links) toggle.addEventListener("click", () => links.classList.toggle("open"));
 
   const slides = Array.from(document.querySelectorAll(".hero-slide"));
