@@ -158,6 +158,12 @@
 .message-attach-actions { display: flex; flex-wrap: wrap; gap: 7px; }
 .message-composer-toolbar .btn { min-height: 39px; padding: 8px 11px; font-size: .76rem; }
 .message-composer-toolbar #recordMessageButton { background: var(--purple); color: white; }
+.record-icon-button { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #d9dfdf; border-radius: 50%; background: #fff; font-size: 1.25rem; cursor: pointer; }
+.record-icon-button:hover { border-color: #4d9a67; background: #f4faf5; }
+.record-icon-button.record-button { border: 0; background: var(--purple); color: #fff; box-shadow: 0 5px 14px rgba(91,33,182,.18); }
+.record-icon-button.record-button.recording { background: #b42318; animation: recording-pulse 1.4s ease-in-out infinite; }
+@keyframes recording-pulse { 50% { box-shadow: 0 0 0 7px rgba(180,35,24,.12); } }
+.attachment-status:empty { display: none; }
 .attachment-status { margin: 0; color: var(--muted); font-size: .75rem; }
 .message-send-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .message-send-row > span { color: var(--muted); font-size: .76rem; }
@@ -165,6 +171,12 @@
 .message-send-row .btn:hover { background: #185d32; }
 .message-audio-tools { display: grid; gap: 6px; }
 .message-audio-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.message-audio-actions:empty { display: none; }
+.recording-time { min-width: 52px; font-weight: 800; font-size: .95rem; color: #b42318; font-variant-numeric: tabular-nums; }
+.record-control-button { min-height: 38px; border: 1px solid #d9dfdf; border-radius: 999px; background: #fff; color: #315d42; padding: 8px 12px; cursor: pointer; font-weight: 800; }
+.stop-recording-button { border-color: #b42318; color: #b42318; }
+.record-control-button:hover { background: #f4faf5; }
+.recording-status:not(:empty)::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: #b42318; vertical-align: 1px; }
 .message-audio-tools .account-muted { margin: 0; }
 .message-audio-tools audio { width: 100%; }
 .message-item video, .message-item .message-image-preview { display: block; width: min(100%, 520px); max-height: 360px; margin-top: 10px; border-radius: 12px; background: #111; object-fit: contain; }
@@ -235,7 +247,6 @@
   .message-item { max-width: 96%; }
   .message-composer-toolbar { align-items: stretch; flex-direction: column; }
   .message-attach-actions .btn { flex: 1 1 auto; }
-  .message-composer-toolbar #recordMessageButton { width: 100%; }
   .payment-instructions > div { grid-template-columns: 1fr; gap: 1px; }
   .admin-payment-item { grid-template-columns: 1fr; }
   .referral-activity-row, .referral-request-row { align-items: flex-start; }

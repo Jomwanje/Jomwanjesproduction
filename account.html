@@ -221,20 +221,20 @@
                   <textarea id="messageBody" name="body" rows="3" maxlength="6000" placeholder="Write a message… Press Enter to send."></textarea>
                   <div class="message-composer-toolbar" aria-label="Message attachments">
                     <div class="message-attach-actions">
-                      <button id="attachAudioButton" class="btn btn-outline-dark" type="button">Attach audio</button>
-                      <button id="attachVideoButton" class="btn btn-outline-dark" type="button">Photo / video</button>
-                      <button id="attachFileButton" class="btn btn-outline-dark" type="button">Attach file</button>
+                      <button id="attachFileButton" class="record-icon-button" type="button" title="Attach a file" aria-label="Attach a file">📎</button>
                     </div>
-                    <button id="recordMessageButton" class="btn btn-purple" type="button">Record voice or music</button>
+                    <button id="recordMessageButton" class="record-icon-button record-button" type="button" title="Record voice or music" aria-label="Record voice or music">🎙️</button>
                   </div>
                   <input id="messageFile" name="file" type="file" aria-label="Choose a message attachment" hidden>
-                  <p id="fileStatus" class="attachment-status" role="status" aria-live="polite">Attach audio, video, or a file. It will be shared only in this conversation.</p>
+                  <p id="fileStatus" class="attachment-status" role="status" aria-live="polite"></p>
                   <div class="message-audio-tools">
                     <div class="message-audio-actions">
-                      <button id="stopMessageRecordingButton" class="btn btn-purple" type="button" hidden disabled>Stop recording</button>
-                      <button id="clearMessageRecordingButton" class="text-button" type="button" hidden>Remove recording</button>
+                      <span id="messageRecordingTime" class="recording-time" hidden>00:00</span>
+                      <button id="stopMessageRecordingButton" class="record-control-button stop-recording-button" type="button" hidden disabled><span aria-hidden="true">■</span> Stop</button>
+                      <button id="playMessageRecordingButton" class="record-control-button" type="button" hidden><span aria-hidden="true">▶</span> Play</button>
+                      <button id="clearMessageRecordingButton" class="record-control-button re-record-button" type="button" hidden><span aria-hidden="true">↻</span> Re-record</button>
                     </div>
-                    <p id="messageRecordingStatus" class="account-muted" role="status" aria-live="polite">Record a voice note or music directly in this chat.</p>
+                    <p id="messageRecordingStatus" class="account-muted recording-status" role="status" aria-live="polite"></p>
                     <audio id="messageAudioPreview" controls preload="none" aria-label="Recorded message preview" hidden></audio>
                   </div>
                   <progress id="uploadProgress" max="100" value="0" hidden></progress>

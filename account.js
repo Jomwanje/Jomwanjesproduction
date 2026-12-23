@@ -41,6 +41,8 @@
   let messageRecordingChunks = [];
   let recordedMessageFile = null;
   let messageAudioPreviewUrl = "";
+  let messageRecordingTimer = null;
+  let messageRecordingSeconds = 0;
   let isOwner = false;
   let passwordRecoveryActive = false;
 
@@ -1229,6 +1231,14 @@
   }
 
   function clearMessageRecording() {
+    if (messageRecordingTimer) {
+      clearInterval(messageRecordingTimer);
+      messageRecordingTimer = null;
+    }
+    messageRecordingSeconds = 0;
+    const recordingTime = document.getElementById("messageRecordingTime");
+    recordingTime.textContent = "00:00";
+    recordingTime.hidden = true;
     if (messageAudioPreviewUrl) URL.revokeObjectURL(messageAudioPreviewUrl);
     messageAudioPreviewUrl = "";
     recordedMessageFile = null;
@@ -1237,14 +1247,18 @@
     messageAudioPreview.removeAttribute("src");
     messageAudioPreview.hidden = true;
     document.getElementById("recordMessageButton").disabled = false;
-    document.getElementById("recordMessageButton").textContent = "Record voice or music";
+    document.getElementById("recordMessageButton").textContent = "🎙️";
+    document.getElementById("recordMessageButton").classList.remove("recording");
+    document.getElementById("recordMessageButton").setAttribute("aria-label", "Record voice or music");
     document.getElementById("stopMessageRecordingButton").hidden = true;
     document.getElementById("stopMessageRecordingButton").disabled = true;
+    document.getElementById("playMessageRecordingButton").hidden = true;
+    document.getElementById("playMessageRecordingButton").textContent = "▶ Play";
     document.getElementById("clearMessageRecordingButton").hidden = true;
     messageFileInput.disabled = false;
     document.querySelector('#messageForm button[type="submit"]').disabled = false;
-    messageRecordingStatus.textContent = "Record a voice note or music directly in this chat.";
-    fileStatus.textContent = "Attach audio, video, or a file. It will be shared only in this conversation.";
+    messageRecordingStatus.textContent = "";
+    fileStatus.textContent = "";
   }
 
   async function startMessageRecording() {
@@ -1258,7 +1272,7 @@
     }
     clearMessageRecording();
     messageFileInput.value = "";
-    fileStatus.textContent = "Attach audio, video, or a file. It will be shared only in this conversation.";
+    fileStatus.textContent = "";
     const conversationId = selectedConversation.id;
     const recordButton = document.getElementById("recordMessageButton");
     const stopButton = document.getElementById("stopMessageRecordingButton");
@@ -1287,6 +1301,10 @@
         if (recordingEvent.data?.size) messageRecordingChunks.push(recordingEvent.data);
       });
       messageRecorder.addEventListener("stop", () => {
+        if (messageRecordingTimer) {
+          clearInterval(messageRecordingTimer);
+          messageRecordingTimer = null;
+        }
         const recordingType = messageRecorder?.mimeType ||
           messageRecordingChunks.find((chunk) => chunk.type)?.type ||
           "audio/webm";
@@ -1312,6 +1330,7 @@
         stopButton.hidden = true;
         stopButton.disabled = true;
         recordButton.disabled = false;
+        recordButton.classList.remove("recording");
         messageFileInput.disabled = false;
         submitButton.disabled = false;
         if (!recording.size) {
@@ -1326,21 +1345,35 @@
         recordedMessageFile = recording;
         messageAudioPreviewUrl = URL.createObjectURL(recording);
         messageAudioPreview.src = messageAudioPreviewUrl;
-        messageAudioPreview.hidden = false;
-        recordButton.textContent = "Record again";
+        messageAudioPreview.hidden = true;
+        recordButton.textContent = "🎙️";
+        recordButton.setAttribute("aria-label", "Record again");
+        document.getElementById("playMessageRecordingButton").hidden = false;
         document.getElementById("clearMessageRecordingButton").hidden = false;
         const sizeInMb = Math.max(0.01, recording.size / (1024 * 1024));
-        messageRecordingStatus.textContent = `Recording ready (${sizeInMb.toFixed(1)} MB). Preview it, then send it with your message.`;
-        fileStatus.textContent = "Your recording is ready to send.";
+        messageRecordingStatus.textContent = `Recording ready · ${sizeInMb.toFixed(1)} MB`;
+        fileStatus.textContent = "";
       }, { once: true });
       messageRecorder.addEventListener("error", (recordingEvent) => {
         console.error("The browser could not record this audio message.", recordingEvent.error);
         setStatus("Audio recording stopped because the browser reported an error.", true);
       });
       messageRecorder.start(1000);
+      recordButton.classList.add("recording");
+      const recordingTime = document.getElementById("messageRecordingTime");
+      recordingTime.hidden = false;
+      recordingTime.textContent = "00:00";
+      messageRecordingSeconds = 0;
+      messageRecordingTimer = setInterval(() => {
+        messageRecordingSeconds += 1;
+        const minutes = Math.floor(messageRecordingSeconds / 60);
+        const seconds = messageRecordingSeconds % 60;
+        recordingTime.textContent =
+          `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+      }, 1000);
       stopButton.hidden = false;
       stopButton.disabled = false;
-      messageRecordingStatus.textContent = "Recording... Select Stop recording when you are finished.";
+      messageRecordingStatus.textContent = "Recording... no time limit";
     } catch (error) {
       if (messageRecordingStream) {
         messageRecordingStream.getTracks().forEach((track) => track.stop());
@@ -1382,7 +1415,7 @@
       const notificationDelivered = await sendMessage(selectedConversation.id, body, attachment);
       form.reset();
       clearMessageRecording();
-      fileStatus.textContent = "Attach audio, video, or a file. It will be shared only in this conversation.";
+      fileStatus.textContent = "";
       await loadMessages();
       if (!isOwner || notificationDelivered) setStatus("Your message has been sent.");
     } catch (error) {
@@ -1791,12 +1824,6 @@
     });
     const messageForm = document.getElementById("messageForm");
     messageForm.addEventListener("submit", submitMessage);
-    document.getElementById("attachAudioButton").addEventListener("click", () => {
-      chooseMessageAttachment("audio/*");
-    });
-    document.getElementById("attachVideoButton").addEventListener("click", () => {
-      chooseMessageAttachment("image/*,video/*");
-    });
     document.getElementById("attachFileButton").addEventListener("click", () => {
       chooseMessageAttachment("");
     });
@@ -1813,6 +1840,18 @@
       }
     });
     document.getElementById("clearMessageRecordingButton").addEventListener("click", clearMessageRecording);
+    document.getElementById("playMessageRecordingButton").addEventListener("click", () => {
+      if (messageAudioPreview.paused) {
+        messageAudioPreview.play();
+        document.getElementById("playMessageRecordingButton").textContent = "❚❚ Pause";
+      } else {
+        messageAudioPreview.pause();
+        document.getElementById("playMessageRecordingButton").textContent = "▶ Play";
+      }
+    });
+    messageAudioPreview.addEventListener("ended", () => {
+      document.getElementById("playMessageRecordingButton").textContent = "▶ Play";
+    });
     messageFileInput.addEventListener("change", () => {
       const file = messageFileInput.files[0];
       if (!file) return;
