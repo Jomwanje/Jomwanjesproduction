@@ -34,16 +34,6 @@
   <script src="client-portal-config.js"></script>
 </head>
 <body class="account-page">
-  <header class="nav">
-    <div class="container nav-inner">
-      <a class="brand" href="index.html"><img src="assets/logo.jpg" alt="Jomwanje's Productions logo" width="58" height="58"><span>Jomwanje's<small>PRODUCTION</small></span></a>
-      <nav class="nav-links" aria-label="Main navigation">
-        <a href="index.html">Home</a><a href="portfolio.html">Portfolio</a><a href="contact.html">Contact</a>
-      </nav>
-      <button id="topSignOutButton" class="account-nav-signout" type="button" hidden>Sign out</button>
-      <button class="menu-toggle" type="button" aria-label="Open menu">Menu</button>
-    </div>
-  </header>
   <main>
     <section class="account-hero">
       <div class="container">
@@ -51,8 +41,7 @@
         <h1 id="accountHeroTitle">Your project, all in one place</h1>
         <p id="accountHeroDescription">Start a private conversation, share lyrics and project files, get a written quote, and follow payment updates from one workspace.</p>
         <div class="account-hero-actions">
-          <a id="heroCreateAccount" class="btn btn-primary" href="#signUpForm">Create your free account</a>
-          <a id="heroSignIn" class="btn btn-white" href="#signInForm">Sign in to your workspace</a>
+          <a id="heroClientWorkspace" class="btn btn-primary" href="#authTitle">Open client workspace</a>
           <button id="installAppButton" class="btn btn-outline" type="button">Install app</button>
         </div>
         <div id="installHelp" class="install-help" hidden>
@@ -116,8 +105,8 @@
         <div id="workspace" class="workspace-app" hidden>
           <aside class="workspace-sidebar">
             <div class="workspace-sidebar-brand">
-              <span class="workspace-brand-mark" aria-hidden="true">JP</span>
-              <span><strong>Jomwanje’s</strong><small>CLIENT WORKSPACE</small></span>
+              <img src="assets/logo.jpg" alt="Jomwanje's Productions" width="42" height="42">
+              <span><strong>Jomwanje’s Productions</strong><small>CLIENT WORKSPACE</small></span>
             </div>
             <p class="workspace-nav-label">WORKSPACE</p>
             <nav class="workspace-nav" aria-label="Client workspace navigation">
@@ -141,6 +130,7 @@
                 </div>
                 <div class="account-actions">
                   <button id="notificationButton" class="btn btn-outline-dark" type="button">Enable reply notifications</button>
+                  <button id="workspaceSignOutButton" class="btn btn-outline-dark" type="button">Sign out</button>
                 </div>
                 <p id="notificationSetupHint" class="account-muted notification-setup-hint" hidden>Reply notifications are not configured yet. Messages will still appear in your inbox. <a href="https://github.com/Jomwanje/Jomwanjesproduction/blob/main/supabase/README.md#set-up-reply-push-notifications-vapid" target="_blank" rel="noopener noreferrer">See the site-owner setup steps</a>.</p>
               </section>
@@ -189,7 +179,7 @@
               <div id="conversationPanel" hidden>
                 <div class="conversation-heading">
                   <div class="conversation-contact">
-                    <span class="conversation-avatar" aria-hidden="true">JP</span>
+                    <img class="conversation-avatar" src="assets/logo.jpg" alt="Jomwanje's Productions" width="42" height="42">
                     <div><h2 id="conversationTitle"></h2><p id="conversationMeta" class="account-muted"></p></div>
                   </div>
                   <span id="conversationStatus" class="status-pill"></span>

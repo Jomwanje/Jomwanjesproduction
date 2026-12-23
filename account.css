@@ -26,8 +26,9 @@
 .account-card h2 { margin: 0 0 8px; color: var(--navy); font-family: "Poppins", sans-serif; font-size: 1.3rem; line-height: 1.25; }
 .account-card h3 { margin: 0 0 12px; color: var(--navy); font-size: 1rem; }
 .workspace-app { display: grid; min-width: 0; grid-template-columns: 232px minmax(0, 1fr); align-items: start; gap: 22px; }
-.workspace-sidebar { position: sticky; top: 96px; display: flex; min-width: 0; min-height: min(650px, calc(100vh - 116px)); flex-direction: column; padding: 20px 15px; border-radius: 20px; background: linear-gradient(160deg, #071b46, #21104d); color: white; box-shadow: 0 16px 36px rgba(7, 27, 70, .2); }
+.workspace-sidebar { position: sticky; top: 16px; display: flex; min-width: 0; min-height: min(650px, calc(100vh - 36px)); flex-direction: column; padding: 20px 15px; border-radius: 20px; background: linear-gradient(160deg, #071b46, #21104d); color: white; box-shadow: 0 16px 36px rgba(7, 27, 70, .2); }
 .workspace-sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 4px 4px 22px; font-family: "Poppins", sans-serif; }
+.workspace-sidebar-brand img { flex: 0 0 42px; width: 42px; height: 42px; object-fit: cover; border: 1px solid rgba(255,255,255,.24); border-radius: 14px; }
 .workspace-brand-mark { display: grid; flex: 0 0 42px; width: 42px; height: 42px; place-items: center; border: 1px solid rgba(255,255,255,.24); border-radius: 14px; background: linear-gradient(140deg, #7c3aed, #3197dc); color: white; font-size: .78rem; font-weight: 900; }
 .workspace-sidebar-brand strong, .workspace-sidebar-brand small { display: block; }
 .workspace-sidebar-brand strong { font-size: .98rem; line-height: 1.2; }
@@ -137,7 +138,7 @@
 .conversation-choice span { margin-top: 4px; color: var(--muted); font-size: .78rem; }
 .conversation-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid #e8ebf3; }
 .conversation-contact { display: flex; align-items: center; gap: 11px; min-width: 0; }
-.conversation-avatar { display: grid; flex: 0 0 42px; width: 42px; height: 42px; place-items: center; border-radius: 50%; background: #e5f3e9; color: #286a41; font-size: .82rem; font-weight: 900; }
+.conversation-avatar { display: block; flex: 0 0 42px; width: 42px; height: 42px; object-fit: cover; border: 2px solid #e5f3e9; border-radius: 50%; }
 .conversation-heading h2 { margin: 0 0 4px; }
 .conversation-heading p { margin: 0; }
 .status-pill { flex: 0 0 auto; padding: 5px 10px; border-radius: 999px; background: #eee9ff; color: var(--purple); font-size: .74rem; font-weight: 900; }

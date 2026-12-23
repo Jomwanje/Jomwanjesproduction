@@ -17,7 +17,7 @@
   const resetForm = document.getElementById("resetForm");
   const updatePasswordForm = document.getElementById("updatePasswordForm");
   const googleSignInButton = document.getElementById("googleSignInButton");
-  const topSignOutButton = document.getElementById("topSignOutButton");
+  const workspaceSignOutButton = document.getElementById("workspaceSignOutButton");
   const notificationButton = document.getElementById("notificationButton");
   const notificationSetupHint = document.getElementById("notificationSetupHint");
   const messageFileInput = document.getElementById("messageFile");
@@ -144,9 +144,9 @@
     authPanel.hidden = visible;
     workspace.hidden = !visible;
     document.body.classList.toggle("has-client-session", visible);
-    topSignOutButton.hidden = !visible;
-    document.getElementById("heroCreateAccount").hidden = visible;
-    document.getElementById("heroSignIn").hidden = visible;
+    workspaceSignOutButton.hidden = !visible;
+    document.getElementById("heroClientWorkspace").hidden = visible;
+    document.getElementById("installAppButton").hidden = visible;
     document.getElementById("accountHeroTitle").textContent = visible
       ? "Chat with Jomwanje’s Productions"
       : "Your project, all in one place";
@@ -1748,8 +1748,8 @@
       }
     });
 
-    topSignOutButton.addEventListener("click", async () => {
-      topSignOutButton.disabled = true;
+    workspaceSignOutButton.addEventListener("click", async () => {
+      workspaceSignOutButton.disabled = true;
       try {
         const { error } = await database.auth.signOut();
         if (error) setStatus(error.message, true);
@@ -1758,7 +1758,7 @@
         console.error("Could not sign out.", error);
         setStatus(error.message || "Sign-out failed.", true);
       } finally {
-        topSignOutButton.disabled = false;
+        workspaceSignOutButton.disabled = false;
       }
     });
   }
