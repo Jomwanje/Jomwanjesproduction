@@ -1695,6 +1695,27 @@
       }
     });
 
+    document.getElementById("ownerEmailSignInButton").addEventListener("click", async () => {
+      const button = document.getElementById("ownerEmailSignInButton");
+      button.disabled = true;
+      try {
+        const redirectUrl = new URL(window.location.href);
+        redirectUrl.search = "";
+        redirectUrl.hash = "";
+        const { error } = await database.auth.signInWithOtp({
+          email: OWNER_EMAIL,
+          options: { emailRedirectTo: redirectUrl.href }
+        });
+        if (error) throw error;
+        setStatus(`A secure sign-in link was sent to ${OWNER_EMAIL}. Open it on this device to continue.`);
+      } catch (error) {
+        console.error("Could not send the owner sign-in link.", error);
+        setStatus(error.message || "The owner sign-in link could not be sent.", true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
     const signUpReferral = document.getElementById("referralCodeInput");
     signUpReferral.value = referralCodeFromUrl();
     document.getElementById("signUpForm").addEventListener("submit", async (event) => {

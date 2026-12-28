@@ -22,6 +22,10 @@
 .domain-code-row button { min-height: 38px; padding: 7px 11px; border: 0; border-radius: 9px; background: var(--navy); color: white; font-weight: 800; cursor: pointer; }
 .domain-copy-status { min-height: 20px; margin: 8px 0 0 !important; color: #216443 !important; font-size: .82rem; font-weight: 800; }
 .domain-disclosure { margin-top: 26px; padding: 15px 18px; border-left: 4px solid #f2b51e; border-radius: 0 12px 12px 0; background: #fff9e8; color: #4d4d4d; font-size: .82rem; }
+.domain-long-guide { max-width: 900px; margin-top: 30px; padding: 30px; border: 1px solid #e2e6ef; border-radius: 20px; background: white; box-shadow: var(--shadow); }
+.domain-long-guide h2 { margin: 0 0 12px; color: var(--navy); font-family: "Poppins", sans-serif; font-size: clamp(1.6rem, 3vw, 2.3rem); }
+.domain-long-guide h3 { margin: 24px 0 7px; color: var(--navy); font-family: "Poppins", sans-serif; }
+.domain-long-guide p { color: #43516b; }
 
 @media (max-width: 760px) {
   .domain-hero { padding: 48px 0; }
