@@ -1,7 +1,7 @@
 (() => {
   const projectUrl = "https://raxiidmenlhuqajxmcrl.supabase.co";
   const publishableKey = "sb_publishable_RHMUCJW0b7Y4bjdfz1949g_x4vJ0tiD";
-  const ownerEmail = "jomwanjegachui@gmail.com";
+  const ownerEmail = "info@jomwanjes.com";
   const status = document.getElementById("adminStatus");
   const signInPanel = document.getElementById("adminSignIn");
   const dashboard = document.getElementById("adminDashboard");

@@ -275,7 +275,7 @@ begin
   if tg_op = 'INSERT' then
     if auth.uid() is null
       or new.client_id <> auth.uid()
-      or lower(coalesce(auth.jwt() ->> 'email', '')) = 'jomwanjegachui@gmail.com'
+      or lower(coalesce(auth.jwt() ->> 'email', '')) = 'info@jomwanjes.com'
       or new.status <> 'pending' then
       raise exception 'Only the project client can submit a pending payment.';
     end if;
@@ -308,7 +308,7 @@ begin
     return new;
   end if;
 
-  if lower(coalesce(auth.jwt() ->> 'email', '')) <> 'jomwanjegachui@gmail.com'
+  if lower(coalesce(auth.jwt() ->> 'email', '')) <> 'info@jomwanjes.com'
     or old.status <> 'pending'
     or new.status not in ('verified', 'rejected') then
     raise exception 'Only the company can verify or reject a pending payment.';
@@ -420,7 +420,7 @@ create policy "Clients read their own profile"
 drop policy if exists "Company reads client profile names" on public.client_profiles;
 create policy "Company reads client profile names"
   on public.client_profiles for select to authenticated
-  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'jomwanjegachui@gmail.com');
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'info@jomwanjes.com');
 drop policy if exists "Clients update their display name" on public.client_profiles;
 create policy "Clients update their display name"
   on public.client_profiles for update to authenticated
@@ -432,7 +432,7 @@ create policy "Clients and company read conversations"
   on public.client_conversations for select to authenticated
   using (
     client_id = auth.uid()
-    or lower(coalesce(auth.jwt() ->> 'email', '')) = 'jomwanjegachui@gmail.com'
+    or lower(coalesce(auth.jwt() ->> 'email', '')) = 'info@jomwanjes.com'
   );
 drop policy if exists "Clients create their own conversations" on public.client_conversations;
 create policy "Clients create their own conversations"
@@ -446,8 +446,8 @@ create policy "Clients create their own conversations"
 drop policy if exists "Company updates conversations" on public.client_conversations;
 create policy "Company updates conversations"
   on public.client_conversations for update to authenticated
-  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'jomwanjegachui@gmail.com')
-  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'jomwanjegachui@gmail.com');
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'info@jomwanjes.com')
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'info@jomwanjes.com');
 
 drop policy if exists "Clients and company read conversation messages" on public.client_messages;
 create policy "Clients and company read conversation messages"
@@ -458,7 +458,7 @@ create policy "Clients and company read conversation messages"
       where c.id = conversation_id
         and (
           c.client_id = auth.uid()
-          or lower(coalesce(auth.jwt() ->> 'email', '')) = 'jomwanjegachui@gmail.com'
+          or lower(coalesce(auth.jwt() ->> 'email', '')) = 'info@jomwanjes.com'
         )
     )
   );
@@ -473,7 +473,7 @@ create policy "Conversation participants send messages"
         where c.id = conversation_id and c.client_id = auth.uid()
       )
       or (
-        lower(coalesce(auth.jwt() ->> 'email', '')) = 'jomwanjegachui@gmail.com'
+        lower(coalesce(auth.jwt() ->> 'email', '')) = 'info@jomwanjes.com'
         and exists (
           select 1 from public.client_conversations c
           where c.id = conversation_id
@@ -494,7 +494,7 @@ create policy "Clients and company read project payments"
   on public.client_payments for select to authenticated
   using (
     client_id = auth.uid()
-    or lower(coalesce(auth.jwt() ->> 'email', '')) = 'jomwanjegachui@gmail.com'
+    or lower(coalesce(auth.jwt() ->> 'email', '')) = 'info@jomwanjes.com'
   );
 drop policy if exists "Clients submit their own project payments" on public.client_payments;
 create policy "Clients submit their own project payments"
@@ -503,8 +503,8 @@ create policy "Clients submit their own project payments"
 drop policy if exists "Company verifies project payments" on public.client_payments;
 create policy "Company verifies project payments"
   on public.client_payments for update to authenticated
-  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'jomwanjegachui@gmail.com')
-  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'jomwanjegachui@gmail.com');
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'info@jomwanjes.com')
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'info@jomwanjes.com');
 
 drop policy if exists "Clients read their referral points" on public.client_referral_points;
 create policy "Clients read their referral points"
@@ -541,7 +541,7 @@ create policy "Conversation participants upload private files"
       where c.id::text = split_part(name, '/', 2)
         and (
           c.client_id = auth.uid()
-          or lower(coalesce(auth.jwt() ->> 'email', '')) = 'jomwanjegachui@gmail.com'
+          or lower(coalesce(auth.jwt() ->> 'email', '')) = 'info@jomwanjes.com'
         )
     )
   );
@@ -555,7 +555,7 @@ create policy "Conversation participants read private files"
       where c.id::text = split_part(name, '/', 2)
         and (
           c.client_id = auth.uid()
-          or lower(coalesce(auth.jwt() ->> 'email', '')) = 'jomwanjegachui@gmail.com'
+          or lower(coalesce(auth.jwt() ->> 'email', '')) = 'info@jomwanjes.com'
         )
     )
   );

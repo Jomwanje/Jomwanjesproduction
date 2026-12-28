@@ -22,5 +22,5 @@ drop policy if exists "Site owner can post recent song projects" on public.song_
 create policy "Site owner can post recent song projects"
   on public.song_projects for insert
   to authenticated
-  with check (lower(auth.jwt() ->> 'email') = 'jomwanjegachui@gmail.com');
+  with check (lower(auth.jwt() ->> 'email') = 'info@jomwanjes.com');
 

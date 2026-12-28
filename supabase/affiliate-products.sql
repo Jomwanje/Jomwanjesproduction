@@ -38,13 +38,13 @@ drop policy if exists "Site owner can post Jumia affiliate products" on public.a
 create policy "Site owner can post Jumia affiliate products"
   on public.affiliate_products for insert
   to authenticated
-  with check (lower(auth.jwt() ->> 'email') = 'jomwanjegachui@gmail.com');
+  with check (lower(auth.jwt() ->> 'email') = 'info@jomwanjes.com');
 
 drop policy if exists "Site owner can delete Jumia affiliate products" on public.affiliate_products;
 create policy "Site owner can delete Jumia affiliate products"
   on public.affiliate_products for delete
   to authenticated
-  using (lower(auth.jwt() ->> 'email') = 'jomwanjegachui@gmail.com');
+  using (lower(auth.jwt() ->> 'email') = 'info@jomwanjes.com');
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
@@ -72,7 +72,7 @@ create policy "Site owner can upload Jumia product photos"
   with check (
     bucket_id = 'shop-product-images'
     and (storage.foldername(name))[1] = (select auth.uid())::text
-    and lower(auth.jwt() ->> 'email') = 'jomwanjegachui@gmail.com'
+    and lower(auth.jwt() ->> 'email') = 'info@jomwanjes.com'
   );
 
 drop policy if exists "Site owner can delete Jumia product photos" on storage.objects;
@@ -82,5 +82,5 @@ create policy "Site owner can delete Jumia product photos"
   using (
     bucket_id = 'shop-product-images'
     and (storage.foldername(name))[1] = (select auth.uid())::text
-    and lower(auth.jwt() ->> 'email') = 'jomwanjegachui@gmail.com'
+    and lower(auth.jwt() ->> 'email') = 'info@jomwanjes.com'
   );

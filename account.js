@@ -1,5 +1,5 @@
 (() => {
-  const OWNER_EMAIL = "jomwanjegachui@gmail.com";
+  const OWNER_EMAIL = "info@jomwanjes.com";
   const BUCKET = "client-files";
   const MAX_FILE_SIZE = 1024 * 1024 * 1024;
   const AUTH_STORAGE_KEY = "jomwanje-client-portal-auth";

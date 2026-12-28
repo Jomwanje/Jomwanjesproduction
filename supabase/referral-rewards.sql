@@ -60,7 +60,7 @@ create policy "Clients and company read referral reward requests"
   on public.client_referral_requests for select to authenticated
   using (
     user_id = auth.uid()
-    or lower(coalesce(auth.jwt() ->> 'email', '')) = 'jomwanjegachui@gmail.com'
+    or lower(coalesce(auth.jwt() ->> 'email', '')) = 'info@jomwanjes.com'
   );
 
 drop policy if exists "Referrers read their referred client profiles"
@@ -91,7 +91,7 @@ begin
   if tg_op = 'INSERT' then
     if new.method = 'referral_credit'
       and new.status = 'verified'
-      and lower(coalesce(auth.jwt() ->> 'email', '')) = 'jomwanjegachui@gmail.com' then
+      and lower(coalesce(auth.jwt() ->> 'email', '')) = 'info@jomwanjes.com' then
       select client_id, quoted_amount, quoted_currency
         into project_client, project_amount, project_currency
         from public.client_conversations
@@ -118,7 +118,7 @@ begin
 
     if auth.uid() is null
       or new.client_id <> auth.uid()
-      or lower(coalesce(auth.jwt() ->> 'email', '')) = 'jomwanjegachui@gmail.com'
+      or lower(coalesce(auth.jwt() ->> 'email', '')) = 'info@jomwanjes.com'
       or new.status <> 'pending' then
       raise exception 'Only the project client can submit a pending payment.';
     end if;
@@ -158,7 +158,7 @@ begin
     return new;
   end if;
 
-  if lower(coalesce(auth.jwt() ->> 'email', '')) <> 'jomwanjegachui@gmail.com'
+  if lower(coalesce(auth.jwt() ->> 'email', '')) <> 'info@jomwanjes.com'
     or old.status <> 'pending'
     or new.status not in ('verified', 'rejected') then
     raise exception 'Only the company can verify or reject a pending payment.';
@@ -411,7 +411,7 @@ declare
   pending_credit_total numeric(12, 2);
 begin
   if company_id is null
-    or lower(coalesce(auth.jwt() ->> 'email', '')) <> 'jomwanjegachui@gmail.com' then
+    or lower(coalesce(auth.jwt() ->> 'email', '')) <> 'info@jomwanjes.com' then
     raise exception 'Only the company can process referral reward requests.';
   end if;
   if _decision is null or _decision not in ('paid', 'applied', 'rejected') then

@@ -7,18 +7,18 @@ drop policy if exists "Site owner can read all song reviews" on public.song_revi
 create policy "Site owner can read all song reviews"
   on public.song_reviews for select
   to authenticated
-  using (lower(auth.jwt() ->> 'email') = 'jomwanjegachui@gmail.com');
+  using (lower(auth.jwt() ->> 'email') = 'info@jomwanjes.com');
 
 drop policy if exists "Site owner can approve pending song reviews" on public.song_reviews;
 create policy "Site owner can approve pending song reviews"
   on public.song_reviews for update
   to authenticated
   using (
-    lower(auth.jwt() ->> 'email') = 'jomwanjegachui@gmail.com'
+    lower(auth.jwt() ->> 'email') = 'info@jomwanjes.com'
     and approved = false
   )
   with check (
-    lower(auth.jwt() ->> 'email') = 'jomwanjegachui@gmail.com'
+    lower(auth.jwt() ->> 'email') = 'info@jomwanjes.com'
     and approved = true
   );
 
@@ -26,4 +26,4 @@ drop policy if exists "Site owner can delete song reviews" on public.song_review
 create policy "Site owner can delete song reviews"
   on public.song_reviews for delete
   to authenticated
-  using (lower(auth.jwt() ->> 'email') = 'jomwanjegachui@gmail.com');
+  using (lower(auth.jwt() ->> 'email') = 'info@jomwanjes.com');

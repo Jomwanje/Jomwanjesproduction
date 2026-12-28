@@ -3,7 +3,7 @@ Jomwanje's Productions is a web design and development service based in Eldoret,
 
 ## Client account portal
 
-The site includes a private customer workspace at `account.html` for Google or email/password sign-in, email password recovery, real-time project chats with audio/video/file attachments, in-chat voice/music recording, quote payments with private receipt uploads, and KSh 500 referral rewards. The company signs into the same page using `jomwanjegachui@gmail.com` to reply, send files, create quotes, verify payment evidence and process reward requests. The secure PWA can be installed from Chrome on Android or other supported browsers without sideloading an APK.
+The site includes a private customer workspace at `account.html` for Google or email/password sign-in, email password recovery, real-time project chats with audio/video/file attachments, in-chat voice/music recording, quote payments with private receipt uploads, and KSh 500 referral rewards. The company signs into the same page using `info@jomwanjes.com` to reply, send files, create quotes, verify payment evidence and process reward requests. The secure PWA can be installed from Chrome on Android or other supported browsers without sideloading an APK.
 
 Before using the portal:
 
@@ -28,4 +28,4 @@ After DNS propagates, enable the custom domain in GitHub **Settings → Pages** 
 
 The public `shop.html` page lists product links posted by the site owner. Product pages, checkout, delivery and customer support remain on Jumia Kenya. Some links may earn an affiliate commission; pay-on-delivery availability depends on the item and delivery location.
 
-Before posting products, run [`supabase/affiliate-products.sql`](./supabase/affiliate-products.sql) in the existing Supabase project's SQL Editor. This creates the public product catalogue, the public product-photo bucket, and policies that let only the owner account upload or delete products and photos. Rerun this script after its product-link constraint is updated. Then open `admin-reviews.html`, sign in as `jomwanjegachui@gmail.com`, and use the **Post a Jumia product** section. Each product accepts up to eight photos (10 MB each) and a secure Jumia Kenya product link or `jmia.io` JForce short link.
+Before posting products, run [`supabase/affiliate-products.sql`](./supabase/affiliate-products.sql) in the existing Supabase project's SQL Editor. This creates the public product catalogue, the public product-photo bucket, and policies that let only the owner account upload or delete products and photos. Rerun this script after its product-link constraint is updated. Then open `admin-reviews.html`, sign in as `info@jomwanjes.com`, and use the **Post a Jumia product** section. Each product accepts up to eight photos (10 MB each) and a secure Jumia Kenya product link or `jmia.io` JForce short link.

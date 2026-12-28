@@ -9,7 +9,7 @@ The review tables are already created. To enable the owner review inbox:
 5. The inbox shows new and published reviews. Use **Approve and publish** to make a new review visible. **Delete review** permanently removes a review after confirmation, including its helpful reactions.
 6. To feature a song, paste its public YouTube link into **Post a recent song**. The song and artist details are read from YouTube metadata, and the newest link appears first on the Studio page.
 
-The inbox uses Supabase email-link authentication for `jomwanjegachui@gmail.com`. Its database policies permit that authenticated email to read reviews, update only the `approved` field, and delete reviews. Only that account can add recent song links. Public visitors can read the recent songs, but cannot change them or access the inbox through site navigation or search indexing.
+The inbox uses Supabase email-link authentication for `info@jomwanjes.com`. Its database policies permit that authenticated email to read reviews, update only the `approved` field, and delete reviews. Only that account can add recent song links. Public visitors can read the recent songs, but cannot change them or access the inbox through site navigation or search indexing.
 
 Adding a song uses the public `noembed.com` metadata endpoint to retrieve its YouTube title and channel name. The browser uses the Supabase publishable key, which is intended for public websites. Never put a Supabase `service_role` key in this repository. The Studio page sends review-notification emails through the activated FormSubmit endpoint.
 
@@ -31,7 +31,7 @@ The customer workspace lives at `/account.html`. It uses the existing Supabase p
    - Under **Authorized redirect URIs**, add `https://raxiidmenlhuqajxmcrl.supabase.co/auth/v1/callback`. This callback belongs in Google Cloud, not the Supabase redirect-URL allowlist.
    - Create the client and copy its **Client ID** and **Client secret**. In Supabase, open **Authentication → Providers → Google**, enable Google sign-in, and paste both values into the fields shown there. Never put the client secret in this repository or the browser config.
 6. Email/password registration, email confirmation and password recovery use Supabase Auth email links. Configure a reliable SMTP sender and review Auth email templates/rate limits before inviting customers.
-7. Sign into the portal using `jomwanjegachui@gmail.com` to access the company inbox. Only this verified email can see all conversations, quote projects, verify/reject payments or process referral rewards.
+7. Sign into the portal using `info@jomwanjes.com` to access the company inbox. Only this verified email can see all conversations, quote projects, verify/reject payments or process referral rewards.
 
 ### Files and payments
 
@@ -67,7 +67,7 @@ Push notifications stay unavailable until you generate a VAPID key pair, save th
    | --- | --- |
    | `VAPID_PUBLIC_KEY` | The same generated `publicKey` used in `client-portal-config.js` |
    | `VAPID_PRIVATE_KEY` | The generated `privateKey` (keep this only in Supabase secrets) |
-   | `VAPID_SUBJECT` | `mailto:jomwanjegachui@gmail.com` |
+   | `VAPID_SUBJECT` | `mailto:info@jomwanjes.com` |
 
    Click **Save**. The private key must never be committed to GitHub or placed in browser code.
 
