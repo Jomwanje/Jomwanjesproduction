@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin-reviews.html
 
-Sitemap: https://jomwanje.github.io/Jomwanjesproduction/sitemap.xml
+Sitemap: https://jomwanjes.com/sitemap.xml

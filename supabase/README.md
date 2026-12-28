@@ -3,8 +3,8 @@
 The review tables are already created. To enable the owner review inbox:
 
 1. In Supabase, open **SQL Editor** and run the updated `admin-approval.sql` again. It adds the owner-only delete permission.
-2. Open **Authentication → URL Configuration** and add this exact URL to **Redirect URLs**: `https://jomwanje.github.io/Jomwanjesproduction/admin-reviews.html`
-3. Open `https://jomwanje.github.io/Jomwanjesproduction/admin-reviews.html`, request a sign-in link, then open the email link in the same browser.
+2. Open **Authentication → URL Configuration** and add this exact URL to **Redirect URLs**: `https://jomwanjes.com/admin-reviews.html`
+3. Open `https://jomwanjes.com/admin-reviews.html`, request a sign-in link, then open the email link in the same browser.
 4. Run `recent-projects.sql` in the SQL Editor to enable link-only song posting.
 5. The inbox shows new and published reviews. Use **Approve and publish** to make a new review visible. **Delete review** permanently removes a review after confirmation, including its helpful reactions.
 6. To feature a song, paste its public YouTube link into **Post a recent song**. The song and artist details are read from YouTube metadata, and the newest link appears first on the Studio page.
@@ -24,7 +24,7 @@ The customer workspace lives at `/account.html`. It uses the existing Supabase p
 1. Run `client-portal.sql` in the Supabase SQL Editor. It creates client profiles (including existing Auth users), conversations, messages, payment submissions, referral points and push subscriptions. It enables participant-only row-level security and a private `client-files` Storage bucket.
 2. Run `referral-rewards.sql` in the SQL Editor after the portal schema. It upgrades referral awards to KSh 500 per referred client after the client's full order payment is verified, and adds invite activity, wallet balances, M-Pesa payout requests and reviewed service-credit requests. Existing referred clients with a fully verified order are credited once by this upgrade.
 3. Run `client-portal-upgrades.sql` after both scripts. It adds private receipt metadata to payment submissions, accepts full transaction messages, and installs the secure `register_client_push_subscription` RPC so repeat notification setup updates an existing browser endpoint instead of failing on its unique constraint.
-4. In **Authentication → URL Configuration**, use `https://jomwanje.github.io/Jomwanjesproduction/` as the site URL and add `https://jomwanje.github.io/Jomwanjesproduction/account.html` to the redirect allowlist. Add a local development URL only if you use one.
+4. In **Authentication → URL Configuration**, use `https://jomwanjes.com/` as the site URL and add `https://jomwanjes.com/account.html` to the redirect allowlist. Add a local development URL only if you use one.
 5. Create the Google OAuth credentials in Google Cloud; they do not come from Supabase:
    - Open **Google Auth Platform → Clients** in the Google Cloud Console, choose **Create client**, and select **Web application**. If prompted, first configure the app's branding and audience.
    - Under **Authorized JavaScript origins**, add `https://jomwanje.github.io` (the origin has no repository path).
