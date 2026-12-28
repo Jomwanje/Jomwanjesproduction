@@ -243,6 +243,7 @@ $$;
 
 drop trigger if exists award_client_referral_point on public.client_payments;
 drop trigger if exists award_referral_point_after_insert on public.client_payments;
+drop trigger if exists award_client_referral_point_after_insert on public.client_payments;
 create trigger award_client_referral_point_after_insert
   after insert on public.client_payments
   for each row execute function public.award_referral_point_after_deposit();
