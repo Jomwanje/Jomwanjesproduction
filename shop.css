@@ -73,6 +73,15 @@
 .shop-checklist li { display: flex; align-items: flex-start; gap: 10px; color: #43516b; }
 .shop-checklist li span { display: grid; flex: 0 0 22px; width: 22px; height: 22px; place-items: center; margin-top: 2px; border-radius: 50%; background: #e8f7ed; color: #24804f; font-size: .75rem; font-weight: 900; }
 .shop-affiliate-disclosure { margin-top: 30px; padding: 15px 18px; border-left: 4px solid #f2b51e; border-radius: 0 12px 12px 0; background: #fff9e8; color: #4d4d4d; font-size: .82rem; }
+.shop-domain-referral { display: grid; grid-template-columns: 1.25fr .75fr; align-items: center; gap: 24px; margin-top: 30px; padding: 24px; border: 1px solid #d8d9ec; border-radius: 18px; background: linear-gradient(135deg, #f1edff, #edf7ff); }
+.shop-domain-kicker { color: var(--purple); font-size: .73rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+.shop-domain-referral h2 { margin: 5px 0 7px; color: var(--navy); font-family: "Poppins", sans-serif; }
+.shop-domain-referral p { margin: 0; color: #43516b; }
+.shop-domain-actions { display: grid; justify-items: start; gap: 8px; }
+.shop-domain-button { display: inline-flex; align-items: center; gap: 7px; min-height: 46px; padding: 10px 15px; border-radius: 11px; background: #f2b51e; color: #17223b; font-weight: 900; }
+.shop-domain-button:hover, .shop-domain-button:focus-visible { background: #ffd052; }
+.shop-domain-detail-link { color: var(--purple); font-size: .84rem; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.shop-domain-actions > span { color: var(--muted); font-size: .78rem; }
 .shop-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .shop-footer > p { max-width: 450px; margin: 0; color: #dbe7ff; font-size: .83rem; }
 .shop-footer > a:last-child { color: #ffe082; font-weight: 800; }
@@ -86,6 +95,7 @@
   .shop-top-search { margin: -6px 0 20px; }
   .shop-product-marquee { margin-bottom: 22px; }
   .shop-hero-layout, .shop-guide-grid { grid-template-columns: 1fr; gap: 22px; }
+  .shop-domain-referral { grid-template-columns: 1fr; gap: 16px; }
   .shop-hero h1 { font-size: clamp(2.25rem, 10vw, 3.3rem); }
   .shop-hero-card { grid-row: 1; height: 280px; }
   .shop-hero-card > span { right: 8px; bottom: 8px; font-size: .65rem; }

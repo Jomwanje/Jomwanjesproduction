@@ -12,6 +12,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const toggle = document.querySelector(".menu-toggle");
   const links = document.querySelector(".nav-links");
+  if (links && !links.querySelector('a[href="domains.html"]')) {
+    const domainLink = document.createElement("a");
+    domainLink.href = "domains.html";
+    domainLink.textContent = "Domains";
+    links.append(domainLink);
+  }
   if (links && !links.querySelector('a[href="account.html"]')) {
     const workspaceLink = document.createElement("a");
     workspaceLink.href = "account.html";

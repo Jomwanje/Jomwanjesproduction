@@ -24,6 +24,8 @@ The repository includes a `CNAME` file for `jomwanjes.com`. At the domain regist
 
 After DNS propagates, enable the custom domain in GitHub **Settings → Pages** and enforce HTTPS. GitHub Pages will redirect the old `github.io` URL and `www` hostname to the primary domain.
 
+The public [`domains.html`](./domains.html) page explains why `Jomwanjes.com` is the recommended brand domain and includes the Dynadot referral link and code.
+
 ## Jumia Kenya affiliate product page
 
 The public `shop.html` page lists product links posted by the site owner. Product pages, checkout, delivery and customer support remain on Jumia Kenya. Some links may earn an affiliate commission; pay-on-delivery availability depends on the item and delivery location.

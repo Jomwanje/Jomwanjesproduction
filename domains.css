@@ -1,0 +1,34 @@
+.domain-hero { padding: 72px 0; background: var(--gradient); color: white; }
+.domain-hero-layout { display: grid; grid-template-columns: 1.25fr .75fr; align-items: center; gap: 34px; }
+.domain-kicker { display: inline-flex; padding: 7px 12px; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; background: rgba(255,255,255,.12); color: #ffe082; font-size: .76rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+.domain-hero h1 { max-width: 760px; margin: 14px 0 12px; font-family: "Poppins", sans-serif; font-size: clamp(2.2rem, 5vw, 4.2rem); line-height: 1.05; }
+.domain-hero p { max-width: 720px; margin: 0 0 22px; color: rgba(255,255,255,.86); }
+.domain-example { display: grid; gap: 7px; padding: 28px; border: 1px solid rgba(255,255,255,.28); border-radius: 22px; background: rgba(7,27,70,.34); box-shadow: 0 18px 45px rgba(7,27,70,.22); text-align: center; }
+.domain-example span { color: #ffe082; font-size: .75rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+.domain-example strong { font-family: "Poppins", sans-serif; font-size: clamp(1.7rem, 4vw, 2.8rem); overflow-wrap: anywhere; }
+.domain-example small { color: rgba(255,255,255,.78); }
+.domain-content { padding: 72px 0; background: #f6f7fb; }
+.domain-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.domain-card { padding: 28px; border: 1px solid #e2e6ef; border-radius: 20px; background: white; box-shadow: var(--shadow); }
+.domain-card-accent { border-top: 5px solid #f2b51e; }
+.domain-card-kicker { color: var(--purple); font-size: .75rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+.domain-card h2 { margin: 7px 0 12px; color: var(--navy); font-family: "Poppins", sans-serif; font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.2; }
+.domain-card p, .domain-card li { color: #43516b; }
+.domain-card ul { display: grid; gap: 9px; margin: 0; padding-left: 20px; }
+.domain-card .btn { margin-top: 12px; }
+.domain-code-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 9px; margin-top: 18px; padding: 12px; border: 1px solid #dbe1ea; border-radius: 12px; background: #f7f8fc; }
+.domain-code-row span { color: var(--muted); font-size: .78rem; font-weight: 800; }
+.domain-code-row code { color: var(--navy); font-size: .92rem; font-weight: 900; overflow-wrap: anywhere; }
+.domain-code-row button { min-height: 38px; padding: 7px 11px; border: 0; border-radius: 9px; background: var(--navy); color: white; font-weight: 800; cursor: pointer; }
+.domain-copy-status { min-height: 20px; margin: 8px 0 0 !important; color: #216443 !important; font-size: .82rem; font-weight: 800; }
+.domain-disclosure { margin-top: 26px; padding: 15px 18px; border-left: 4px solid #f2b51e; border-radius: 0 12px 12px 0; background: #fff9e8; color: #4d4d4d; font-size: .82rem; }
+
+@media (max-width: 760px) {
+  .domain-hero { padding: 48px 0; }
+  .domain-hero-layout, .domain-grid { grid-template-columns: 1fr; gap: 22px; }
+  .domain-example { padding: 22px; }
+  .domain-content { padding: 52px 0; }
+  .domain-card { padding: 22px; }
+  .domain-code-row { grid-template-columns: 1fr; }
+  .domain-code-row button { width: 100%; }
+}
