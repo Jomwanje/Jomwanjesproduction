@@ -4,27 +4,29 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Review Inbox | Jomwanje's Productions</title>
+  <title>Content Studio | Jomwanje's Productions</title>
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin-dashboard.css">
 </head>
 <body>
   <header class="nav">
     <div class="container nav-inner">
       <a class="brand" href="index.html"><img src="assets/logo.jpg" alt="Jomwanje's Productions logo" width="58" height="58"><span>Jomwanje's<small>PRODUCTION</small></span></a>
-      <nav class="nav-links" aria-label="Owner navigation"><a href="blog.html">View Blog</a><a href="studio.html">Back to Studio</a></nav>
+      <button class="menu-toggle" type="button" aria-label="Open menu">Menu</button>
+      <nav class="nav-links" aria-label="Main navigation"><a href="index.html">Home</a><a href="index.html#services">Services</a><a href="portfolio.html">Portfolio</a><a href="studio.html">Studio</a><a href="shop.html">Shop Safely</a><a href="account.html">Jomwanje's Pro App</a><a href="blog.html">Blog</a></nav>
     </div>
   </header>
   <main class="admin-page">
     <div class="container admin-container">
       <div class="admin-heading">
-        <span class="section-kicker">Private owner page</span>
-        <h1>Song Review Inbox</h1>
-        <p>Sign in to review new ratings and publish the comments you choose.</p>
+        <span class="section-kicker">Private owner workspace</span>
+        <h1>Content Studio</h1>
+        <p>Manage your music, products, blog articles and song reviews from one place.</p>
       </div>
       <p class="admin-status" id="adminStatus" role="status" aria-live="polite"></p>
       <section class="admin-panel" id="adminSignIn">
-        <h2>Sign in to manage reviews</h2>
+        <h2>Sign in to manage website content</h2>
         <p>We’ll email a secure sign-in link to the owner account.</p>
         <form id="adminSignInForm">
           <label for="ownerEmail">Owner email</label>
@@ -33,97 +35,128 @@
         </form>
       </section>
       <section class="admin-panel" id="adminDashboard" hidden>
-        <section class="admin-song-section">
-          <h2>Post a recent song</h2>
-          <p>Paste a public YouTube link. The song title and artist channel will be added automatically.</p>
-          <form id="addSongForm">
-            <label for="newSongUrl">YouTube song link</label>
-            <input id="newSongUrl" name="youtube_url" type="url" required placeholder="https://youtu.be/..." autocomplete="url">
-            <button class="btn btn-primary" type="submit">Post song</button>
-            <p class="admin-form-status" id="addSongStatus" role="status" aria-live="polite"></p>
-          </form>
-        </section>
-        <section class="admin-song-section">
-          <h2>Post a Jumia product</h2>
-          <p>Add a Jumia Kenya product link and up to eight photos. The photos appear as a slideshow on the Shop Safely page; customers complete purchases on Jumia.</p>
-          <form id="addShopProductForm" class="shop-product-admin-form">
-            <label for="shopProductTitle">Product name and price</label>
-            <textarea id="shopProductTitle" name="title" rows="4" required minlength="2" maxlength="1000" placeholder="Paste the full product name and include the price, e.g. Affordable laptop for university — KSh 28,000"></textarea>
-            <label for="shopProductUrl">Jumia Kenya product / affiliate link</label>
-            <input id="shopProductUrl" name="jumia_url" type="text" inputmode="url" required maxlength="2048" placeholder="jmia.io/product-link or https://www.jumia.co.ke/..." autocomplete="url" spellcheck="false">
-            <label for="shopProductImages">Product photos (1–8 images, up to 10 MB each)</label>
-            <input id="shopProductImages" name="images" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple required>
-            <p class="shop-admin-image-help">The selected photos will rotate on each product card. Use images you have permission to share.</p>
-            <button class="btn btn-primary" type="submit">Post product</button>
-            <p class="admin-form-status" id="addShopProductStatus" role="status" aria-live="polite"></p>
-          </form>
-          <h3 class="shop-admin-list-heading">Posted products</h3>
-          <div id="shopAdminProductList" class="shop-admin-product-list" aria-live="polite"></div>
-        </section>
-        <section class="admin-song-section" id="blogAdminSection">
-          <div class="blog-admin-toolbar">
-            <div><h2>Write a blog article</h2><p>Save drafts before publishing. Use original, useful information; cite a reliable source for reported facts.</p></div>
-            <button class="btn btn-white" id="newBlogPost" type="button">New article</button>
-          </div>
-          <form id="blogPostForm" class="blog-admin-form">
-            <input id="blogPostId" name="id" type="hidden">
-            <label for="blogPostTitle">Article title</label>
-            <input id="blogPostTitle" name="title" type="text" required minlength="5" maxlength="160" placeholder="A clear, specific title">
-            <label for="blogPostSlug">Page address (slug)</label>
-            <input id="blogPostSlug" name="slug" type="text" required maxlength="120" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="short-descriptive-page-name">
-            <p class="blog-image-help">The article link will look like jomwanjes.com/blog-post.html?slug=your-page-name.</p>
-            <label for="blogPostCategory">Topic</label>
-            <select id="blogPostCategory" name="category" required>
-              <option>Small business</option>
-              <option>Websites &amp; e-commerce</option>
-              <option>Automation</option>
-              <option>Music production</option>
-              <option>Digital tips</option>
-              <option>Trends &amp; current topics</option>
-            </select>
-            <label for="blogPostExcerpt">Short summary (shown on the blog page)</label>
-            <textarea id="blogPostExcerpt" name="excerpt" rows="3" required minlength="20" maxlength="400" placeholder="Explain what readers will learn."></textarea>
-            <label for="blogPostBody">Article text</label>
-            <textarea id="blogPostBody" name="body" data-body-input required minlength="100" maxlength="30000" placeholder="Write the article in your own words. Separate paragraphs with a blank line."></textarea>
-            <p class="blog-image-help">Use original, useful advice. For current events, verify dates and details, link to a reliable source, and add your own context. Do not copy articles or imply an unrelated trend is connected to our services.</p>
-            <label for="blogPostSource">Reference/source URL (optional)</label>
-            <input id="blogPostSource" name="source_url" type="url" inputmode="url" maxlength="2048" placeholder="https://...">
-            <label for="blogPostImages">Article photos (up to 8, 10 MB each)</label>
-            <input id="blogPostImages" name="images" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple>
-            <p class="blog-image-help" id="blogImageHelp">Choose relevant photos you own or have permission to publish. More than one photo creates a slideshow.</p>
-            <label id="replaceBlogImagesLabel" class="blog-publish-check" hidden><input id="replaceBlogImages" type="checkbox"> Replace existing photos with selected photos</label>
-            <div id="blogImagePreview" class="blog-image-preview" aria-live="polite"></div>
-            <label class="blog-publish-check"><input id="blogPostPublished" name="published" type="checkbox"> Publish this article (visible to everyone)</label>
-            <div class="admin-review-actions">
-              <button class="btn btn-primary" type="submit">Save article</button>
-              <button class="btn btn-white" id="cancelBlogEdit" type="button">Cancel edit</button>
-            </div>
-            <p id="blogPostStatus" class="blog-admin-status" role="status" aria-live="polite"></p>
-          </form>
-          <h3 class="shop-admin-list-heading">Your articles</h3>
-          <div id="blogAdminList" class="blog-admin-list" aria-live="polite"></div>
-        </section>
-        <div class="admin-toolbar">
-          <h2>Review management</h2>
+        <div class="admin-dashboard-toolbar">
+          <div><span class="admin-dashboard-kicker">OWNER DASHBOARD</span><h2>What would you like to manage?</h2></div>
           <div class="admin-toolbar-actions">
-            <button class="btn btn-white" id="refreshReviews" type="button">Refresh</button>
+            <button class="btn btn-white" id="refreshReviews" type="button">Refresh reviews</button>
             <button class="btn btn-white" id="signOutReviews" type="button">Sign out</button>
           </div>
         </div>
-        <section class="admin-review-section">
-          <h2>New song reviews</h2>
-          <div class="admin-review-list" id="adminReviewList"></div>
-        </section>
-        <section class="admin-review-section">
-          <h2>Published reviews</h2>
-          <div class="admin-review-list" id="publishedReviewList"></div>
-        </section>
+        <nav class="admin-quick-nav" aria-label="Admin section shortcuts">
+          <a href="#songEditor" data-admin-jump>🎵 <span>YouTube songs</span></a>
+          <a href="#productEditor" data-admin-jump>🛍️ <span>Jumia products</span></a>
+          <a href="#blogAdminSection" data-admin-jump>✍️ <span>Blog articles</span></a>
+          <a href="#reviewQueue" data-admin-jump>⭐ <span>Song reviews</span></a>
+        </nav>
+        <div class="admin-module-grid">
+          <details class="admin-module" id="songEditor">
+            <summary><span class="admin-module-icon">🎵</span><span class="admin-module-title"><strong>YouTube songs</strong><small>Post a song or edit one already shared</small></span><span class="admin-summary-action">Open</span></summary>
+            <div class="admin-module-content">
+              <form id="addSongForm" class="admin-content-form">
+                <h3>Post a recent song</h3>
+                <p>Paste a public YouTube link. We’ll fetch the title and channel for a new post.</p>
+                <label for="newSongUrl">YouTube song link</label>
+                <input id="newSongUrl" name="youtube_url" type="url" required placeholder="https://youtu.be/..." autocomplete="url">
+                <div id="songEditFields" hidden>
+                  <label for="songTitleInput">Song title</label>
+                  <input id="songTitleInput" name="song_title" type="text" maxlength="300">
+                  <label for="songArtistInput">Artist / channel name</label>
+                  <input id="songArtistInput" name="artist" type="text" maxlength="150">
+                </div>
+                <div class="admin-review-actions"><button class="btn btn-primary" type="submit">Post song</button><button class="btn btn-white" id="cancelSongEdit" type="button" hidden>Cancel edit</button></div>
+                <p class="admin-form-status" id="addSongStatus" role="status" aria-live="polite"></p>
+              </form>
+              <details class="admin-post-list">
+                <summary>Show posted YouTube songs</summary>
+                <div id="adminSongList" class="admin-content-list" aria-live="polite"></div>
+              </details>
+            </div>
+          </details>
+          <details class="admin-module" id="productEditor">
+            <summary><span class="admin-module-icon">🛍️</span><span class="admin-module-title"><strong>Jumia products</strong><small>Add or review the products on Shop Safely</small></span><span class="admin-summary-action">Open</span></summary>
+            <div class="admin-module-content">
+              <form id="addShopProductForm" class="shop-product-admin-form admin-content-form">
+                <h3>Post a Jumia product</h3>
+                <p>Add a Jumia Kenya product link and up to eight photos. Customers complete purchases on Jumia.</p>
+                <label for="shopProductTitle">Product name and price</label>
+                <textarea id="shopProductTitle" name="title" rows="4" required minlength="2" maxlength="1000" placeholder="Product name and price, e.g. Laptop for university — KSh 28,000"></textarea>
+                <label for="shopProductUrl">Jumia Kenya product / affiliate link</label>
+                <input id="shopProductUrl" name="jumia_url" type="text" inputmode="url" required maxlength="2048" placeholder="jmia.io/product-link or https://www.jumia.co.ke/..." autocomplete="url" spellcheck="false">
+                <label for="shopProductImages">Product photos (1–8 images, up to 10 MB each)</label>
+                <input id="shopProductImages" name="images" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple required>
+                <p class="shop-admin-image-help">The selected photos rotate on each product card. Use images you have permission to share.</p>
+                <button class="btn btn-primary" type="submit">Post product</button>
+                <p class="admin-form-status" id="addShopProductStatus" role="status" aria-live="polite"></p>
+              </form>
+              <details class="admin-post-list">
+                <summary>Show posted products</summary>
+                <div id="shopAdminProductList" class="shop-admin-product-list" aria-live="polite"></div>
+              </details>
+            </div>
+          </details>
+          <details class="admin-module" id="blogAdminSection">
+            <summary><span class="admin-module-icon">✍️</span><span class="admin-module-title"><strong>Blog articles</strong><small>Write drafts, publish and manage photos</small></span><span class="admin-summary-action">Open</span></summary>
+            <div class="admin-module-content">
+              <div class="blog-admin-toolbar">
+                <div><h2>Write a blog article</h2><p>Save drafts before publishing. Use original, useful information; cite a reliable source for reported facts.</p></div>
+                <button class="btn btn-white" id="newBlogPost" type="button">New article</button>
+              </div>
+              <form id="blogPostForm" class="blog-admin-form admin-content-form">
+                <input id="blogPostId" name="id" type="hidden">
+                <label for="blogPostTitle">Article title</label>
+                <input id="blogPostTitle" name="title" type="text" required minlength="5" maxlength="160" placeholder="A clear, specific title">
+                <label for="blogPostSlug">Page address (slug)</label>
+                <input id="blogPostSlug" name="slug" type="text" required maxlength="120" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="short-descriptive-page-name">
+                <p class="blog-image-help">The article link will look like jomwanjes.com/blog-post.html?slug=your-page-name.</p>
+                <label for="blogPostCategory">Topic</label>
+                <select id="blogPostCategory" name="category" required>
+                  <option>Small business</option><option>Websites &amp; e-commerce</option><option>Automation</option><option>Music production</option><option>Digital tips</option><option>Trends &amp; current topics</option>
+                </select>
+                <label for="blogPostExcerpt">Short summary (shown on the blog page)</label>
+                <textarea id="blogPostExcerpt" name="excerpt" rows="3" required minlength="20" maxlength="400" placeholder="Explain what readers will learn."></textarea>
+                <label for="blogPostBody">Article text</label>
+                <textarea id="blogPostBody" name="body" data-body-input required minlength="100" maxlength="30000" placeholder="Write the article in your own words. Separate paragraphs with a blank line."></textarea>
+                <p class="blog-image-help">For current events, verify dates and details, cite a reliable source and add your own context. Don’t copy articles.</p>
+                <label for="blogPostSource">Reference/source URL (optional)</label>
+                <input id="blogPostSource" name="source_url" type="url" inputmode="url" maxlength="2048" placeholder="https://...">
+                <label for="blogPostImages">Article photos (up to 8, 10 MB each)</label>
+                <input id="blogPostImages" name="images" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple>
+                <p class="blog-image-help" id="blogImageHelp">Choose relevant photos you own or have permission to publish. More than one photo creates a slideshow.</p>
+                <label id="replaceBlogImagesLabel" class="blog-publish-check" hidden><input id="replaceBlogImages" type="checkbox"> Replace existing photos with selected photos</label>
+                <div id="blogImagePreview" class="blog-image-preview" aria-live="polite"></div>
+                <label class="blog-publish-check"><input id="blogPostPublished" name="published" type="checkbox"> Publish this article (visible to everyone)</label>
+                <div class="admin-review-actions"><button class="btn btn-primary" type="submit">Save article</button><button class="btn btn-white" id="cancelBlogEdit" type="button">Cancel edit</button></div>
+                <p id="blogPostStatus" class="blog-admin-status" role="status" aria-live="polite"></p>
+              </form>
+              <details class="admin-post-list">
+                <summary>Show saved articles</summary>
+                <h3 class="shop-admin-list-heading">Your articles</h3>
+                <div id="blogAdminList" class="blog-admin-list" aria-live="polite"></div>
+              </details>
+            </div>
+          </details>
+          <details class="admin-module" id="reviewQueue">
+            <summary><span class="admin-module-icon">⭐</span><span class="admin-module-title"><strong>Song reviews</strong><small>Approve listener comments or review published ones</small></span><span class="admin-summary-action">Open</span></summary>
+            <div class="admin-module-content">
+              <details class="admin-post-list">
+                <summary>Show new song reviews</summary>
+                <div class="admin-review-list" id="adminReviewList"></div>
+              </details>
+              <details class="admin-post-list">
+                <summary>Show published reviews</summary>
+                <div class="admin-review-list" id="publishedReviewList"></div>
+              </details>
+            </div>
+          </details>
+        </div>
       </section>
     </div>
   </main>
   <script src="studioSongs.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="adminReviews.js?v=20261223"></script>
+  <script src="adminReviews.js?v=20261229"></script>
   <script src="adminBlogs.js"></script>
+  <script src="admin-dashboard.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>

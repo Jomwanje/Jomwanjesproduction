@@ -32,7 +32,9 @@ The site now has focused pages for [small-business website design](./small-busin
 
 The public [blog](./blog.html) is managed from `admin-reviews.html` using the existing owner email-link sign-in. Before publishing, run [`supabase/blog-posts.sql`](./supabase/blog-posts.sql) in the existing Supabase project's SQL Editor. The script creates the blog table, owner-only write policies, public access only to published posts, and the public blog-photo bucket. No new Supabase Auth redirect URL is needed because the editor uses the existing `admin-reviews.html` sign-in.
 
-In the admin page, use **Write a blog article** to save drafts or publish, edit or unpublish articles, add up to eight JPG/PNG/WebP/AVIF/GIF photos (10 MB each), and optionally cite an HTTPS source URL. Article body text is plain text; separate paragraphs with a blank line. The post page provides a photo slideshow and the blog index provides **Read more** links.
+In the admin page, expand **Blog articles**, then use **Write a blog article** to save drafts or publish, edit or unpublish articles, add up to eight JPG/PNG/WebP/AVIF/GIF photos (10 MB each), and optionally cite an HTTPS source URL. Article body text is plain text; separate paragraphs with a blank line. The post page provides a photo slideshow and the blog index provides **Read more** links.
+
+To edit existing YouTube song posts from the admin, rerun [`supabase/recent-projects.sql`](./supabase/recent-projects.sql) to grant the owner account update permission. Posted product, article, song and review lists are collapsed in the admin until opened.
 
 Write original, helpful pieces connected to the business's knowledge. For timely topics, verify dates and details and cite reliable sources; do not copy articles, publish unverified claims, or create pages solely to capture unrelated trends. The blog listing is in the sitemap. Individual articles are loaded from Supabase into a static GitHub Pages template; search engines may need to render the page's JavaScript, and indexing is not guaranteed. Server-rendered article pages would require a different publishing/hosting setup.
 

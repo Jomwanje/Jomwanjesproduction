@@ -11,6 +11,7 @@ alter table public.song_projects enable row level security;
 revoke all on table public.song_projects from public, anon, authenticated;
 grant select on table public.song_projects to anon, authenticated;
 grant insert on table public.song_projects to authenticated;
+grant update on table public.song_projects to authenticated;
 
 drop policy if exists "Anyone can read recent song projects" on public.song_projects;
 create policy "Anyone can read recent song projects"
@@ -22,5 +23,12 @@ drop policy if exists "Site owner can post recent song projects" on public.song_
 create policy "Site owner can post recent song projects"
   on public.song_projects for insert
   to authenticated
+  with check (lower(auth.jwt() ->> 'email') = 'info@jomwanjes.com');
+
+drop policy if exists "Site owner can edit recent song projects" on public.song_projects;
+create policy "Site owner can edit recent song projects"
+  on public.song_projects for update
+  to authenticated
+  using (lower(auth.jwt() ->> 'email') = 'info@jomwanjes.com')
   with check (lower(auth.jwt() ->> 'email') = 'info@jomwanjes.com');
 

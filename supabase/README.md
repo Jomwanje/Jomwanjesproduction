@@ -5,7 +5,7 @@ The review tables are already created. To enable the owner review inbox:
 1. In Supabase, open **SQL Editor** and run the updated `admin-approval.sql` again. It adds the owner-only delete permission.
 2. Open **Authentication → URL Configuration** and add this exact URL to **Redirect URLs**: `https://jomwanjes.com/admin-reviews.html`
 3. Open `https://jomwanjes.com/admin-reviews.html`, request a sign-in link, then open the email link in the same browser.
-4. Run `recent-projects.sql` in the SQL Editor to enable link-only song posting.
+4. Run `recent-projects.sql` in the SQL Editor to enable link-only song posting and owner-only edits of posted song details and YouTube links.
 5. The inbox shows new and published reviews. Use **Approve and publish** to make a new review visible. **Delete review** permanently removes a review after confirmation, including its helpful reactions.
 6. To feature a song, paste its public YouTube link into **Post a recent song**. The song and artist details are read from YouTube metadata, and the newest link appears first on the Studio page.
 

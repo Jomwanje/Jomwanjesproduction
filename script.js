@@ -12,18 +12,41 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const toggle = document.querySelector(".menu-toggle");
   const links = document.querySelector(".nav-links");
-  if (links && !links.querySelector('a[href="blog.html"]')) {
-    const blogLink = document.createElement("a");
-    blogLink.href = "blog.html";
-    blogLink.textContent = "Blog";
-    links.append(blogLink);
-  }
-  if (links && !links.querySelector('a[href="account.html"]')) {
-    const workspaceLink = document.createElement("a");
-    workspaceLink.href = "account.html";
-    workspaceLink.className = "client-workspace-link";
-    workspaceLink.textContent = "Jomwanje's Pro App";
-    links.append(workspaceLink);
+  if (links) {
+    const navigationItems = [
+      { href: "index.html", label: "Home" },
+      { href: "index.html#services", label: "Services" },
+      { href: "portfolio.html", label: "Portfolio" },
+      { href: "studio.html", label: "Studio" },
+      { href: "shop.html", label: "Shop Safely" },
+      { href: "account.html", label: "Jomwanje's Pro App", className: "client-workspace-link" },
+      { href: "blog.html", label: "Blog" }
+    ];
+    const navigationKey = (url) => {
+      const cleanPath = url.pathname.replace(/\/+$/, "") || "/index.html";
+      return `${cleanPath}${url.hash}`;
+    };
+    const currentUrl = new URL(window.location.href);
+    const sharedLinks = navigationItems.map((item) => {
+      const itemUrl = new URL(item.href, window.location.href);
+      const itemKey = navigationKey(itemUrl);
+      let link = Array.from(links.querySelectorAll("a")).find((candidate) =>
+        navigationKey(new URL(candidate.href, window.location.href)) === itemKey
+      );
+      if (!link) link = document.createElement("a");
+      link.href = item.href;
+      link.textContent = item.label;
+      link.className = item.className || "";
+      if (itemKey === navigationKey(currentUrl)) {
+        link.classList.add("active");
+        link.setAttribute("aria-current", "page");
+      } else {
+        link.classList.remove("active");
+        link.removeAttribute("aria-current");
+      }
+      return link;
+    });
+    links.prepend(...sharedLinks);
   }
   const footer = document.querySelector(".footer");
   if (footer) {

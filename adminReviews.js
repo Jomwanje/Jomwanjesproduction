@@ -9,6 +9,11 @@
   const publishedReviewList = document.getElementById("publishedReviewList");
   const addSongForm = document.getElementById("addSongForm");
   const addSongStatus = document.getElementById("addSongStatus");
+  const songList = document.getElementById("adminSongList");
+  const songTitleInput = document.getElementById("songTitleInput");
+  const songArtistInput = document.getElementById("songArtistInput");
+  const songEditFields = document.getElementById("songEditFields");
+  const cancelSongEdit = document.getElementById("cancelSongEdit");
   const addShopProductForm = document.getElementById("addShopProductForm");
   const addShopProductStatus = document.getElementById("addShopProductStatus");
   const shopAdminProductList = document.getElementById("shopAdminProductList");
@@ -24,6 +29,8 @@
     "image/gif": "gif"
   };
   let ownerId = "";
+  let editingSongId = "";
+  let recentSongs = [];
 
   if (!window.supabase || !window.supabase.createClient) {
     status.textContent = "The secure review service could not load. Please reload this page.";
@@ -56,7 +63,7 @@
     ownerId = session.user.id;
     signInPanel.hidden = true;
     dashboard.hidden = false;
-    await Promise.all([loadReviews(), loadShopProducts()]);
+    await Promise.all([loadReviews(), loadShopProducts(), loadRecentSongs()]);
   }
 
   function songDetails(videoId) {
@@ -188,6 +195,79 @@
       console.error("Could not load song reviews.", error);
       status.textContent = "Could not load reviews. Please refresh and try again.";
     }
+  }
+
+  function resetSongEditor() {
+    addSongForm.reset();
+    editingSongId = "";
+    songEditFields.hidden = true;
+    songTitleInput.required = false;
+    songArtistInput.required = false;
+    addSongForm.querySelector('button[type="submit"]').textContent = "Post song";
+    cancelSongEdit.hidden = true;
+    addSongStatus.textContent = "";
+  }
+
+  function createSongAdminCard(song) {
+    const card = document.createElement("article");
+    card.className = "admin-content-row";
+    const details = document.createElement("div");
+    const title = document.createElement("h3");
+    title.textContent = song.title;
+    const artist = document.createElement("p");
+    artist.textContent = song.artist;
+    const link = document.createElement("a");
+    link.href = `https://www.youtube.com/watch?v=${encodeURIComponent(song.video_id)}`;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Open on YouTube ↗";
+    details.append(title, artist, link);
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.className = "btn btn-white";
+    edit.textContent = "Edit";
+    edit.addEventListener("click", () => {
+      resetSongEditor();
+      editingSongId = song.video_id;
+      document.getElementById("newSongUrl").value = `https://www.youtube.com/watch?v=${song.video_id}`;
+      songTitleInput.value = song.title;
+      songArtistInput.value = song.artist;
+      songEditFields.hidden = false;
+      songTitleInput.required = true;
+      songArtistInput.required = true;
+      addSongForm.querySelector('button[type="submit"]').textContent = "Save changes";
+      cancelSongEdit.hidden = false;
+      addSongForm.scrollIntoView({ behavior: "smooth", block: "center" });
+      songTitleInput.focus({ preventScroll: true });
+    });
+    card.append(details, edit);
+    return card;
+  }
+
+  async function loadRecentSongs() {
+    songList.replaceChildren();
+    const { data, error } = await database
+      .from("song_projects")
+      .select("video_id,title,artist,artist_url,created_at")
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (error) {
+      console.error("Could not load posted YouTube songs in the admin.", error);
+      const message = document.createElement("p");
+      message.className = "admin-form-status";
+      message.textContent = "Could not load posted songs. Run supabase/recent-projects.sql, then refresh.";
+      songList.append(message);
+      return;
+    }
+    recentSongs = data || [];
+    if (!recentSongs.length) {
+      const empty = document.createElement("p");
+      empty.className = "admin-empty";
+      empty.textContent = "No YouTube songs posted yet.";
+      songList.append(empty);
+      return;
+    }
+    recentSongs.forEach((song) => songList.append(createSongAdminCard(song)));
   }
 
   function normalizeProductUrl(value) {
@@ -484,41 +564,59 @@
     }
 
     button.disabled = true;
-    button.textContent = "Adding song...";
-    addSongStatus.textContent = "Getting the song and artist details...";
+    const wasEditing = Boolean(editingSongId);
+    button.textContent = wasEditing ? "Saving…" : "Adding song...";
+    addSongStatus.textContent = wasEditing ? "Updating the YouTube post…" : "Getting the song and artist details...";
     try {
-      const videoUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
-      const response = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(videoUrl)}`);
-      if (!response.ok) throw new Error(`Metadata service returned HTTP ${response.status}.`);
-      const metadata = await response.json();
-      const title = typeof metadata.title === "string" ? metadata.title.trim() : "";
-      const artist = typeof metadata.author_name === "string" ? metadata.author_name.trim() : "";
+      let title;
+      let artist;
+      let artistUrl = null;
+      if (editingSongId) {
+        title = songTitleInput.value.trim();
+        artist = songArtistInput.value.trim();
+        if (title.length < 1 || title.length > 300 || artist.length < 1 || artist.length > 150) {
+          throw new Error("Enter a title (up to 300 characters) and artist/channel (up to 150 characters).");
+        }
+        const existingSong = recentSongs.find((song) => song.video_id === editingSongId);
+        artistUrl = videoId === editingSongId ? existingSong?.artist_url || null : null;
+      } else {
+        const videoUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+        const response = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(videoUrl)}`);
+        if (!response.ok) throw new Error(`Metadata service returned HTTP ${response.status}.`);
+        const metadata = await response.json();
+        title = typeof metadata.title === "string" ? metadata.title.trim() : "";
+        artist = typeof metadata.author_name === "string" ? metadata.author_name.trim() : "";
+        artistUrl = trustedArtistUrl(metadata.author_url);
+      }
       if (!title || !artist || title.length > 300 || artist.length > 150) {
         throw new Error("YouTube did not return valid song and artist details.");
       }
 
-      const { error } = await database.from("song_projects").insert({
-        video_id: videoId,
-        title,
-        artist,
-        artist_url: trustedArtistUrl(metadata.author_url)
-      });
+      const query = editingSongId
+        ? database.from("song_projects").update({ video_id: videoId, title, artist, artist_url: artistUrl })
+          .eq("video_id", editingSongId)
+        : database.from("song_projects").insert({ video_id: videoId, title, artist, artist_url: artistUrl });
+      const { error } = await query;
       if (error && error.code === "23505") {
-        addSongStatus.textContent = "This song is already in your recent projects.";
+        addSongStatus.textContent = "A song with this YouTube video is already posted.";
         return;
       }
       if (error) throw error;
 
-      addSongForm.reset();
-      addSongStatus.textContent = "Song posted. It will appear first in the Studio song list.";
+      resetSongEditor();
+      await loadRecentSongs();
+      addSongStatus.textContent = wasEditing
+        ? "YouTube post updated."
+        : "Song posted. It will appear first in the Studio song list.";
     } catch (error) {
       console.error("Could not post the recent song.", error);
-      addSongStatus.textContent = "Could not add this song. Check that the YouTube video is public, then try again.";
+      addSongStatus.textContent = error.message || "Could not save this song. Check that the YouTube video is public, then try again.";
     } finally {
       button.disabled = false;
-      button.textContent = "Post song";
+      button.textContent = editingSongId ? "Save changes" : "Post song";
     }
   });
+  cancelSongEdit.addEventListener("click", resetSongEditor);
 
   document.getElementById("signOutReviews").addEventListener("click", async () => {
     try {
