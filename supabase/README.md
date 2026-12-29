@@ -15,6 +15,15 @@ Adding a song uses the public `noembed.com` metadata endpoint to retrieve its Yo
 
 Helpful reactions are limited to one per browser storage ID and review. This discourages accidental repeat clicks but is not identity verification.
 
+## Editorial blog setup
+
+1. Run `blog-posts.sql` in the existing Supabase project's SQL Editor. It creates the blog table, row-level policies, and a public `blog-post-images` bucket. The owner email is `info@jomwanjes.com`; only that authenticated account can create, edit, publish, unpublish or delete articles and upload/delete their photos. Public visitors can read published posts only.
+2. No additional Auth redirect URL is needed: the blog editor is part of `admin-reviews.html`, which already uses the owner email-link sign-in.
+3. Open `https://jomwanjes.com/admin-reviews.html`, sign in as the owner, and use **Write a blog article**. Save a draft until it is ready, then select **Publish this article**. Add up to eight JPG, PNG, WebP, AVIF or GIF photos (10 MB each); multiple images form a slideshow on the article page. A source URL is optional and must use HTTPS.
+4. Write original, useful articles. For current news or trends, verify dates and facts, cite a reliable source and add your own context. Do not copy articles or imply that an unrelated trend is connected to the company's services.
+
+The public blog index is `https://jomwanjes.com/blog.html`. Article bodies and metadata are loaded from Supabase by browser JavaScript because the public site uses GitHub Pages. Google can render JavaScript, but discovery and indexing of dynamically loaded articles can be less predictable than server-rendered pages; indexing or rankings are never guaranteed.
+
 ## Client account portal setup
 
 The customer workspace lives at `/account.html`. It uses the existing Supabase project and publishable key in `client-portal-config.js`.

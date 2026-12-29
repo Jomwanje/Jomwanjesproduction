@@ -32,6 +32,7 @@
   }
 
   const database = window.supabase.createClient(projectUrl, publishableKey);
+  window.jomwanjeAdminDatabase = database;
 
   async function showSession(session) {
     if (!session) {

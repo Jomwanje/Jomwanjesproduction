@@ -12,12 +12,52 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const toggle = document.querySelector(".menu-toggle");
   const links = document.querySelector(".nav-links");
+  if (links && !links.querySelector('a[href="blog.html"]')) {
+    const blogLink = document.createElement("a");
+    blogLink.href = "blog.html";
+    blogLink.textContent = "Blog";
+    links.append(blogLink);
+  }
   if (links && !links.querySelector('a[href="account.html"]')) {
     const workspaceLink = document.createElement("a");
     workspaceLink.href = "account.html";
     workspaceLink.className = "client-workspace-link";
     workspaceLink.textContent = "Jomwanje's Pro App";
     links.append(workspaceLink);
+  }
+  const footer = document.querySelector(".footer");
+  if (footer) {
+    const footerMarketLinks = footer.querySelector(".footer-market-links");
+    const footerExtras = [
+      ["small-business-website-design.html", "Small-business website design"],
+      ["workflow-automation-services.html", "Workflow automation"],
+      ["blog.html", "Blog"]
+    ];
+    if (footerMarketLinks) {
+      footerExtras.forEach(([href, label]) => {
+        if (!footerMarketLinks.querySelector(`a[href="${href}"]`)) {
+          const link = document.createElement("a");
+          link.href = href;
+          link.textContent = label;
+          footerMarketLinks.append(link);
+        }
+      });
+    } else if (!footer.querySelector('a[href="blog.html"]')) {
+      const footerGrid = footer.querySelector(".footer-grid");
+      const shopFooter = footer.querySelector(".shop-footer");
+      const target = footerGrid?.children[1] || shopFooter || footer.querySelector(".footer-bottom");
+      if (target) {
+        const paragraph = document.createElement("p");
+        footerExtras.forEach(([href, label], index) => {
+          if (index) paragraph.append(document.createTextNode(" · "));
+          const link = document.createElement("a");
+          link.href = href;
+          link.textContent = label;
+          paragraph.append(link);
+        });
+        target.append(paragraph);
+      }
+    }
   }
   if (toggle && links) toggle.addEventListener("click", () => links.classList.toggle("open"));
 

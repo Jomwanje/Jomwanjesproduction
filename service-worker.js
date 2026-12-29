@@ -1,4 +1,4 @@
-const CACHE_NAME = "jomwanje-client-portal-v4";
+const CACHE_NAME = "jomwanje-client-portal-v5";
 const SHELL_FILES = [
   "./account.html",
   "./account.css",
@@ -8,6 +8,11 @@ const SHELL_FILES = [
   "./domains.html",
   "./domains.css",
   "./domains.js",
+  "./blog.html",
+  "./blog-post.html",
+  "./blog.css",
+  "./blog.js",
+  "./blog-post.js",
   "./style.css",
   "./assets/logo.jpg",
   "./assets/favicon.png",

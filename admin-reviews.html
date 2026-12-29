@@ -12,7 +12,7 @@
   <header class="nav">
     <div class="container nav-inner">
       <a class="brand" href="index.html"><img src="assets/logo.jpg" alt="Jomwanje's Productions logo" width="58" height="58"><span>Jomwanje's<small>PRODUCTION</small></span></a>
-      <nav class="nav-links" aria-label="Owner navigation"><a href="studio.html">Back to Studio</a></nav>
+      <nav class="nav-links" aria-label="Owner navigation"><a href="blog.html">View Blog</a><a href="studio.html">Back to Studio</a></nav>
     </div>
   </header>
   <main class="admin-page">
@@ -60,6 +60,49 @@
           <h3 class="shop-admin-list-heading">Posted products</h3>
           <div id="shopAdminProductList" class="shop-admin-product-list" aria-live="polite"></div>
         </section>
+        <section class="admin-song-section" id="blogAdminSection">
+          <div class="blog-admin-toolbar">
+            <div><h2>Write a blog article</h2><p>Save drafts before publishing. Use original, useful information; cite a reliable source for reported facts.</p></div>
+            <button class="btn btn-white" id="newBlogPost" type="button">New article</button>
+          </div>
+          <form id="blogPostForm" class="blog-admin-form">
+            <input id="blogPostId" name="id" type="hidden">
+            <label for="blogPostTitle">Article title</label>
+            <input id="blogPostTitle" name="title" type="text" required minlength="5" maxlength="160" placeholder="A clear, specific title">
+            <label for="blogPostSlug">Page address (slug)</label>
+            <input id="blogPostSlug" name="slug" type="text" required maxlength="120" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="short-descriptive-page-name">
+            <p class="blog-image-help">The article link will look like jomwanjes.com/blog-post.html?slug=your-page-name.</p>
+            <label for="blogPostCategory">Topic</label>
+            <select id="blogPostCategory" name="category" required>
+              <option>Small business</option>
+              <option>Websites &amp; e-commerce</option>
+              <option>Automation</option>
+              <option>Music production</option>
+              <option>Digital tips</option>
+              <option>Trends &amp; current topics</option>
+            </select>
+            <label for="blogPostExcerpt">Short summary (shown on the blog page)</label>
+            <textarea id="blogPostExcerpt" name="excerpt" rows="3" required minlength="20" maxlength="400" placeholder="Explain what readers will learn."></textarea>
+            <label for="blogPostBody">Article text</label>
+            <textarea id="blogPostBody" name="body" data-body-input required minlength="100" maxlength="30000" placeholder="Write the article in your own words. Separate paragraphs with a blank line."></textarea>
+            <p class="blog-image-help">Use original, useful advice. For current events, verify dates and details, link to a reliable source, and add your own context. Do not copy articles or imply an unrelated trend is connected to our services.</p>
+            <label for="blogPostSource">Reference/source URL (optional)</label>
+            <input id="blogPostSource" name="source_url" type="url" inputmode="url" maxlength="2048" placeholder="https://...">
+            <label for="blogPostImages">Article photos (up to 8, 10 MB each)</label>
+            <input id="blogPostImages" name="images" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple>
+            <p class="blog-image-help" id="blogImageHelp">Choose relevant photos you own or have permission to publish. More than one photo creates a slideshow.</p>
+            <label id="replaceBlogImagesLabel" class="blog-publish-check" hidden><input id="replaceBlogImages" type="checkbox"> Replace existing photos with selected photos</label>
+            <div id="blogImagePreview" class="blog-image-preview" aria-live="polite"></div>
+            <label class="blog-publish-check"><input id="blogPostPublished" name="published" type="checkbox"> Publish this article (visible to everyone)</label>
+            <div class="admin-review-actions">
+              <button class="btn btn-primary" type="submit">Save article</button>
+              <button class="btn btn-white" id="cancelBlogEdit" type="button">Cancel edit</button>
+            </div>
+            <p id="blogPostStatus" class="blog-admin-status" role="status" aria-live="polite"></p>
+          </form>
+          <h3 class="shop-admin-list-heading">Your articles</h3>
+          <div id="blogAdminList" class="blog-admin-list" aria-live="polite"></div>
+        </section>
         <div class="admin-toolbar">
           <h2>Review management</h2>
           <div class="admin-toolbar-actions">
@@ -81,5 +124,6 @@
   <script src="studioSongs.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="adminReviews.js?v=20261223"></script>
+  <script src="adminBlogs.js"></script>
 </body>
 </html>

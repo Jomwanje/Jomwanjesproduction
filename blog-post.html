@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071b46">
+  <title>Article | Jomwanje's Productions</title>
+  <meta name="description" content="Read practical ideas from Jomwanje's Productions in Eldoret, Kenya.">
+  <link rel="canonical" href="https://jomwanjes.com/blog-post.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Article | Jomwanje's Productions">
+  <meta property="og:description" content="Read practical ideas from Jomwanje's Productions in Eldoret, Kenya.">
+  <meta property="og:url" content="https://jomwanjes.com/blog-post.html">
+  <meta property="og:image" content="https://jomwanjes.com/assets/automation.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="blog.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="client-portal-config.js"></script>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html"><img src="assets/logo.jpg" alt="Jomwanje's Productions logo" width="58" height="58"><span>Jomwanje's<small>PRODUCTION</small></span></a>
+      <button class="menu-toggle" type="button" aria-label="Open menu">Menu</button>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="index.html">Home</a><a href="index.html#services">Services</a><a href="portfolio.html">Portfolio</a><a href="studio.html">Studio</a><a class="active" href="blog.html">Blog</a><a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+  <main class="blog-post-main">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="blog.html">Blog</a><span aria-hidden="true">/</span><span id="postBreadcrumb">Article</span></nav>
+      <p id="postStatus" class="blog-status" role="status" aria-live="polite">Loading article…</p>
+      <article id="blogArticle" class="blog-article" hidden>
+        <header class="blog-article-header">
+          <span id="postCategory" class="blog-category"></span>
+          <h1 id="postTitle"></h1>
+          <p id="postExcerpt" class="blog-article-excerpt"></p>
+          <time id="postDate" class="blog-post-date"></time>
+        </header>
+        <figure id="postGallery" class="blog-gallery" hidden>
+          <img id="postImage" alt="">
+          <figcaption class="blog-gallery-caption"><span id="postImageCount"></span><span class="blog-gallery-controls"><button id="postPrevious" type="button" aria-label="Previous article image">‹</button><button id="postNext" type="button" aria-label="Next article image">›</button></span></figcaption>
+        </figure>
+        <div id="postBody" class="blog-article-body"></div>
+        <p id="postSource" class="blog-source" hidden></p>
+        <p class="blog-article-cta"><a class="btn btn-primary" href="contact.html">Discuss a website or digital project</a></p>
+      </article>
+      <section id="postNotFound" class="blog-empty" hidden>
+        <h1>Article not found</h1>
+        <p>This article may have been unpublished or moved.</p>
+        <a class="btn btn-primary" href="blog.html">Browse the blog</a>
+      </section>
+    </div>
+  </main>
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div><h3>Jomwanje's Productions</h3><p>Professional web design, automation and online music production. Based in Eldoret, Kenya; projects delivered remotely.</p><p><a href="blog.html">All articles</a></p></div>
+      <div><h3>Markets served remotely</h3><p>USA, UK, Canada, Australia, UAE, Saudi Arabia, Qatar, Ireland, Netherlands, Germany, Kenya, South Africa, Nigeria and Ghana.</p><nav class="footer-market-links" aria-label="Market and service pages"><a href="web-design-usa.html">USA web design</a><a href="web-design-uk.html">UK web design</a><a href="web-design-canada.html">Canada web design</a><a href="web-design-australia.html">Australia web design</a><a href="web-design-dubai-uae.html">Dubai &amp; UAE web design</a><a href="ecommerce-website-development.html">E-commerce development</a><a href="custom-web-app-development.html">Custom web applications</a><a href="small-business-website-design.html">Small-business website design</a><a href="workflow-automation-services.html">Workflow automation</a></nav></div>
+      <div><h3>Contact Us</h3><p>Based in Eldoret, Kenya<br>Phone / WhatsApp: <a href="https://wa.me/254717065073">+254 717 065073</a><br>Email: <a href="mailto:info@jomwanjes.com">info@jomwanjes.com</a></p></div>
+    </div>
+    <div class="container footer-bottom">&copy; <span data-current-year></span> Jomwanje's Productions</div>
+  </footer>
+  <script src="blog-post.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
