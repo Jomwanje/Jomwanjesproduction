@@ -115,14 +115,11 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
   Future<void> _chooseAttachment({bool forReceipt = false}) async {
     try {
-      final result = await FilePicker.platform.pickFiles(
-        allowMultiple: false,
-        withData: true,
-        type: FileType.any,
-      );
-      if (result == null || result.files.isEmpty) return;
-      final file = result.files.single;
-      if (file.size < 1 || file.size > _maxAttachmentBytes || file.bytes == null) {
+      final files = await FilePicker.pickFiles(type: FileType.any);
+      if (files.isEmpty) return;
+      final file = files.first;
+      final size = await file.length();
+      if (size == null || size < 1 || size > _maxAttachmentBytes) {
         if (mounted) _showMessage('Choose a file smaller than 25 MB.');
         return;
       }
@@ -152,9 +149,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
   Future<String> _uploadFile(PlatformFile file, {required String folder}) async {
     final name = '${_uuid.v4()}_${_safeFileName(file.name)}';
     final path = '$_userId/$_conversationId/$folder$name';
+    final bytes = await file.readAsBytes();
     await _client.storage.from('client-files').uploadBinary(
           path,
-          file.bytes!,
+          bytes,
           fileOptions: FileOptions(
             contentType: lookupMimeType(file.name) ?? 'application/octet-stream',
             upsert: false,
@@ -173,7 +171,16 @@ class _ConversationScreenState extends State<ConversationScreen> {
     });
     try {
       String? path;
-      if (attachment != null) path = await _uploadFile(attachment, folder: '');
+      int? attachmentSize;
+      if (attachment != null) {
+        attachmentSize = await attachment.length();
+        if (attachmentSize == null ||
+            attachmentSize < 1 ||
+            attachmentSize > _maxAttachmentBytes) {
+          throw Exception('Choose a file smaller than 25 MB.');
+        }
+        path = await _uploadFile(attachment, folder: '');
+      }
       await _client.from('client_messages').insert({
         'conversation_id': _conversationId,
         'sender_id': _userId,
@@ -181,7 +188,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
         if (attachment != null && path != null) ...{
           'attachment_path': path,
           'file_name': attachment.name,
-          'file_size': attachment.size,
+          'file_size': attachmentSize,
           'content_type':
               lookupMimeType(attachment.name) ?? 'application/octet-stream',
         },
@@ -231,8 +238,15 @@ class _ConversationScreenState extends State<ConversationScreen> {
     var dialogClosed = false;
     try {
       String? receiptPath;
+      int? receiptSize;
       final receipt = _paymentReceipt;
       if (receipt != null) {
+        receiptSize = await receipt.length();
+        if (receiptSize == null ||
+            receiptSize < 1 ||
+            receiptSize > _maxAttachmentBytes) {
+          throw Exception('Choose a receipt smaller than 25 MB.');
+        }
         receiptPath = await _uploadFile(receipt, folder: 'payments/');
       }
       await _client.from('client_payments').insert({
@@ -245,7 +259,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
         if (receipt != null) ...{
           'receipt_path': receiptPath,
           'receipt_file_name': receipt.name,
-          'receipt_file_size': receipt.size,
+          'receipt_file_size': receiptSize,
           'receipt_content_type':
               lookupMimeType(receipt.name) ?? 'application/octet-stream',
         },
