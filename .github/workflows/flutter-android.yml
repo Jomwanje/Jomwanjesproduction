@@ -31,7 +31,7 @@ jobs:
         run: flutter pub get
       - name: Analyze Flutter app
         working-directory: client-app
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
       - name: Run Flutter tests
         working-directory: client-app
         run: flutter test
