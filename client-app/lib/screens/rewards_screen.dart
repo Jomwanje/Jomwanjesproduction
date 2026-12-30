@@ -161,7 +161,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
-                  value: requestType,
+                  initialValue: requestType,
                   decoration: const InputDecoration(labelText: 'Request type'),
                   items: const [
                     DropdownMenuItem(
@@ -191,7 +191,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
                 ] else ...[
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
-                    value: conversationId,
+                    initialValue: conversationId,
                     decoration: const InputDecoration(labelText: 'KSh order'),
                     items: eligibleOrders
                         .map((conversation) => DropdownMenuItem(

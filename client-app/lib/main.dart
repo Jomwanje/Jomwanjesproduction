@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'app_config.dart';
 import 'screens/auth_screen.dart';
 import 'screens/password_update_screen.dart';
 import 'screens/portal_screen.dart';
@@ -18,7 +17,7 @@ Future<void> main() async {
     return;
   }
 
-  await Supabase.initialize(url: supabaseUrl, anonKey: supabaseKey);
+  await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseKey);
   runApp(const JomwanjeClientApp());
 }
 

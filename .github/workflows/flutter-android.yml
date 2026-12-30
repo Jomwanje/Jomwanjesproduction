@@ -24,7 +24,6 @@ jobs:
         with:
           channel: stable
           cache: true
-          cache-dependency-path: client-app/pubspec.yaml
       - name: Read public Supabase configuration
         run: python client-app/tool/export_public_config.py
       - name: Install Flutter dependencies
@@ -70,7 +69,6 @@ jobs:
         with:
           channel: stable
           cache: true
-          cache-dependency-path: client-app/pubspec.yaml
       - name: Read public Supabase configuration
         run: python client-app/tool/export_public_config.py
       - name: Install Flutter dependencies

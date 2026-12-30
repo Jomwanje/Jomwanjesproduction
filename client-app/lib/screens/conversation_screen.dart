@@ -302,7 +302,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
-                  value: _method,
+                  initialValue: _method,
                   decoration: const InputDecoration(labelText: 'Payment method'),
                   items: [
                     if (_currency == 'KES')
