@@ -39,6 +39,21 @@
     </section>
     <section class="blog-section">
       <div class="container">
+        <form id="blogSubscribeForm" class="blog-subscribe" novalidate>
+          <div>
+            <span class="section-kicker">Free email updates</span>
+            <h2>Subscribe for Blogs</h2>
+            <p>Get a short summary of each new article by email, with a link to read the full post. Confirm your email first; unsubscribe anytime.</p>
+          </div>
+          <label for="blogSubscribeEmail">Email address
+            <input id="blogSubscribeEmail" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">
+          </label>
+          <label class="blog-subscribe-honeypot" aria-hidden="true">Leave this field empty
+            <input name="website" type="text" tabindex="-1" autocomplete="off">
+          </label>
+          <button class="btn btn-primary" type="submit">Subscribe for Blogs (Free)</button>
+          <p id="blogSubscribeStatus" class="blog-subscribe-status" role="status" aria-live="polite"></p>
+        </form>
         <div class="blog-list-heading">
           <div><span class="section-kicker">From the Jomwanje's Productions blog</span><h2>Latest articles</h2></div>
           <label class="blog-search-label" for="blogSearch">Search articles<input id="blogSearch" type="search" placeholder="Try websites, online shops, automation…"></label>

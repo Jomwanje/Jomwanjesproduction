@@ -173,6 +173,15 @@
     }
   }
 
+  async function emailPublishedPost(postId) {
+    const { data, error } = await database.functions.invoke("blog-subscription", {
+      body: { action: "publish", post_id: postId }
+    });
+    if (error) throw error;
+    if (data?.error) throw new Error(data.error);
+    return data || { sent: 0, failed: 0 };
+  }
+
   async function changePublishedState(post, button) {
     button.disabled = true;
     try {
@@ -180,10 +189,22 @@
       const { error } = await database.from("blog_posts").update({
         published,
         published_at: published ? (post.published_at || new Date().toISOString()) : post.published_at
-      }).eq("id", post.id);
+      }).eq("id", post.id).select("id").single();
       if (error) throw error;
-      status.textContent = published ? "Article published." : "Article unpublished.";
       await loadPosts();
+      if (published) {
+        try {
+          const delivery = await emailPublishedPost(post.id);
+          status.textContent = delivery.failed
+            ? `Article published. ${delivery.sent} email(s) sent; ${delivery.failed} failed.`
+            : `Article published. Short summaries sent to ${delivery.sent} subscriber(s).`;
+        } catch (emailError) {
+          console.error("Article published, but blog email delivery failed.", emailError);
+          status.textContent = `Article published, but emails could not be sent: ${emailError.message || "check the email setup and try again."}`;
+        }
+      } else {
+        status.textContent = "Article unpublished.";
+      }
     } catch (error) {
       console.error("Could not change the blog article publishing state.", error);
       status.textContent = `Could not update this article: ${error.message || "please try again."}`;
@@ -306,7 +327,7 @@
       const query = existing
         ? database.from("blog_posts").update(post).eq("id", existing.id)
         : database.from("blog_posts").insert(post);
-      const { error } = await query;
+      const { data: savedPost, error } = await query.select("id").single();
       if (error) throw error;
 
       const pathsToRemove = existing && replace ? previousPaths : [];
@@ -318,6 +339,17 @@
         : published
           ? "Article published and visible on the public blog."
           : "Draft saved. Only the owner can see it.";
+      if (published && !existing?.published) {
+        try {
+          const delivery = await emailPublishedPost(savedPost.id);
+          status.textContent = delivery.failed
+            ? `Article published. ${delivery.sent} email(s) sent; ${delivery.failed} failed.`
+            : `Article published. Short summaries sent to ${delivery.sent} subscriber(s).`;
+        } catch (emailError) {
+          console.error("Article published, but blog email delivery failed.", emailError);
+          status.textContent = `Article published, but emails could not be sent: ${emailError.message || "check the email setup and try again."}`;
+        }
+      }
     } catch (error) {
       console.error("Could not save the blog article.", error);
       const cleanupError = await removeImages(uploadedPaths);

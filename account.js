@@ -1589,6 +1589,11 @@
     return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   }
 
+  function isIosDevice() {
+    return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+
   async function enableNotifications() {
     if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
       setStatus("This browser does not support web push notifications. You can still receive replies in your account.", true);

@@ -24,6 +24,22 @@ Helpful reactions are limited to one per browser storage ID and review. This dis
 
 The public blog index is `https://jomwanjes.com/blog.html`. Article bodies and metadata are loaded from Supabase by browser JavaScript because the public site uses GitHub Pages. Google can render JavaScript, but discovery and indexing of dynamically loaded articles can be less predictable than server-rendered pages; indexing or rankings are never guaranteed.
 
+### Free blog email subscriptions
+
+1. Run `blog-subscriptions.sql` after `blog-posts.sql`. It creates private subscriber and delivery tables; browser/anonymous roles cannot read subscriber email addresses or change subscription state.
+2. Create a Resend account, verify a sender domain you control, and choose a sender such as `Jomwanje's Productions <blog@your-verified-domain>`. Use the real verified sender value; do not put the Resend API key in website JavaScript.
+3. In Supabase **Edge Function Secrets**, add `RESEND_API_KEY` and `BLOG_FROM_EMAIL`. The function receives `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` from its Supabase runtime. Never copy the service-role key into the repository.
+4. From the repository root, deploy the endpoint:
+
+   ```powershell
+   supabase functions deploy blog-subscription --no-verify-jwt --project-ref raxiidmenlhuqajxmcrl
+   ```
+
+   The gateway JWT check is disabled only because public visitors need to request and confirm a subscription. The function itself validates the signed-in `info@jomwanjes.com` owner before any publish action and uses the service key only inside the Edge Function.
+5. Test using an address you control: submit **Subscribe for Blogs (Free)** on `/blog.html`, confirm the message from your inbox, publish a new article from the admin, and check its short excerpt, **Read more →** URL and unsubscribe link. Test the unsubscribe link too. Confirmation links expire after 24 hours; repeat requests are throttled for ten minutes per address.
+
+Only confirmed addresses receive newly published articles. Editing an already-published article does not send another email; unpublishing and publishing it again will retry delivery to subscribers who did not already receive it. Delivery results appear in the admin blog status. Resend sending limits and costs are governed by the provider account.
+
 ## Client account portal setup
 
 The customer workspace lives at `/account.html`. It uses the existing Supabase project and publishable key in `client-portal-config.js`.
@@ -54,7 +70,7 @@ The customer workspace lives at `/account.html`. It uses the existing Supabase p
 
 - Each client gets a shareable referral link. A referred client appears as pending until **one of their orders is fully paid and all payments are verified**. Music and web-design orders both qualify. The referrer then earns KSh 500 once for that client, regardless of how many orders they place; six active referrals earn KSh 3,000. The account shows each invite's active/pending status and the available balance.
 - Clients can request an M-Pesa payout to a phone number or keep the balance for service credit on an open KSh-quoted order. Payouts are manual: the company sends the money and records the M-Pesa transaction reference when marking a request paid. Service credit is applied as a verified payment only after the company approves the request. Rejected requests return to the available balance. The wallet and approval checks run in the database so balances cannot be spent twice.
-- The PWA uses `manifest.webmanifest`, a site-wide service worker and valid 192/512 px app icons; the account page intentionally has no install button. On Android, open the live HTTPS site directly in Chrome (not Incognito or an in-app browser), then choose **Install app** or **Add to Home screen** from Chrome's menu. On iPhone/iPad, open the page in Safari and use **Share → Add to Home Screen**. Install availability depends on the device and browser. The app starts at the secure client workspace and updates from this website; do not sideload APKs. Chat audio recording requires microphone permission and a secure HTTPS page.
+- The website PWA uses `manifest.webmanifest`, a site-wide service worker and valid 192/512 px app icons; the account page intentionally has no install button. On Android, open the live HTTPS site directly in Chrome (not Incognito or an in-app browser), then choose **Install app** or **Add to Home screen** from Chrome's menu. On iPhone/iPad, open the page in Safari and use **Share → Add to Home Screen**. Install availability depends on the device and browser. The native Flutter client is separate; its signed APK is published through GitHub Releases after signing is configured. Do not use CI debug APKs as the public app. Chat audio recording in the website requires microphone permission and a secure HTTPS page.
 
 ### Set up reply push notifications (VAPID)
 
