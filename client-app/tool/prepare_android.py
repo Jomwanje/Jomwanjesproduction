@@ -73,7 +73,7 @@ def main() -> None:
     gradle_script = gradle_path.read_text(encoding="utf-8")
     release_signing = """    signingConfigs {
         create("release") {
-            val signingProperties = java.util.Properties()
+            val signingProperties = Properties()
             val signingPropertiesFile = rootProject.file("key.properties")
             if (signingPropertiesFile.exists()) {
                 signingProperties.load(signingPropertiesFile.inputStream())
@@ -89,6 +89,12 @@ def main() -> None:
     marker = "    buildTypes {"
     if marker not in gradle_script:
         raise SystemExit(f"Could not find buildTypes block in {gradle_path}")
+    old_android_block = "android {"
+    new_android_block = 'extensions.configure<com.android.build.api.dsl.ApplicationExtension>("android") {'
+    if old_android_block in gradle_script:
+        gradle_script = gradle_script.replace(old_android_block, new_android_block, 1)
+    elif new_android_block not in gradle_script:
+        raise SystemExit(f"Could not configure the Android Gradle DSL in {gradle_path}")
     if "create(\"release\")" not in gradle_script:
         gradle_script = gradle_script.replace(marker, release_signing + marker, 1)
     debug_signing = 'signingConfig = signingConfigs.getByName("debug")'
@@ -97,6 +103,8 @@ def main() -> None:
         gradle_script = gradle_script.replace(debug_signing, release_signing_reference)
     elif release_signing_reference not in gradle_script:
         raise SystemExit(f"Could not configure release signing in {gradle_path}")
+    if not gradle_script.startswith("import java.util.Properties"):
+        gradle_script = "import java.util.Properties\n\n" + gradle_script
     gradle_path.write_text(gradle_script, encoding="utf-8")
 
 
