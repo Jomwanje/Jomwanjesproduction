@@ -95,6 +95,11 @@ def main() -> None:
         gradle_script = gradle_script.replace(old_android_block, new_android_block, 1)
     elif new_android_block not in gradle_script:
         raise SystemExit(f"Could not configure the Android Gradle DSL in {gradle_path}")
+    flutter_compile_sdk = "compileSdk = flutter.compileSdkVersion"
+    if flutter_compile_sdk in gradle_script:
+        gradle_script = gradle_script.replace(flutter_compile_sdk, "compileSdk = 36", 1)
+    elif "compileSdk = 36" not in gradle_script:
+        raise SystemExit(f"Could not set Android compile SDK 36 in {gradle_path}")
     if "create(\"release\")" not in gradle_script:
         gradle_script = gradle_script.replace(marker, release_signing + marker, 1)
     debug_signing = 'signingConfig = signingConfigs.getByName("debug")'
