@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#071b46">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Jom Pro">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Client Account | Jomwanje's Productions</title>
   <meta name="description" content="Create a secure client account to discuss your project, share files, track payments and receive replies from Jomwanje's Productions.">
@@ -34,16 +35,19 @@
   <script src="client-portal-config.js"></script>
 </head>
 <body class="account-page">
-  <header class="nav">
-    <div class="container nav-inner">
-      <a class="brand" href="index.html"><img src="assets/logo.jpg" alt="Jomwanje's Productions logo" width="58" height="58"><span>Jomwanje's<small>PRODUCTION</small></span></a>
-      <button class="menu-toggle" type="button" aria-label="Open menu">Menu</button>
-      <nav class="nav-links" aria-label="Main navigation">
-        <a href="index.html">Home</a><a href="index.html#services">Services</a><a href="portfolio.html">Portfolio</a><a href="studio.html">Studio</a><a href="shop.html">Shop Safely</a><a href="account.html">Jomwanje's Pro App</a><a href="blog.html">Blog</a>
-      </nav>
-    </div>
-  </header>
   <main>
+    <div class="account-app-tools container">
+      <button id="installAppButton" class="btn btn-outline-dark" type="button">Install this app</button>
+      <div id="installHelp" class="install-help" hidden>
+        <strong>Install Jomwanje's Pro App on your phone</strong>
+        <ol>
+          <li><strong>Android:</strong> open this page in Chrome directly (not Incognito or an app's built-in browser), tap <strong>⋮</strong>, then choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+          <li><strong>iPhone or iPad:</strong> open this page in Safari, tap <strong>Share</strong>, then choose <strong>Add to Home Screen</strong>.</li>
+          <li>If the option is missing, update your browser, reload this secure page while online, and try again from the browser named above.</li>
+        </ol>
+        <p>Install directly from this website. Do not download or sideload an APK.</p>
+      </div>
+    </div>
     <section class="account-hero">
       <div class="container">
         <span class="account-kicker">Private client workspace</span>
@@ -51,16 +55,6 @@
         <p id="accountHeroDescription">Start a private conversation, share lyrics and project files, get a written quote, and follow payment updates from one workspace.</p>
         <div class="account-hero-actions">
           <a id="heroClientWorkspace" class="btn btn-primary" href="#authTitle">Open client workspace</a>
-          <button id="installAppButton" class="btn btn-outline" type="button">Install app</button>
-        </div>
-        <div id="installHelp" class="install-help" hidden>
-          <strong>Install securely with Chrome on Android</strong>
-          <ol>
-            <li>Open this website directly in the updated Chrome app, not Incognito or another app’s built-in browser.</li>
-            <li>Tap Chrome’s menu <strong>⋮</strong>, then choose <strong>Install app</strong> or <strong>Add to Home screen</strong>. If Chrome asks, choose Install.</li>
-            <li>If neither choice appears, reload this page while online, wait a few seconds, then check the menu again.</li>
-          </ol>
-          <p>This app installs from the secure website and updates from it. You do not need to download or sideload an APK.</p>
         </div>
         <p class="account-hero-note">Private project messages · Secure file sharing · Clear project updates</p>
       </div>
@@ -127,9 +121,9 @@
             </div>
             <p class="workspace-nav-label">WORKSPACE</p>
             <nav class="workspace-nav" aria-label="Client workspace navigation">
-              <a class="workspace-nav-link" href="#workspaceDashboard" aria-current="page"><span class="workspace-nav-index" aria-hidden="true">01</span>Dashboard</a>
-              <a class="workspace-nav-link" href="#workspaceMessages"><span class="workspace-nav-index" aria-hidden="true">02</span>Inbox &amp; projects</a>
-              <a id="referralNavLink" class="workspace-nav-link" href="#profileCard"><span class="workspace-nav-index" aria-hidden="true">03</span><span id="workspaceReferralNavLabel">Referral rewards</span></a>
+              <a class="workspace-nav-link" href="#workspaceDashboard" data-workspace-view="dashboard" aria-current="page"><span class="workspace-nav-index" aria-hidden="true">01</span>Dashboard</a>
+              <a class="workspace-nav-link" href="#workspaceMessages" data-workspace-view="messages"><span class="workspace-nav-index" aria-hidden="true">02</span>Inbox &amp; projects</a>
+              <a id="referralNavLink" class="workspace-nav-link" href="#profileCard" data-workspace-view="rewards"><span class="workspace-nav-index" aria-hidden="true">03</span><span id="workspaceReferralNavLabel">Referral rewards</span></a>
               <a class="workspace-nav-link" href="contact.html"><span class="workspace-nav-index" aria-hidden="true">04</span>Get support</a>
             </nav>
             <div class="workspace-sidebar-footer">
@@ -152,17 +146,17 @@
                 <p id="notificationSetupHint" class="account-muted notification-setup-hint" hidden>Reply notifications are not configured yet. Messages will still appear in your inbox. <a href="https://github.com/Jomwanje/Jomwanjesproduction/blob/main/supabase/README.md#set-up-reply-push-notifications-vapid" target="_blank" rel="noopener noreferrer">See the site-owner setup steps</a>.</p>
               </section>
               <div class="workspace-stat-grid">
-                <a class="workspace-stat-card workspace-stat-conversations" href="#workspaceMessages">
+                <a class="workspace-stat-card workspace-stat-conversations" href="#workspaceMessages" data-workspace-view="messages">
                   <span class="workspace-stat-label">Conversations</span>
                   <strong id="workspaceConversationCount">0</strong>
                   <span class="workspace-stat-caption">Your project chats</span>
                 </a>
-                <a id="workspaceReferralStats" class="workspace-stat-card workspace-stat-referrals" href="#profileCard">
+                <a id="workspaceReferralStats" class="workspace-stat-card workspace-stat-referrals" href="#profileCard" data-workspace-view="rewards">
                   <span class="workspace-stat-label">Active referrals</span>
                   <strong id="workspaceReferralCount">0</strong>
                   <span class="workspace-stat-caption">Clients with verified payments</span>
                 </a>
-                <a id="workspaceBalanceStats" class="workspace-stat-card workspace-stat-balance" href="#profileCard">
+                <a id="workspaceBalanceStats" class="workspace-stat-card workspace-stat-balance" href="#profileCard" data-workspace-view="rewards">
                   <span class="workspace-stat-label">Available rewards</span>
                   <strong id="workspaceReferralBalance">KSh 0</strong>
                   <span class="workspace-stat-caption">Request M-Pesa or use as credit</span>

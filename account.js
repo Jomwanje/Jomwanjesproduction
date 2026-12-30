@@ -148,14 +148,31 @@
     document.body.classList.toggle("has-client-session", visible);
     workspaceSignOutButton.hidden = !visible;
     document.getElementById("heroClientWorkspace").hidden = visible;
-    document.getElementById("installAppButton").hidden = visible;
-    setMobileWorkspaceMenu(visible && window.matchMedia("(max-width: 820px)").matches);
+    setMobileWorkspaceMenu(false);
     document.getElementById("accountHeroTitle").textContent = visible
       ? ""
       : "Your project, all in one place";
     document.getElementById("accountHeroDescription").textContent = visible
       ? ""
       : "Start a private conversation, share lyrics and project files, get a written quote, and follow payment updates from one workspace.";
+  }
+
+  function setWorkspaceView(view, updateLocation) {
+    const referralTarget = isOwner ? "referralAdminCard" : "profileCard";
+    const targetId = view === "messages"
+      ? "workspaceMessages"
+      : view === "rewards"
+        ? referralTarget
+        : "workspaceDashboard";
+    workspace.dataset.activeView = view;
+    document.querySelectorAll(".workspace-nav-link[data-workspace-view]").forEach((link) => {
+      link.setAttribute("aria-current", link.dataset.workspaceView === view ? "page" : "false");
+      if (link.dataset.workspaceView !== view) link.removeAttribute("aria-current");
+    });
+    if (updateLocation && window.location.hash !== `#${targetId}`) {
+      window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#${targetId}`);
+    }
+    if (window.matchMedia("(max-width: 820px)").matches) setMobileWorkspaceMenu(false);
   }
 
   function setMobileWorkspaceMenu(open) {
@@ -218,6 +235,12 @@
     document.getElementById("workspaceBalanceStats").hidden = isOwner;
     document.getElementById("notificationButton").hidden = isOwner;
     document.getElementById("referralAdminCard").hidden = !isOwner;
+    const requestedView = window.location.hash === "#workspaceMessages"
+      ? "messages"
+      : window.location.hash === "#profileCard" || window.location.hash === "#referralAdminCard"
+        ? "rewards"
+        : "dashboard";
+    setWorkspaceView(requestedView, false);
     await loadProfileAndReferrals();
     await loadConversations();
     configureReferralRequestForm();
@@ -1645,13 +1668,13 @@
         return;
       }
       if (!deferredInstallPrompt) {
+        installHelp.hidden = false;
         if (isIosDevice()) {
           setStatus("On iPhone or iPad, open this page in Safari, tap Share, then choose Add to Home Screen.");
         } else if (/android/i.test(navigator.userAgent)) {
-          installHelp.hidden = false;
-          setStatus("Chrome has not shown its one-tap install prompt yet. Follow the safe install steps below.");
+          setStatus("Use Chrome's menu to add the app to your phone. The install steps are shown here.");
         } else {
-          setStatus("Open your browser menu and choose Install app or Add to Home Screen.");
+          setStatus("This browser has no one-tap install prompt. Check the phone install steps shown here.");
         }
         return;
       }
@@ -1663,6 +1686,7 @@
           setStatus("The app is being installed.");
           installButton.hidden = true;
         } else {
+          installHelp.hidden = false;
           setStatus("Installation was cancelled. You can try again from the browser menu.");
         }
       } catch (error) {
@@ -1962,12 +1986,10 @@
       form.hidden = true;
       configureReferralRequestForm();
     });
-    document.querySelectorAll(".workspace-nav-link[href^='#']").forEach((link) => {
-      link.addEventListener("click", () => {
-        document.querySelectorAll(".workspace-nav-link").forEach((navLink) => {
-          navLink.removeAttribute("aria-current");
-        });
-        link.setAttribute("aria-current", "page");
+    document.querySelectorAll("[data-workspace-view]").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        setWorkspaceView(link.dataset.workspaceView, true);
       });
     });
     document.getElementById("newConversationButton").addEventListener("click", () => {

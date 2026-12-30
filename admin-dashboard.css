@@ -50,6 +50,8 @@
 .admin-dashboard-toolbar .admin-toolbar-actions { flex: 0 0 auto; }
 .admin-dashboard-toolbar .btn { min-height: 40px; padding: 8px 12px; font-size: .8rem; }
 .admin-review-section { padding: 10px 12px; }
+.admin-menu-return { position: fixed; right: 22px; bottom: 22px; z-index: 20; display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid #d8d0eb; border-radius: 50%; background: var(--purple); color: white; box-shadow: 0 8px 20px rgba(31,43,89,.2); font-size: 1.4rem; font-weight: 900; line-height: 1; text-decoration: none; }
+.admin-menu-return:hover, .admin-menu-return:focus-visible { background: var(--navy); outline: 3px solid rgba(124,58,237,.25); outline-offset: 3px; }
 #blogAdminSection .admin-module-content { padding-top: 18px; }
 #blogAdminSection .blog-admin-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 #blogAdminSection .blog-admin-toolbar h2 { margin: 0; font-size: 1.12rem; }
@@ -71,6 +73,7 @@
   #blogAdminSection .blog-admin-toolbar { align-items: flex-start; flex-direction: column; }
 }
 @media (max-width: 420px) {
+  .admin-menu-return { right: 14px; bottom: 14px; }
   .admin-quick-nav a { gap: 7px; padding: 9px; }
   .admin-quick-nav a span { font-size: .75rem; }
   .admin-module-title small { font-size: .7rem; }

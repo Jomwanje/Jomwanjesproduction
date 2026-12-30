@@ -100,7 +100,7 @@
       document.getElementById("postNext").addEventListener("click", () => updateImage(imageIndex + 1));
       if (imagePaths.length > 1 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         window.setInterval(() => {
-          if (!document.hidden && !gallery.matches(":hover, :focus-within")) updateImage(imageIndex + 1);
+          if (!document.hidden && !gallery.matches(":focus-within")) updateImage(imageIndex + 1);
         }, 5000);
       }
 
