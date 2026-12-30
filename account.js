@@ -35,7 +35,6 @@
   let conversationChannel = null;
   let messageChannel = null;
   let serviceWorkerRegistration = null;
-  let deferredInstallPrompt = null;
   let messageRecorder = null;
   let messageRecordingStream = null;
   let messageRecordingChunks = [];
@@ -1586,17 +1585,6 @@
     }
   }
 
-  function decodeBase64Url(value) {
-    const padding = "=".repeat((4 - value.length % 4) % 4);
-    const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
-    return Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
-  }
-
-  function isIosDevice() {
-    return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
-      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  }
-
   function isStandaloneApp() {
     return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   }
@@ -1643,62 +1631,6 @@
     } catch (error) {
       console.error("Could not enable reply notifications.", error);
       setStatus(error.message || "Notifications could not be enabled. Please try again.", true);
-    }
-  }
-
-  function setUpInstallPrompt() {
-    const installButton = document.getElementById("installAppButton");
-    const installHelp = document.getElementById("installHelp");
-    window.addEventListener("beforeinstallprompt", (event) => {
-      event.preventDefault();
-      deferredInstallPrompt = event;
-      installButton.textContent = "Install app";
-      installHelp.hidden = true;
-    });
-    window.addEventListener("appinstalled", () => {
-      deferredInstallPrompt = null;
-      installButton.hidden = true;
-      installHelp.hidden = true;
-      setStatus("The client workspace app has been installed.");
-    });
-    installButton.addEventListener("click", async () => {
-      if (isStandaloneApp()) {
-        installButton.hidden = true;
-        setStatus("The client workspace is already installed on this device.");
-        return;
-      }
-      if (!deferredInstallPrompt) {
-        installHelp.hidden = false;
-        if (isIosDevice()) {
-          setStatus("On iPhone or iPad, open this page in Safari, tap Share, then choose Add to Home Screen.");
-        } else if (/android/i.test(navigator.userAgent)) {
-          setStatus("Use Chrome's menu to add the app to your phone. The install steps are shown here.");
-        } else {
-          setStatus("This browser has no one-tap install prompt. Check the phone install steps shown here.");
-        }
-        return;
-      }
-      try {
-        installButton.disabled = true;
-        deferredInstallPrompt.prompt();
-        const result = await deferredInstallPrompt.userChoice;
-        if (result.outcome === "accepted") {
-          setStatus("The app is being installed.");
-          installButton.hidden = true;
-        } else {
-          installHelp.hidden = false;
-          setStatus("Installation was cancelled. You can try again from the browser menu.");
-        }
-      } catch (error) {
-        console.error("Could not start app installation.", error);
-        setStatus(error.message || "App installation could not be started.", true);
-      } finally {
-        deferredInstallPrompt = null;
-        installButton.disabled = false;
-      }
-    });
-    if (isStandaloneApp()) {
-      installButton.hidden = true;
     }
   }
 
@@ -2049,7 +1981,6 @@
     if (messageChannel && database) database.removeChannel(messageChannel);
     if (messageRecordingStream) messageRecordingStream.getTracks().forEach((track) => track.stop());
   });
-  setUpInstallPrompt();
   document.addEventListener("DOMContentLoaded", () => {
     const referralCode = referralCodeFromUrl();
     if (referralCode) {

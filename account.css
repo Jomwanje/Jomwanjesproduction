@@ -1,6 +1,4 @@
 .account-page { background: #f4f6fc; }
-.account-app-tools { display: flex; justify-content: flex-end; padding-top: 16px; }
-.account-app-tools .btn { min-height: 42px; }
 .account-hero { padding: 48px 0; background: var(--gradient); color: white; }
 .account-page.has-client-session .account-hero { display: none; }
 .account-page.has-client-session .account-kicker, .account-page.has-client-session .account-hero-note { display: none; }
@@ -14,9 +12,6 @@
 .account-hero-actions .btn { min-width: 190px; min-height: 52px; box-shadow: 0 8px 22px rgba(7, 27, 70, .18); }
 .account-hero-actions .btn-primary { color: #17223b; }
 .account-hero-actions .btn-outline { border-width: 2px; }
-.install-help { position: absolute; z-index: 20; right: 12px; top: 66px; width: min(520px, calc(100vw - 24px)); padding: 16px 18px; border: 1px solid #dfe4ef; border-radius: 14px; background: white; color: var(--navy); box-shadow: 0 16px 38px rgba(7,27,70,.2); }
-.install-help ol { display: grid; gap: 7px; margin: 10px 0; padding-left: 22px; }
-.install-help p { margin: 0; color: var(--muted); font-size: .86rem; }
 .account-hero-note { margin-top: 16px !important; color: rgba(255,255,255,.86); font-size: .88rem; }
 .account-nav-signout { margin-left: 6px; padding: 10px 13px; border: 0; border-radius: 10px; background: var(--purple); color: white; font: inherit; font-weight: 800; white-space: nowrap; cursor: pointer; }
 .account-nav-signout:hover { background: var(--navy); }
@@ -230,8 +225,6 @@
 .storage-notice { max-width: 900px; margin: 18px auto 0; color: var(--muted); font-size: .82rem; text-align: center; }
 .account-page [hidden] { display: none !important; }
 @media (max-width: 820px) {
-  .account-app-tools { padding-top: 10px; }
-  .install-help { position: fixed; top: 62px; right: 10px; }
   .account-page.has-client-session .account-content { padding: 0; }
   .workspace-app { display: block; }
   .workspace-mobile-bar { display: flex; position: sticky; top: 0; z-index: 90; height: 58px; align-items: center; gap: 12px; padding: 0 14px; background: #071b46; color: white; box-shadow: 0 4px 16px rgba(7,27,70,.22); }
@@ -256,8 +249,6 @@
   .referral-admin-actions { grid-column: 1 / -1; }
 }
 @media (max-width: 560px) {
-  .account-app-tools { padding: 8px 12px 0; }
-  .account-app-tools .btn { min-height: 38px; padding: 8px 12px; font-size: .8rem; }
   .account-hero { padding: 36px 0; }
   .workspace-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
   .workspace-stat-card { padding: 12px 13px; }
