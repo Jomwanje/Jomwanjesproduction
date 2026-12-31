@@ -29,13 +29,13 @@ The public blog index is `https://jomwanjes.com/blog.html`. Article bodies and m
 1. Run `blog-subscriptions.sql` after `blog-posts.sql`. It creates private subscriber and delivery tables; browser/anonymous roles cannot read subscriber email addresses or change subscription state.
 2. Create a Resend account, verify a sender domain you control, and choose a sender such as `Jomwanje's Productions <blog@your-verified-domain>`. Use the real verified sender value; do not put the Resend API key in website JavaScript.
 3. In Supabase **Edge Function Secrets**, add `RESEND_API_KEY` and `BLOG_FROM_EMAIL`. The function receives `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` from its Supabase runtime. Never copy the service-role key into the repository.
-4. From the repository root, deploy the endpoint:
+4. From the repository root, deploy the endpoint. The checked-in `supabase/config.toml` disables the gateway JWT check for this public opt-in/confirmation endpoint; the function itself still validates the signed-in `info@jomwanjes.com` owner before any publish action.
 
    ```powershell
-   supabase functions deploy blog-subscription --no-verify-jwt --project-ref raxiidmenlhuqajxmcrl
+   supabase functions deploy blog-subscription --project-ref raxiidmenlhuqajxmcrl
    ```
 
-   The gateway JWT check is disabled only because public visitors need to request and confirm a subscription. The function itself validates the signed-in `info@jomwanjes.com` owner before any publish action and uses the service key only inside the Edge Function.
+   The function uses the service key only inside the Edge Function. Each first-time publish sends a short summary to confirmed subscribers and records per-address delivery status in `blog_email_deliveries`; the admin displays the sent/failed counts.
 5. Test using an address you control: submit **Subscribe for Blogs (Free)** on `/blog.html`, confirm the message from your inbox, publish a new article from the admin, and check its short excerpt, **Read more →** URL and unsubscribe link. Test the unsubscribe link too. Confirmation links expire after 24 hours; repeat requests are throttled for ten minutes per address.
 
 Only confirmed addresses receive newly published articles. Editing an already-published article does not send another email; unpublishing and publishing it again will retry delivery to subscribers who did not already receive it. Delivery results appear in the admin blog status. Resend sending limits and costs are governed by the provider account.
