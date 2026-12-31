@@ -1,15 +1,20 @@
-.blog-hero { padding: 38px 0; color: white; text-align: center; background: var(--gradient); }
-.blog-hero .container { max-width: 860px; }
-.blog-hero h1 { margin: 9px 0 7px; font-family: "Poppins", sans-serif; font-size: clamp(1.75rem, 3.6vw, 2.8rem); line-height: 1.12; }
-.blog-hero p { max-width: 650px; margin: 0 auto; color: rgba(255,255,255,.9); font-size: .94rem; }
 .blog-section { padding: 54px 0 72px; background: #f7f8fc; }
-.blog-subscribe { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px) auto; align-items: end; gap: 12px 18px; margin: 0 0 42px; padding: 24px; border: 1px solid #e1e6f0; border-radius: 18px; background: white; box-shadow: 0 10px 28px rgba(30,42,90,.07); }
-.blog-subscribe h2 { margin: 4px 0; color: var(--navy); font: 800 1.4rem/1.2 "Poppins", sans-serif; }
-.blog-subscribe p { margin: 0; color: #53617a; font-size: .9rem; }
-.blog-subscribe > label:not(.blog-subscribe-honeypot) { display: grid; gap: 5px; color: var(--navy); font-size: .82rem; font-weight: 800; }
-.blog-subscribe input[type="email"] { min-height: 45px; border: 1px solid #dcdff0; border-radius: 12px; padding: 10px 13px; background: white; color: var(--ink); }
-.blog-subscribe .btn { min-height: 45px; white-space: nowrap; }
-.blog-subscribe-status { grid-column: 1 / -1; min-height: 20px; font-size: .88rem !important; font-weight: 700; }
+.blog-footer-signup { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; padding: 12px 16px; border: 1px solid rgba(255,255,255,.18); border-radius: 14px; background: rgba(255,255,255,.06); }
+.blog-footer-signup .section-kicker { color: #d7cbff; font-size: .72rem; }
+.blog-footer-signup strong { display: block; margin-top: 2px; color: white; font-size: .9rem; }
+.blog-footer-signup p { margin: 2px 0 0; color: rgba(255,255,255,.8); font-size: .78rem; }
+.blog-footer-signup .btn { flex: 0 0 auto; min-height: 38px; padding: 8px 13px; }
+.blog-subscribe-dialog { width: min(440px, calc(100% - 32px)); max-width: none; max-height: calc(100% - 32px); padding: 0; overflow: auto; border: 0; border-radius: 18px; background: white; color: var(--ink); box-shadow: 0 24px 80px rgba(7,27,70,.28); }
+.blog-subscribe-dialog::backdrop { background: rgba(7,27,70,.62); }
+.blog-subscribe-form { display: grid; gap: 14px; padding: 24px; }
+.blog-subscribe-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.blog-subscribe-dialog-heading h2 { margin: 0; color: var(--navy); font: 800 1.25rem/1.25 "Poppins", sans-serif; }
+.blog-subscribe-close { width: 34px; height: 34px; border: 0; border-radius: 50%; background: #f1f2f7; color: var(--navy); font-size: 1.4rem; cursor: pointer; }
+.blog-subscribe-form > p { margin: 0; color: #53617a; font-size: .9rem; }
+.blog-subscribe-form > label:not(.blog-subscribe-honeypot) { display: grid; gap: 5px; color: var(--navy); font-size: .82rem; font-weight: 800; }
+.blog-subscribe-form input[type="email"] { min-height: 45px; border: 1px solid #dcdff0; border-radius: 12px; padding: 10px 13px; background: white; color: var(--ink); }
+.blog-subscribe-form .btn { min-height: 45px; }
+.blog-subscribe-status { min-height: 20px; font-size: .88rem !important; font-weight: 700; }
 .blog-subscribe-status[data-error="true"] { color: #a32135; }
 .blog-subscribe-honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 .blog-subscribe-honeypot input { position: absolute; left: -10000px; }
@@ -79,11 +84,9 @@
   .blog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
-  .blog-hero { padding: 32px 0; }
   .blog-section { padding: 38px 0 52px; }
   .blog-list-heading, .blog-footer-cta { align-items: stretch; flex-direction: column; }
-  .blog-subscribe { grid-template-columns: 1fr; align-items: stretch; padding: 18px; }
-  .blog-subscribe-status { grid-column: auto; }
+  .blog-footer-signup { align-items: flex-start; flex-direction: column; }
   .blog-search-label { width: 100%; }
   .blog-grid { grid-template-columns: 1fr; }
   .blog-admin-card { grid-template-columns: 58px minmax(0, 1fr); }

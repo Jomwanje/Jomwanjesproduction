@@ -56,6 +56,14 @@
     </div>
   </main>
   <footer class="footer">
+    <div class="container blog-footer-signup">
+      <div>
+        <span class="section-kicker">Jomwanje's Productions · Blog</span>
+        <strong>Practical guides for digital projects</strong>
+        <p>Clear ideas for small-business websites, online shops, automation and music production.</p>
+      </div>
+      <button class="btn btn-white" type="button" data-open-blog-subscribe>Subscribe</button>
+    </div>
     <div class="container footer-grid">
       <div><h3>Jomwanje's Productions</h3><p>Professional web design, automation and online music production. Based in Eldoret, Kenya; projects delivered remotely.</p><p><a href="blog.html">All articles</a></p></div>
       <div><h3>Markets served remotely</h3><p>USA, UK, Canada, Australia, UAE, Saudi Arabia, Qatar, Ireland, Netherlands, Germany, Kenya, South Africa, Nigeria and Ghana.</p><nav class="footer-market-links" aria-label="Market and service pages"><a href="web-design-usa.html">USA web design</a><a href="web-design-uk.html">UK web design</a><a href="web-design-canada.html">Canada web design</a><a href="web-design-australia.html">Australia web design</a><a href="web-design-dubai-uae.html">Dubai &amp; UAE web design</a><a href="ecommerce-website-development.html">E-commerce development</a><a href="custom-web-app-development.html">Custom web applications</a><a href="small-business-website-design.html">Small-business website design</a><a href="workflow-automation-services.html">Workflow automation</a></nav></div>
@@ -63,7 +71,25 @@
     </div>
     <div class="container footer-bottom">&copy; <span data-current-year></span> Jomwanje's Productions</div>
   </footer>
+  <dialog id="blogSubscribeDialog" class="blog-subscribe-dialog" aria-labelledby="blogSubscribeTitle">
+    <form id="blogSubscribeForm" class="blog-subscribe-form" novalidate>
+      <div class="blog-subscribe-dialog-heading">
+        <h2 id="blogSubscribeTitle">Subscribe for blog updates</h2>
+        <button class="blog-subscribe-close" type="button" data-close-blog-subscribe aria-label="Close">×</button>
+      </div>
+      <p>Get a short summary when a new article is published. Confirm your email first; unsubscribe anytime.</p>
+      <label for="blogSubscribeEmail">Email address
+        <input id="blogSubscribeEmail" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">
+      </label>
+      <label class="blog-subscribe-honeypot" aria-hidden="true">Leave this field empty
+        <input name="website" type="text" tabindex="-1" autocomplete="off">
+      </label>
+      <button class="btn btn-primary" type="submit">Subscribe</button>
+      <p id="blogSubscribeStatus" class="blog-subscribe-status" role="status" aria-live="polite"></p>
+    </form>
+  </dialog>
   <script src="blog-post.js"></script>
+  <script src="blog-signup.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

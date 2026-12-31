@@ -4,8 +4,6 @@
   const emptyState = document.getElementById("blogEmptyState");
   const noMatches = document.getElementById("blogNoMatches");
   const search = document.getElementById("blogSearch");
-  const subscribeForm = document.getElementById("blogSubscribeForm");
-  const subscribeStatus = document.getElementById("blogSubscribeStatus");
   const bucket = "blog-post-images";
   let database;
   let posts = [];
@@ -94,44 +92,6 @@
       emptyState.hidden = true;
     }
 
-    subscribeForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      subscribeStatus.textContent = "";
-      delete subscribeStatus.dataset.error;
-      const formData = new FormData(subscribeForm);
-      if (String(formData.get("website") || "").trim()) return;
-      const email = String(formData.get("email") || "").trim();
-      const button = subscribeForm.querySelector('button[type="submit"]');
-      button.disabled = true;
-      try {
-        const response = await fetch(
-          `${window.CLIENT_PORTAL_CONFIG.supabaseUrl}/functions/v1/blog-subscription`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              apikey: window.CLIENT_PORTAL_CONFIG.supabasePublishableKey
-            },
-            body: JSON.stringify({
-              action: "subscribe",
-              email,
-              website: String(formData.get("website") || "")
-            })
-          }
-        );
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "Subscription could not be started.");
-        subscribeStatus.textContent = result.message ||
-          "If the address can be subscribed, a confirmation email is on its way.";
-        subscribeForm.reset();
-      } catch (error) {
-        console.error("Could not start blog email subscription.", error);
-        subscribeStatus.textContent = error.message || "Could not subscribe. Please try again.";
-        subscribeStatus.dataset.error = "true";
-      } finally {
-        button.disabled = false;
-      }
-    });
   }
 
   if (!window.supabase?.createClient || !window.CLIENT_PORTAL_CONFIG?.supabaseUrl ||

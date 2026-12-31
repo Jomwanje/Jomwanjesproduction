@@ -61,19 +61,35 @@ function serviceClient() {
 }
 
 async function sendEmail(payload: Record<string, unknown>) {
-  const apiKey = Deno.env.get("RESEND_API_KEY");
-  if (!apiKey) throw new Error("The email provider is not configured.");
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(payload)
-  });
+  const apiKey = Deno.env.get("SENDER_API_KEY");
+  if (!apiKey) throw new Error("The Sender API token is not configured.");
+  let response: Response | undefined;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    response = await fetch("https://api.sender.net/v2/message/send", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        Accept: "application/json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    });
+    if (response.status !== 429 || attempt === 2) break;
+
+    const retryAfter = response.headers.get("Retry-After");
+    const retrySeconds = retryAfter ? Number(retryAfter) : NaN;
+    const resetAt = Date.parse(response.headers.get("X-RateLimit-Reset") || "");
+    const waitMs = Number.isFinite(retrySeconds)
+      ? retrySeconds * 1000
+      : Number.isNaN(resetAt)
+        ? 1000 * (attempt + 1)
+        : Math.max(1000, resetAt - Date.now());
+    await new Promise((resolve) => setTimeout(resolve, waitMs));
+  }
+  if (!response) throw new Error("Sender did not return an email response.");
   if (!response.ok) {
     const detail = await response.text();
-    console.error("Email provider rejected the message.", response.status, detail);
+    console.error("Sender rejected the message.", response.status, detail);
     throw new Error("Email could not be sent. Please try again later.");
   }
 }
@@ -143,8 +159,8 @@ async function subscribe(request: Request, body: Record<string, unknown>) {
   const confirmationLink = confirmUrl(token);
   try {
     await sendEmail({
-      from: emailFrom(),
-      to: [email],
+      from: { email: emailFrom(), name: "Jomwanje's Productions" },
+      to: { email },
       subject: "Confirm your free blog email subscription",
       text: `Confirm your subscription to receive short summaries of new Jomwanje's Productions blog posts: ${confirmationLink}\n\nIf you did not request this, you can ignore this email.`,
       html: `<p>Confirm your free subscription to receive short summaries of new Jomwanje's Productions blog posts.</p><p><a href="${confirmationLink}">Confirm email subscription</a></p><p>If you did not request this, you can ignore this email.</p>`
@@ -281,7 +297,12 @@ async function sendPublishedPost(request: Request, authorization: string, postId
       );
 
       if (queued.length) {
-        const tokens = new Map(queued.map((subscriber) => [subscriber.id, randomToken()]));
+        const tokens = new Map<string, string>();
+        const subscriberById = new Map<string, (typeof queued)[number]>();
+        for (const subscriber of queued) {
+          tokens.set(subscriber.id, randomToken());
+          subscriberById.set(subscriber.id, subscriber);
+        }
         const deliveryRows = queued.map((subscriber) => ({
           post_id: post.id,
           subscriber_id: subscriber.id,
@@ -303,67 +324,34 @@ async function sendPublishedPost(request: Request, authorization: string, postId
           .insert(unsubscribeTokens);
         if (tokenError) throw tokenError;
 
-        const emailBatch = upserted.map((delivery) => {
-          const subscriber = queued.find((item) => item.id === delivery.subscriber_id)!;
+        for (const delivery of upserted) {
+          const subscriber = subscriberById.get(delivery.subscriber_id);
+          if (!subscriber) throw new Error("Could not match an email delivery to its subscriber.");
           const unsubscribeLink = unsubscribeUrl(tokens.get(subscriber.id)!);
-          return {
-            from: emailFrom(),
-            to: [subscriber.email],
-            subject: `New on the Jomwanje's Productions blog: ${post.title}`,
-            text: `${post.title}\n\n${excerpt}\n\nRead more → ${articleUrl}\n\nUnsubscribe: ${unsubscribeLink}`,
-            html: `<h1>${escapedTitle}</h1><p>${escapedExcerpt}</p><p><a href="${articleUrl}">Read more →</a></p><p><small>You received this because you subscribed to Jomwanje's Productions blog emails. <a href="${unsubscribeLink}">Unsubscribe</a>.</small></p>`,
-            headers: { "List-Unsubscribe": `<${unsubscribeLink}>` }
-          };
-        });
-
-        const resendKey = Deno.env.get("RESEND_API_KEY");
-        if (!resendKey) throw new Error("The email provider is not configured.");
-        const response = await fetch("https://api.resend.com/emails/batch", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${resendKey}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(emailBatch)
-        });
-        const responseBody = await response.json().catch(() => ({}));
-        if (!response.ok) {
-          const detail = JSON.stringify(responseBody).slice(0, 1000);
-          for (const delivery of upserted) {
-            await db.from("blog_email_deliveries")
+          try {
+            await sendEmail({
+              from: { email: emailFrom(), name: "Jomwanje's Productions" },
+              to: { email: subscriber.email },
+              subject: `New on the Jomwanje's Productions blog: ${post.title}`,
+              text: `${post.title}\n\n${excerpt}\n\nRead more → ${articleUrl}\n\nUnsubscribe: ${unsubscribeLink}`,
+              html: `<h1>${escapedTitle}</h1><p>${escapedExcerpt}</p><p><a href="${articleUrl}">Read more →</a></p><p><small>You received this because you subscribed to Jomwanje's Productions blog emails. <a href="${unsubscribeLink}">Unsubscribe</a>.</small></p>`
+            });
+          } catch (error) {
+            const detail = (error instanceof Error ? error.message : String(error)).slice(0, 1000);
+            const { error: updateError } = await db.from("blog_email_deliveries")
               .update({ status: "failed", last_error: detail })
               .eq("id", delivery.id);
+            if (updateError) console.error("Could not record failed blog email delivery.", updateError);
+            console.error("Could not send blog subscriber email.", error);
+            failed += 1;
+            continue;
           }
-          failed += upserted.length;
-          console.error("Blog email batch failed.", response.status, detail);
-        } else {
-          const results = Array.isArray(responseBody.data) ? responseBody.data : [];
-          if (results.length !== upserted.length) {
-            const detail = "Email provider returned an incomplete batch result.";
-            for (const delivery of upserted) {
-              await db.from("blog_email_deliveries")
-                .update({ status: "failed", last_error: detail })
-                .eq("id", delivery.id);
-            }
-            failed += upserted.length;
-          } else {
-            for (let index = 0; index < upserted.length; index += 1) {
-              const delivery = upserted[index];
-              const providerError = results[index]?.error;
-              const state = providerError ? "failed" : "sent";
-              const { error: updateError } = await db
-                .from("blog_email_deliveries")
-                .update({
-                  status: state,
-                  last_error: providerError ? String(providerError.message || providerError).slice(0, 1000) : null,
-                  sent_at: providerError ? null : new Date().toISOString()
-                })
-                .eq("id", delivery.id);
-              if (updateError) console.error("Could not record blog email delivery.", updateError);
-              if (providerError) failed += 1;
-              else sent += 1;
-            }
-          }
+
+          const { error: updateError } = await db.from("blog_email_deliveries")
+            .update({ status: "sent", last_error: null, sent_at: new Date().toISOString() })
+            .eq("id", delivery.id);
+          if (updateError) console.error("Could not record blog email delivery.", updateError);
+          sent += 1;
         }
       }
 

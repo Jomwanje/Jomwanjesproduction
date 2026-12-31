@@ -30,30 +30,8 @@
     </div>
   </header>
   <main>
-    <section class="blog-hero">
-      <div class="container">
-        <span class="eyebrow">Jomwanje's Productions · Blog</span>
-        <h1>Practical guides for digital projects</h1>
-        <p>Clear ideas for small-business websites, online shops, automation and music production.</p>
-      </div>
-    </section>
     <section class="blog-section">
       <div class="container">
-        <form id="blogSubscribeForm" class="blog-subscribe" novalidate>
-          <div>
-            <span class="section-kicker">Free email updates</span>
-            <h2>Subscribe for Blogs</h2>
-            <p>Get a short summary of each new article by email, with a link to read the full post. Confirm your email first; unsubscribe anytime.</p>
-          </div>
-          <label for="blogSubscribeEmail">Email address
-            <input id="blogSubscribeEmail" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">
-          </label>
-          <label class="blog-subscribe-honeypot" aria-hidden="true">Leave this field empty
-            <input name="website" type="text" tabindex="-1" autocomplete="off">
-          </label>
-          <button class="btn btn-primary" type="submit">Subscribe for Blogs (Free)</button>
-          <p id="blogSubscribeStatus" class="blog-subscribe-status" role="status" aria-live="polite"></p>
-        </form>
         <div class="blog-list-heading">
           <div><span class="section-kicker">From the Jomwanje's Productions blog</span><h2>Latest articles</h2></div>
           <label class="blog-search-label" for="blogSearch">Search articles<input id="blogSearch" type="search" placeholder="Try websites, online shops, automation…"></label>
@@ -69,6 +47,14 @@
     </section>
   </main>
   <footer class="footer">
+    <div class="container blog-footer-signup">
+      <div>
+        <span class="section-kicker">Jomwanje's Productions · Blog</span>
+        <strong>Practical guides for digital projects</strong>
+        <p>Clear ideas for small-business websites, online shops, automation and music production.</p>
+      </div>
+      <button class="btn btn-white" type="button" data-open-blog-subscribe>Subscribe</button>
+    </div>
     <div class="container blog-footer-cta">
       <div><span class="section-kicker">Have a project in mind?</span><p>Discuss your next website or digital project with us.</p></div>
       <a class="btn btn-primary" href="contact.html">Discuss a project</a>
@@ -80,7 +66,25 @@
     </div>
     <div class="container footer-bottom">&copy; <span data-current-year></span> Jomwanje's Productions</div>
   </footer>
+  <dialog id="blogSubscribeDialog" class="blog-subscribe-dialog" aria-labelledby="blogSubscribeTitle">
+    <form id="blogSubscribeForm" class="blog-subscribe-form" novalidate>
+      <div class="blog-subscribe-dialog-heading">
+        <h2 id="blogSubscribeTitle">Subscribe for blog updates</h2>
+        <button class="blog-subscribe-close" type="button" data-close-blog-subscribe aria-label="Close">×</button>
+      </div>
+      <p>Get a short summary when a new article is published. Confirm your email first; unsubscribe anytime.</p>
+      <label for="blogSubscribeEmail">Email address
+        <input id="blogSubscribeEmail" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">
+      </label>
+      <label class="blog-subscribe-honeypot" aria-hidden="true">Leave this field empty
+        <input name="website" type="text" tabindex="-1" autocomplete="off">
+      </label>
+      <button class="btn btn-primary" type="submit">Subscribe</button>
+      <p id="blogSubscribeStatus" class="blog-subscribe-status" role="status" aria-live="polite"></p>
+    </form>
+  </dialog>
   <script src="blog.js"></script>
+  <script src="blog-signup.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
