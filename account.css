@@ -1,4 +1,15 @@
 .account-page { background: #f4f6fc; }
+.account-app-splash { position: fixed; inset: 0; z-index: 2000; display: grid; place-content: center; justify-items: center; gap: 14px; background: linear-gradient(145deg, #071b46, #271052); color: white; transition: opacity .35s ease, visibility .35s ease; }
+.account-app-splash.is-ready { visibility: hidden; opacity: 0; pointer-events: none; }
+.account-app-splash strong { font-family: "Poppins", sans-serif; letter-spacing: .02em; }
+.account-app-splash-mark { position: relative; display: grid; width: 96px; height: 96px; place-items: center; }
+.account-app-splash-mark img { width: 76px; height: 76px; object-fit: cover; border: 3px solid rgba(255,255,255,.9); border-radius: 24px; box-shadow: 0 15px 38px rgba(0,0,0,.28); animation: app-logo-in .75s cubic-bezier(.2,.8,.2,1) both; }
+.account-app-splash-ring { position: absolute; inset: 2px; border: 2px solid rgba(255,255,255,.2); border-top-color: #ffe082; border-radius: 28px; animation: app-splash-spin 1s linear infinite; }
+@keyframes app-logo-in { from { opacity: 0; transform: scale(.72) rotate(-8deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes app-splash-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .account-app-splash, .account-app-splash-mark img, .account-app-splash-ring { animation: none; transition: none; }
+}
 .account-hero { padding: 48px 0; background: var(--gradient); color: white; }
 .account-page.has-client-session .account-hero { display: none; }
 .account-page.has-client-session .account-kicker, .account-page.has-client-session .account-hero-note { display: none; }
@@ -17,8 +28,9 @@
 .account-nav-signout:hover { background: var(--navy); }
 .account-kicker { color: #ffe082; font-size: .76rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
 .account-content { padding: 28px 0 70px; }
-.account-status { min-height: 1.6em; margin: 0 0 14px; color: var(--navy); font-weight: 700; }
-.account-status[data-error="true"] { color: #a32132; }
+.account-status:empty { display: none; }
+.account-status { position: fixed; right: 18px; bottom: 18px; z-index: 1200; max-width: min(440px, calc(100vw - 36px)); margin: 0; padding: 13px 16px; border: 1px solid #b9c8ee; border-left: 5px solid #247bd3; border-radius: 13px; background: #eef5ff; color: #17345f; box-shadow: 0 14px 38px rgba(7,27,70,.22); font-weight: 700; }
+.account-status[data-error="true"] { border-color: #efbcc2; border-left-color: #b42318; background: #fff1f2; color: #8f1824; }
 .account-card { min-width: 0; margin-bottom: 20px; padding: 24px; border: 1px solid #e5e9f3; border-radius: 18px; background: white; box-shadow: 0 12px 30px rgba(31,43,89,.08); }
 .account-card h2 { margin: 0 0 8px; color: var(--navy); font-family: "Poppins", sans-serif; font-size: 1.3rem; line-height: 1.25; }
 .account-card h3 { margin: 0 0 12px; color: var(--navy); font-size: 1rem; }
@@ -54,6 +66,8 @@
 .workspace-sidebar-footer strong, .workspace-sidebar-footer small { display: block; }
 .workspace-sidebar-footer strong { font-size: .74rem; }
 .workspace-sidebar-footer small { margin-top: 2px; color: #bfc4df; font-size: .62rem; line-height: 1.35; }
+.workspace-sidebar-signout { width: 100%; margin-top: 12px; min-height: 42px; border: 1px solid rgba(255,255,255,.22); border-radius: 11px; background: rgba(255,255,255,.08); color: white; font: inherit; font-weight: 800; cursor: pointer; }
+.workspace-sidebar-signout:hover { background: rgba(255,255,255,.16); }
 .workspace-main { min-width: 0; }
 .workspace-main > section { padding: 0; }
 .workspace-dashboard { scroll-margin-top: 96px; }

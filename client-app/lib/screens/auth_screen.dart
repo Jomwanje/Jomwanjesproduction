@@ -59,6 +59,21 @@ class _AuthScreenState extends State<AuthScreen> {
             _notice = 'Check your email to confirm your new account.';
           });
         }
+
+        void _showFeedback(String message, {bool error = false}) {
+          if (!mounted) return;
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                behavior: SnackBarBehavior.floating,
+                backgroundColor: error
+                    ? Theme.of(context).colorScheme.error
+                    : Theme.of(context).colorScheme.primary,
+                content: Text(message),
+              ),
+            );
+        }
       } else {
         await _client.auth.signInWithPassword(
           email: email,
@@ -66,9 +81,15 @@ class _AuthScreenState extends State<AuthScreen> {
         );
       }
     } on AuthException catch (error) {
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) {
+        setState(() => _error = error.message);
+        _showFeedback(error.message, error: true);
+      }
     } catch (error) {
-      if (mounted) setState(() => _error = 'Could not sign in: $error');
+      if (mounted) {
+        setState(() => _error = 'Could not sign in: $error');
+        _showFeedback('Could not sign in: $error', error: true);
+      }
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -86,9 +107,15 @@ class _AuthScreenState extends State<AuthScreen> {
         redirectTo: authRedirectUrl,
       );
     } on AuthException catch (error) {
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) {
+        setState(() => _error = error.message);
+        _showFeedback(error.message, error: true);
+      }
     } catch (error) {
-      if (mounted) setState(() => _error = 'Google sign-in failed: $error');
+      if (mounted) {
+        setState(() => _error = 'Google sign-in failed: $error');
+        _showFeedback('Google sign-in failed: $error', error: true);
+      }
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -112,11 +139,18 @@ class _AuthScreenState extends State<AuthScreen> {
       );
       if (mounted) {
         setState(() => _notice = 'Password reset instructions were sent.');
+        _showFeedback('Password reset instructions were sent.');
       }
     } on AuthException catch (error) {
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) {
+        setState(() => _error = error.message);
+        _showFeedback(error.message, error: true);
+      }
     } catch (error) {
-      if (mounted) setState(() => _error = 'Could not send reset email: $error');
+      if (mounted) {
+        setState(() => _error = 'Could not send reset email: $error');
+        _showFeedback('Could not send reset email: $error', error: true);
+      }
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -143,7 +177,16 @@ class _AuthScreenState extends State<AuthScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const Icon(Icons.workspaces_outline, size: 44),
+                          TweenAnimationBuilder<double>(
+                            duration: const Duration(milliseconds: 900),
+                            curve: Curves.easeOutBack,
+                            tween: Tween(begin: .3, end: 1),
+                            builder: (context, value, child) => Transform.scale(
+                              scale: value,
+                              child: Opacity(opacity: value.clamp(0, 1), child: child),
+                            ),
+                            child: const Icon(Icons.workspaces_outline, size: 44),
+                          ),
                           const SizedBox(height: 12),
                           Text(
                             "Jomwanje's Pro App",

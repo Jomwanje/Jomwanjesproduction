@@ -35,6 +35,13 @@
   <script src="client-portal-config.js"></script>
 </head>
 <body class="account-page">
+  <div id="accountAppSplash" class="account-app-splash" aria-hidden="true">
+    <div class="account-app-splash-mark">
+      <img src="assets/logo.jpg" alt="" width="96" height="96">
+      <span class="account-app-splash-ring"></span>
+    </div>
+    <strong>Jomwanje's Pro App</strong>
+  </div>
   <main>
     <section class="account-hero">
       <div class="container">
@@ -118,6 +125,7 @@
               <span class="workspace-secure-mark" aria-hidden="true">✓</span>
               <span><strong>Private &amp; secure</strong><small>Your project stays in your workspace</small></span>
             </div>
+            <button id="workspaceSidebarSignOutButton" class="workspace-sidebar-signout" type="button">Sign out</button>
           </aside>
           <div class="workspace-main">
             <section id="workspaceDashboard" class="workspace-dashboard">

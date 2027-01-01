@@ -78,6 +78,18 @@ class _ProfilePage extends StatelessWidget {
 
   final String email;
 
+  Future<void> _signOut(BuildContext context) async {
+    try {
+      await Supabase.instance.client.auth.signOut();
+    } on AuthException catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not sign out: ${error.message}')),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) => ListView(
         padding: const EdgeInsets.all(20),
@@ -106,6 +118,21 @@ class _ProfilePage extends StatelessWidget {
               subtitle: Text(
                 'Start a project conversation and the team will reply here.',
               ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Account settings',
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.logout),
+              title: const Text('Sign out'),
+              subtitle: const Text('Return to the sign-in screen'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _signOut(context),
             ),
           ),
         ],

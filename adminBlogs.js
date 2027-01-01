@@ -197,7 +197,7 @@
           const delivery = await emailPublishedPost(post.id);
           status.textContent = delivery.failed
             ? `Article published. ${delivery.sent} email(s) sent; ${delivery.failed} failed.`
-            : `Article published. Short summaries sent to ${delivery.sent} subscriber(s).`;
+            : `Article published. Short summaries sent to ${delivery.sent} subscriber(s).${delivery.skipped ? ` ${delivery.skipped} already received this article.` : ""}`;
         } catch (emailError) {
           console.error("Article published, but blog email delivery failed.", emailError);
           status.textContent = `Article published, but emails could not be sent: ${emailError.message || "check the email setup and try again."}`;

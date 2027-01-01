@@ -1,4 +1,9 @@
 (() => {
+  const appSplash = document.getElementById("accountAppSplash");
+  const dismissAppSplash = () => appSplash?.classList.add("is-ready");
+  window.addEventListener("load", () => window.setTimeout(dismissAppSplash, 650), { once: true });
+  window.setTimeout(dismissAppSplash, 1800);
+
   const OWNER_EMAIL = "info@jomwanjes.com";
   const BUCKET = "client-files";
   const MAX_FILE_SIZE = 1024 * 1024 * 1024;
@@ -18,6 +23,7 @@
   const updatePasswordForm = document.getElementById("updatePasswordForm");
   const googleSignInButton = document.getElementById("googleSignInButton");
   const workspaceSignOutButton = document.getElementById("workspaceSignOutButton");
+  const workspaceSidebarSignOutButton = document.getElementById("workspaceSidebarSignOutButton");
   const notificationButton = document.getElementById("notificationButton");
   const notificationSetupHint = document.getElementById("notificationSetupHint");
   const messageFileInput = document.getElementById("messageFile");
@@ -49,6 +55,28 @@
     status.textContent = message || "";
     if (isError) status.dataset.error = "true";
     else delete status.dataset.error;
+  }
+
+  async function signOut() {
+    const buttons = [workspaceSignOutButton, workspaceSidebarSignOutButton];
+    buttons.forEach((button) => { if (button) button.disabled = true; });
+    try {
+      const { error } = await database.auth.signOut();
+      if (error) setStatus(error.message, true);
+      else setStatus("You have signed out.");
+    } catch (error) {
+      console.error("Could not sign out.", error);
+      setStatus(error.message || "Sign-out failed.", true);
+    } finally {
+      buttons.forEach((button) => { if (button) button.disabled = false; });
+    }
+  }
+
+  function decodeBase64Url(value) {
+    const normalized = String(value || "").replace(/-/g, "+").replace(/_/g, "/");
+    const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=");
+    const binary = atob(padded);
+    return Uint8Array.from(binary, (character) => character.charCodeAt(0));
   }
 
   function conversationStatusLabel(value) {
@@ -1773,19 +1801,8 @@
       }
     });
 
-    workspaceSignOutButton.addEventListener("click", async () => {
-      workspaceSignOutButton.disabled = true;
-      try {
-        const { error } = await database.auth.signOut();
-        if (error) setStatus(error.message, true);
-        else setStatus("You have signed out.");
-      } catch (error) {
-        console.error("Could not sign out.", error);
-        setStatus(error.message || "Sign-out failed.", true);
-      } finally {
-        workspaceSignOutButton.disabled = false;
-      }
-    });
+    workspaceSignOutButton.addEventListener("click", signOut);
+    workspaceSidebarSignOutButton.addEventListener("click", signOut);
   }
 
   async function initializePortal() {

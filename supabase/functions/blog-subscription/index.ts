@@ -90,7 +90,8 @@ async function sendEmail(payload: Record<string, unknown>) {
   if (!response.ok) {
     const detail = await response.text();
     console.error("Sender rejected the message.", response.status, detail);
-    throw new Error("Email could not be sent. Please try again later.");
+    const providerDetail = detail.slice(0, 500);
+    throw new Error(`Sender rejected the message (${response.status}). ${providerDetail}`);
   }
 }
 
@@ -261,6 +262,7 @@ async function sendPublishedPost(request: Request, authorization: string, postId
 
   let sent = 0;
   let failed = 0;
+  let skipped = 0;
   let cursor: string | null = null;
   const pageSize = 100;
   const articleUrl = new URL(`blog-post.html?slug=${encodeURIComponent(post.slug)}`, siteUrl).href;
@@ -295,6 +297,7 @@ async function sendPublishedPost(request: Request, authorization: string, postId
       const queued = subscribers.filter(
         (subscriber) => priorBySubscriber.get(subscriber.id) !== "sent"
       );
+      skipped += subscribers.length - queued.length;
 
       if (queued.length) {
         const tokens = new Map<string, string>();
@@ -366,7 +369,7 @@ async function sendPublishedPost(request: Request, authorization: string, postId
       failed
     }, 500);
   }
-  return jsonResponse(request, { sent, failed });
+  return jsonResponse(request, { sent, failed, skipped });
 }
 
 Deno.serve(async (request) => {
