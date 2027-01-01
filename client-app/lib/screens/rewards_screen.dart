@@ -82,7 +82,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _error = 'Could not load referral rewards: $error';
+          _error =           'Could not load Team Rewards: $error';
         });
       }
     }
@@ -124,9 +124,9 @@ class _RewardsScreenState extends State<RewardsScreen> {
       }
       _claimCodeController.clear();
       await _loadRewards();
-      if (mounted) _showMessage('Referral code applied.');
+      if (mounted) _showMessage('Invite code applied.');
     } catch (error) {
-      if (mounted) _showMessage('Referral code could not be applied: $error');
+      if (mounted) _showMessage('Invite code could not be applied: $error');
     } finally {
       if (mounted) setState(() => _isClaiming = false);
     }
@@ -146,7 +146,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Use referral balance'),
+          title: const Text('Use Team Rewards balance'),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -263,7 +263,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
         },
       );
       await _loadRewards();
-      if (mounted) _showMessage('Referral reward request submitted for review.');
+      if (mounted) _showMessage('Team Rewards request submitted for review.');
     } catch (error) {
       if (mounted) _showMessage('Could not submit reward request: $error');
     }
@@ -333,18 +333,18 @@ class _RewardsScreenState extends State<RewardsScreen> {
           ),
           Card(
             child: ListTile(
-              title: const Text('Your referral code'),
+              title: const Text('Your invite code'),
               subtitle: Text(
                 code,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               trailing: IconButton(
-                tooltip: 'Copy referral code',
+                tooltip: 'Copy invite code',
                 onPressed: code == '—'
                     ? null
                     : () async {
                         await Clipboard.setData(ClipboardData(text: code));
-                        if (mounted) _showMessage('Referral code copied.');
+                        if (mounted) _showMessage('Invite code copied.');
                       },
                 icon: const Icon(Icons.copy),
               ),
@@ -357,20 +357,20 @@ class _RewardsScreenState extends State<RewardsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Have a referral code?',
+                    Text('Have an invite code?',
                         style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 10),
                     TextField(
                       controller: _claimCodeController,
                       textCapitalization: TextCapitalization.characters,
                       decoration: const InputDecoration(
-                        labelText: 'Referral code',
+                        labelText: 'Invite code',
                       ),
                     ),
                     const SizedBox(height: 10),
                     OutlinedButton(
                       onPressed: _isClaiming ? null : _claimReferralCode,
-                      child: const Text('Apply code'),
+                      child: const Text('Apply invite code'),
                     ),
                   ],
                 ),
@@ -382,7 +382,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
           if (_invites.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
-              child: Text('Share your code to start earning referral rewards.'),
+              child: Text('Share your invite code to start earning Team Rewards.'),
             ),
           ..._invites.map((invite) {
             final active = activeInviteIds.contains(invite['user_id']);

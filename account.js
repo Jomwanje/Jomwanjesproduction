@@ -51,10 +51,22 @@
   let isOwner = false;
   let passwordRecoveryActive = false;
 
+  let statusTimer;
+
   function setStatus(message, isError) {
+    window.clearTimeout(statusTimer);
     status.textContent = message || "";
-    if (isError) status.dataset.error = "true";
-    else delete status.dataset.error;
+    if (isError) {
+      status.dataset.error = "true";
+      return;
+    }
+    delete status.dataset.error;
+    if (message) {
+      statusTimer = window.setTimeout(() => {
+        status.textContent = "";
+        delete status.dataset.error;
+      }, 4200);
+    }
   }
 
   async function signOut() {
@@ -257,7 +269,7 @@
     referralNavLink.href = isOwner ? "#referralAdminCard" : "#profileCard";
     document.getElementById("workspaceReferralNavLabel").textContent = isOwner
       ? "Payout reviews"
-      : "Referral rewards";
+      : "Team Rewards";
     document.getElementById("workspaceReferralStats").hidden = isOwner;
     document.getElementById("workspaceBalanceStats").hidden = isOwner;
     document.getElementById("notificationButton").hidden = isOwner;
@@ -329,6 +341,10 @@
     const availableBalance = Math.max(0, earnedTotal - reservedTotal);
     const activeByUser = new Map(earnings.map((row) => [row.referred_user_id, row]));
     document.getElementById("referralActiveCount").textContent = String(earnings.length);
+    document.getElementById("referralInactiveCount").textContent =
+      String(Math.max(0, (invitesResult.data || []).length - earnings.length));
+    document.getElementById("referralExpectedReward").textContent =
+      formatReferralAmount(Math.max(0, (invitesResult.data || []).length - earnings.length) * 500);
     document.getElementById("referralBalance").textContent = formatReferralAmount(availableBalance);
     document.getElementById("workspaceReferralCount").textContent = String(earnings.length);
     document.getElementById("workspaceReferralBalance").textContent = formatReferralAmount(availableBalance);
@@ -337,10 +353,8 @@
     if (!amountInput.value || Number(amountInput.value) > availableBalance) {
       amountInput.value = availableBalance >= 1 ? availableBalance.toFixed(2) : "";
     }
-    document.getElementById("withdrawRewardsButton").disabled = availableBalance < 1;
-    document.getElementById("useReferralCreditButton").disabled = availableBalance < 1;
-    document.getElementById("referralRequestForm").querySelector('button[type="submit"]').disabled =
-      availableBalance < 1;
+    document.getElementById("withdrawRewardsButton").dataset.available = String(availableBalance);
+    document.getElementById("useReferralCreditButton").dataset.available = String(availableBalance);
 
     const activity = document.getElementById("referralActivity");
     activity.replaceChildren();
@@ -354,11 +368,14 @@
         const details = document.createElement("div");
         appendText(details, "strong", "", invite.display_name);
         appendText(details, "span", "", `Joined ${formatDate(invite.created_at)}`);
+        const expected = earning ? earning.amount : 500;
         const state = appendText(
           row,
           "span",
           `referral-activity-state${earning ? " is-active" : ""}`,
-          earning ? `Active · ${formatReferralAmount(earning.amount)}` : "Inactive · pending"
+          earning
+            ? `Active · ${formatReferralAmount(earning.amount)}`
+            : `Pending · ${formatReferralAmount(expected)} expected`
         );
         state.setAttribute("aria-label", earning
           ? "Active: full order payment verified"
@@ -412,8 +429,7 @@
     orderField.hidden = isPayout;
     orderSelect.required = !isPayout;
     if (isPayout) {
-      submitButton.disabled =
-        Number(form.elements.namedItem("amount").max || 0) < 1;
+      submitButton.disabled = false;
       return;
     }
 
@@ -437,9 +453,7 @@
       option.textContent = "A quoted KSh order is needed first";
       orderSelect.append(option);
     }
-    submitButton.disabled =
-      eligibleOrders.length === 0 ||
-      Number(form.elements.namedItem("amount").max || 0) < 1;
+    submitButton.disabled = eligibleOrders.length === 0;
   }
 
   function openReferralRequest(requestType) {
@@ -447,6 +461,15 @@
     form.elements.namedItem("request_type").value = requestType;
     form.hidden = false;
     configureReferralRequestForm();
+    const available = Number(document.getElementById("withdrawRewardsButton").dataset.available || 0);
+    if (available < 1) {
+      setStatus(
+        requestType === "payout"
+          ? "Withdrawals are available after your Team Rewards balance reaches KSh 1. Pending invites can earn KSh 500 each after activation."
+          : "Order credit is available after your Team Rewards balance reaches KSh 1.",
+        false
+      );
+    }
     form.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
@@ -467,12 +490,12 @@
     const { data: claimed, error } = await database.rpc("claim_client_referral", { code });
     if (error) {
       console.error("Could not apply the referral code.", error);
-      setStatus("Your account is open, but the referral code could not be recorded. Please contact the company.", true);
+      setStatus("Your account is open, but the invite code could not be recorded. Please contact the company.", true);
       return;
     }
     clearSavedReferralCode();
     if (claimed) await loadProfileAndReferrals();
-    else setStatus("The referral code was not applied. It may be invalid or already assigned to this account.", true);
+    else setStatus("The invite code was not applied. It may be invalid or already assigned to this account.", true);
   }
 
   async function loadConversations() {
@@ -484,7 +507,7 @@
     conversations = data || [];
     document.getElementById("workspaceConversationCount").textContent = String(conversations.length);
     const names = new Map();
-    if (isOwner && conversations.length) {
+    if (conversations.length) {
       const clientIds = [...new Set(conversations.map((item) => item.client_id))];
       const { data: profiles, error: profilesError } = await database
         .from("client_profiles")
@@ -522,7 +545,9 @@
       appendText(button, "strong", "", conversation.subject);
       const identity = isOwner
         ? `${names.get(conversation.client_id) || "Client"} · ${conversation.status.replaceAll("_", " ")}`
-        : `${conversationStatusLabel(conversation.status)} · ${formatDate(conversation.updated_at)}`;
+        : conversation.client_id === currentUser.id
+          ? `${conversationStatusLabel(conversation.status)} · ${formatDate(conversation.updated_at)}`
+          : `${names.get(conversation.client_id) || "Team member"} · ${conversationStatusLabel(conversation.status)}`;
       appendText(button, "span", "", identity);
       button.addEventListener("click", () => {
         selectConversation(conversation.id).catch((error) => {
@@ -1660,7 +1685,8 @@
         _subscription: subscription.toJSON()
       });
       if (error) throw error;
-      setStatus("Reply notifications are enabled for this browser.");
+      document.getElementById("notificationButton").textContent = "Reply notifications enabled";
+      document.getElementById("notificationButton").disabled = true;
     } catch (error) {
       console.error("Could not enable reply notifications.", error);
       setStatus(error.message || "Notifications could not be enabled. Please try again.", true);
@@ -1668,6 +1694,23 @@
   }
 
   function initializeAuthForms() {
+    const signInForm = document.getElementById("signInForm");
+    const signUpForm = document.getElementById("signUpForm");
+    const signInTab = document.getElementById("showSignInTab");
+    const signUpTab = document.getElementById("showSignUpTab");
+    function selectAuthMode(mode) {
+      const signingUp = mode === "signup";
+      signInForm.hidden = signingUp;
+      signUpForm.hidden = !signingUp;
+      signInTab.classList.toggle("is-active", !signingUp);
+      signUpTab.classList.toggle("is-active", signingUp);
+      signInTab.setAttribute("aria-selected", String(!signingUp));
+      signUpTab.setAttribute("aria-selected", String(signingUp));
+      resetForm.hidden = true;
+    }
+    signInTab.addEventListener("click", () => selectAuthMode("signin"));
+    signUpTab.addEventListener("click", () => selectAuthMode("signup"));
+
     document.getElementById("signInForm").addEventListener("submit", async (event) => {
       event.preventDefault();
       try {
@@ -1763,6 +1806,7 @@
 
     document.getElementById("showResetForm").addEventListener("click", () => {
       resetForm.hidden = !resetForm.hidden;
+      if (!resetForm.hidden) resetForm.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
     resetForm.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -2008,7 +2052,7 @@
     if (referralCode) {
       referralCodeInput.value = referralCode;
       referralCodeInput.readOnly = true;
-      document.getElementById("referralCodeLabelText").textContent = "Referral code from your invitation";
+      document.getElementById("referralCodeLabelText").textContent = "Invite code from your invitation";
       document.getElementById("referralCodeHelp").hidden = false;
       document.getElementById("referralInviteBanner").hidden = false;
       saveReferralCode(referralCode);

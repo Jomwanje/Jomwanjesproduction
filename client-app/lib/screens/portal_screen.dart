@@ -37,7 +37,7 @@ class _PortalScreenState extends State<PortalScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          ['My projects', 'Referral rewards', 'Account'][_index],
+          ['My projects', 'Team Rewards', 'Account'][_index],
         ),
         actions: [
           IconButton(

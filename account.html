@@ -12,8 +12,8 @@
   <title>Client Account | Jomwanje's Productions</title>
   <meta name="description" content="Create a secure client account to discuss your project, share files, track payments and receive replies from Jomwanje's Productions.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Client Referral Rewards | Jomwanje's Productions">
-  <meta property="og:description" content="Refer 6 active clients and earn KSh 3,000. Earn KSh 500 for each client after their full payment is verified.">
+  <meta property="og:title" content="Team Rewards | Jomwanje's Productions">
+  <meta property="og:description" content="Build your team of 6 active clients and earn KSh 3,000. Earn KSh 500 for each team member after their full payment is verified.">
   <meta property="og:url" content="https://jomwanjes.com/account.html">
   <meta property="og:image" content="https://jomwanjes.com/assets/client-referral-rewards.jpg">
   <meta property="og:image:secure_url" content="https://jomwanjes.com/assets/client-referral-rewards.jpg">
@@ -22,8 +22,8 @@
   <meta property="og:image:height" content="960">
   <meta property="og:image:alt" content="Refer 6 active clients and earn KSh 3,000: KSh 500 for each referred client after verified full payment, paid to M-Pesa or kept as service credit.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Client Referral Rewards | Jomwanje's Productions">
-  <meta name="twitter:description" content="Refer 6 active clients and earn KSh 3,000. Earn KSh 500 for each client after their full payment is verified.">
+  <meta name="twitter:title" content="Team Rewards | Jomwanje's Productions">
+  <meta name="twitter:description" content="Build your team of 6 active clients and earn KSh 3,000. Earn KSh 500 for each team member after their full payment is verified.">
   <meta name="twitter:image" content="https://jomwanjes.com/assets/client-referral-rewards.jpg">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/favicon.png" type="image/png">
@@ -58,7 +58,7 @@
       <div class="container">
         <section id="referralInviteBanner" class="account-card referral-invite-banner" aria-labelledby="referralInviteTitle" hidden>
           <div>
-            <span class="account-kicker">Client referral rewards</span>
+            <span class="account-kicker">Team rewards</span>
             <h2 id="referralInviteTitle">You’ve been invited to Jomwanje’s Productions</h2>
             <p class="account-muted">Create your free client account using this referral link. Your inviter earns KSh 500 after your full payment is verified.</p>
             <a class="btn btn-purple" href="#signUpForm">Continue to sign up</a>
@@ -66,28 +66,34 @@
           <img src="assets/client-referral-rewards.jpg" alt="Refer 6 active clients and earn KSh 3,000. Each client earns KSh 500 after verified full payment, redeemable through M-Pesa or service credit." width="720" height="960" fetchpriority="high">
         </section>
         <p id="accountStatus" class="account-status" role="status" aria-live="polite"></p>
-        <section id="authPanel" class="account-card" aria-labelledby="authTitle">
-          <h2 id="authTitle">Sign in or create an account</h2>
-          <p class="account-muted">Use a verified email address. Email confirmation may be required before your first sign-in.</p>
-          <div class="auth-layout">
-            <form id="signInForm" class="account-form">
-              <h3>Sign in with email</h3>
-              <label>Email<input name="email" type="email" autocomplete="email" required></label>
-              <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
-              <button class="btn btn-purple" type="submit">Sign in</button>
-              <button class="text-button" id="showResetForm" type="button">Forgot your password?</button>
-              <button class="text-button" id="ownerEmailSignInButton" type="button">Email me a secure owner sign-in link</button>
-            </form>
-            <form id="signUpForm" class="account-form">
-              <h3>Create an account</h3>
-              <label>Your name<input name="display_name" autocomplete="name" minlength="2" maxlength="80" required></label>
-              <label>Email<input name="email" type="email" autocomplete="email" required></label>
-              <label>Password<input name="password" type="password" autocomplete="new-password" minlength="10" required></label>
-              <label class="referral-code-field"><span id="referralCodeLabelText">Referral code (optional)</span><input id="referralCodeInput" name="referral_code" maxlength="20" autocomplete="off"><small id="referralCodeHelp" hidden>Added automatically from your invitation link and locked.</small></label>
-              <button class="btn btn-primary" type="submit">Create account</button>
-            </form>
+        <section id="authPanel" class="account-card auth-card" aria-labelledby="authTitle">
+          <div class="auth-card-heading">
+            <span class="account-kicker">Welcome to Jomwanje's</span>
+            <h2 id="authTitle">Private client workspace</h2>
+            <p class="account-muted">Sign in to manage projects, messages, files and Team Rewards.</p>
           </div>
-          <button id="googleSignInButton" class="btn btn-google" type="button">Continue with Google</button>
+          <div class="auth-mode-tabs" role="tablist" aria-label="Account access">
+            <button id="showSignInTab" class="auth-mode-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="signInForm">Sign in</button>
+            <button id="showSignUpTab" class="auth-mode-tab" type="button" role="tab" aria-selected="false" aria-controls="signUpForm">Create account</button>
+          </div>
+          <form id="signInForm" class="account-form auth-form">
+            <label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+            <label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Enter your password"></label>
+            <button class="btn btn-primary auth-primary-button" type="submit">Sign in securely</button>
+            <div class="auth-secondary-actions">
+              <button class="text-button" id="showResetForm" type="button">Forgot password?</button>
+              <button class="text-button" id="ownerEmailSignInButton" type="button">Owner email sign-in</button>
+            </div>
+          </form>
+          <form id="signUpForm" class="account-form auth-form" hidden>
+            <label>Full name<input name="display_name" autocomplete="name" minlength="2" maxlength="80" required placeholder="Your name"></label>
+            <label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+            <label>Password<input name="password" type="password" autocomplete="new-password" minlength="10" required placeholder="At least 10 characters"></label>
+            <label class="referral-code-field"><span id="referralCodeLabelText">Invite code (optional)</span><input id="referralCodeInput" name="referral_code" maxlength="20" autocomplete="off" placeholder="Enter invite code"><small id="referralCodeHelp" hidden>Added automatically from your invitation and locked.</small></label>
+            <button class="btn btn-primary auth-primary-button" type="submit">Create my account</button>
+          </form>
+          <div class="auth-divider"><span>or continue with</span></div>
+          <button id="googleSignInButton" class="btn btn-google" type="button"><span aria-hidden="true">G</span> Continue with Google</button>
           <form id="resetForm" class="account-form account-form-narrow" hidden>
             <h3>Reset your password</h3>
             <p class="account-muted">We will email you a secure password-reset link.</p>
@@ -118,7 +124,7 @@
             <nav class="workspace-nav" aria-label="Client workspace navigation">
               <a class="workspace-nav-link" href="#workspaceDashboard" data-workspace-view="dashboard" aria-current="page"><span class="workspace-nav-index" aria-hidden="true">01</span>Dashboard</a>
               <a class="workspace-nav-link" href="#workspaceMessages" data-workspace-view="messages"><span class="workspace-nav-index" aria-hidden="true">02</span>Inbox &amp; projects</a>
-              <a id="referralNavLink" class="workspace-nav-link" href="#profileCard" data-workspace-view="rewards"><span class="workspace-nav-index" aria-hidden="true">03</span><span id="workspaceReferralNavLabel">Referral rewards</span></a>
+              <a id="referralNavLink" class="workspace-nav-link" href="#profileCard" data-workspace-view="rewards"><span class="workspace-nav-index" aria-hidden="true">03</span><span id="workspaceReferralNavLabel">Team Rewards</span></a>
               <a class="workspace-nav-link" href="contact.html"><span class="workspace-nav-index" aria-hidden="true">04</span>Get support</a>
             </nav>
             <div class="workspace-sidebar-footer">
@@ -148,12 +154,12 @@
                   <span class="workspace-stat-caption">Your project chats</span>
                 </a>
                 <a id="workspaceReferralStats" class="workspace-stat-card workspace-stat-referrals" href="#profileCard" data-workspace-view="rewards">
-                  <span class="workspace-stat-label">Active referrals</span>
+                  <span class="workspace-stat-label">Active team members</span>
                   <strong id="workspaceReferralCount">0</strong>
-                  <span class="workspace-stat-caption">Clients with verified payments</span>
+                  <span class="workspace-stat-caption">Invited clients activated</span>
                 </a>
                 <a id="workspaceBalanceStats" class="workspace-stat-card workspace-stat-balance" href="#profileCard" data-workspace-view="rewards">
-                  <span class="workspace-stat-label">Available rewards</span>
+                  <span class="workspace-stat-label">Available Team Rewards</span>
                   <strong id="workspaceReferralBalance">KSh 0</strong>
                   <span class="workspace-stat-caption">Request M-Pesa or use as credit</span>
                 </a>
@@ -250,32 +256,35 @@
               </div>
             </section>
           </section>
-          <section id="profileCard" class="account-card referral-card">
-            <div>
-              <h2>Invite clients. Earn KSh 500 each.</h2>
-              <p class="account-muted">An invite becomes active when they fully pay any order, including music or web design. Earn KSh 500 once per active client. Withdraw your balance through M-Pesa, or keep it for service credit. Six active clients earn KSh 3,000.</p>
-              <label class="referral-link-label">Share this link<input id="referralLink" readonly></label>
-              <button id="copyReferralLink" class="btn btn-outline-dark" type="button">Copy referral link</button>
+          <section id="profileCard" class="account-card referral-card team-rewards-card">
+            <div class="team-rewards-hero">
+              <span class="account-kicker">Team Rewards</span>
+              <h2>Grow your team. Earn together.</h2>
+              <p class="account-muted">Invite clients using your personal link. You earn KSh 500 after their full order payment is verified. Six active team members earn KSh 3,000.</p>
+              <label class="referral-link-label">Your invite link<input id="referralLink" readonly></label>
+              <button id="copyReferralLink" class="btn btn-primary" type="button">Copy invite link</button>
             </div>
-            <div class="referral-wallet">
-              <div class="referral-points"><strong id="referralActiveCount">0</strong><span>active clients</span></div>
+            <div class="referral-wallet team-rewards-wallet">
+              <div class="referral-points"><strong id="referralActiveCount">0</strong><span>active team members</span></div>
+              <div class="referral-points referral-pending"><strong id="referralInactiveCount">0</strong><span>pending activation</span></div>
+              <div class="referral-points referral-expected"><strong id="referralExpectedReward">KSh 0</strong><span>expected after activation</span></div>
               <div class="referral-balance">
-                <span>Available balance</span>
+                <span>Available Team Rewards</span>
                 <strong id="referralBalance">KSh 0</strong>
                 <div class="referral-balance-actions">
-                  <button id="withdrawRewardsButton" class="btn btn-purple" type="button">Withdraw</button>
-                  <button id="useReferralCreditButton" class="text-button" type="button">Use for an order</button>
+                  <button id="withdrawRewardsButton" class="btn btn-purple" type="button">Withdraw rewards</button>
+                  <button id="useReferralCreditButton" class="btn btn-outline-dark" type="button">Use for an order</button>
                 </div>
               </div>
             </div>
             <section class="referral-details" aria-labelledby="referralActivityTitle">
-              <h3 id="referralActivityTitle">Invite activity</h3>
-              <p class="account-muted">Pending invites become active after their full order payment is verified. Each client can earn you KSh 500 once.</p>
+              <h3 id="referralActivityTitle">Team report</h3>
+              <p class="account-muted">Active members have completed full payment verification. Pending members show the reward you can expect after activation.</p>
               <div id="referralActivity" class="referral-activity"></div>
             </section>
             <section class="referral-details" aria-labelledby="referralRequestTitle">
-              <h3 id="referralRequestTitle">Use your rewards</h3>
-              <p class="account-muted">Choose Withdraw for an M-Pesa payout, or use your balance on an eligible KSh order.</p>
+              <h3 id="referralRequestTitle">Use your Team Rewards</h3>
+              <p class="account-muted">Withdraw an available balance to M-Pesa, or use it for an eligible KSh order. If your balance is zero, you can still preview the options.</p>
               <form id="referralRequestForm" class="referral-request-form" hidden>
                 <input type="hidden" name="request_type" value="payout">
                 <label><span id="referralAmountLabel">Amount to withdraw (KSh)</span><input name="amount" type="number" min="1" step="0.01" required></label>

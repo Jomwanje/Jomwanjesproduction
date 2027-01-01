@@ -93,6 +93,23 @@
 .referral-invite-banner img { display: block; width: 100%; height: auto; border-radius: 12px; }
 .account-muted { margin: 0 0 14px; color: var(--muted); font-size: .9rem; }
 .auth-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.auth-card { max-width: 760px; margin: 0 auto 20px; padding: clamp(22px, 4vw, 38px); border: 1px solid #dde4f2; border-radius: 24px; background: linear-gradient(180deg, #fff, #f7f9fe); }
+.auth-card-heading { max-width: 560px; margin: 0 auto 22px; text-align: center; }
+.auth-card-heading .account-kicker { color: var(--purple); }
+.auth-card-heading h2 { margin: 7px 0 8px; font-size: clamp(1.55rem, 4vw, 2.15rem); }
+.auth-card-heading .account-muted { margin: 0; }
+.auth-mode-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; max-width: 560px; margin: 0 auto 18px; padding: 5px; border: 1px solid #dde3ef; border-radius: 14px; background: #edf1f8; }
+.auth-mode-tab { min-height: 46px; border: 0; border-radius: 10px; background: transparent; color: #536176; font: inherit; font-weight: 900; cursor: pointer; }
+.auth-mode-tab.is-active { background: white; color: var(--purple); box-shadow: 0 5px 15px rgba(31,43,89,.1); }
+.auth-form { max-width: 560px; margin: 0 auto; }
+.auth-form label { font-size: .82rem; }
+.auth-form input { min-height: 52px; border-radius: 12px; }
+.auth-primary-button { min-height: 52px; margin-top: 4px; border-radius: 12px; }
+.auth-secondary-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 2px; }
+.auth-divider { display: flex; align-items: center; gap: 12px; max-width: 560px; margin: 18px auto 12px; color: #7b8799; font-size: .76rem; font-weight: 800; }
+.auth-divider::before, .auth-divider::after { height: 1px; flex: 1; background: #dde3ef; content: ""; }
+.auth-card .btn-google { display: flex; width: min(560px, 100%); min-height: 52px; align-items: center; justify-content: center; gap: 10px; margin: 0 auto; border-radius: 12px; font-weight: 900; }
+.auth-card .btn-google span { display: grid; width: 26px; height: 26px; place-items: center; border: 1px solid #d6dce8; border-radius: 50%; color: #4285f4; background: white; font-size: .92rem; }
 .auth-layout > .account-form { align-content: start; padding: 20px; border: 1px solid #e4e8f2; border-radius: 14px; background: #f8f9fd; }
 .account-form { display: grid; gap: 12px; }
 .auth-layout > .account-form h3 { font-size: 1.08rem; }
@@ -112,6 +129,21 @@
 .account-actions .btn { min-height: 40px; padding: 9px 12px; font-size: .82rem; }
 .notification-setup-hint { flex-basis: 100%; margin: -8px 0 0; }
 .referral-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 22px 28px; }
+.team-rewards-card { overflow: hidden; padding: 0; border: 1px solid #dfe4f1; border-radius: 24px; }
+.team-rewards-hero { padding: 28px; background: linear-gradient(135deg, #071b46, #38205f 58%, #7448bd); color: white; }
+.team-rewards-hero h2 { color: white; font-size: clamp(1.45rem, 3vw, 2.1rem); }
+.team-rewards-hero .account-kicker { color: #ffe082; }
+.team-rewards-hero .account-muted { color: rgba(255,255,255,.82); }
+.team-rewards-hero .referral-link-label { color: white; }
+.team-rewards-hero .referral-link-label input { border-color: rgba(255,255,255,.35); background: rgba(255,255,255,.12); color: white; }
+.team-rewards-hero .btn { margin-top: 8px; color: #17223b; background: #ffe082; border-color: #ffe082; }
+.team-rewards-wallet { padding: 26px 26px 26px 0; }
+.team-rewards-wallet .referral-points { border: 1px solid #ece8fa; background: #f7f4ff; }
+.team-rewards-wallet .referral-pending { background: #fff7df; color: #745300; border-color: #efdfa9; }
+.team-rewards-wallet .referral-expected { background: #edf8ff; color: #174f78; border-color: #cee8f7; }
+.team-rewards-card .referral-details { margin: 0 26px 26px; grid-column: 1 / -1; }
+.team-rewards-card .referral-request-form { background: #f7f9fd; }
+.team-rewards-card .referral-activity-row { border-radius: 14px; background: #fff; }
 .referral-card > div:first-child { min-width: 0; }
 .referral-card .account-muted { max-width: 720px; margin-bottom: 10px; }
 .referral-link-label { max-width: 680px; margin-bottom: 9px; }

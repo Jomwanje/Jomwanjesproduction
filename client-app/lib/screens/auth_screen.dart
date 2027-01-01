@@ -270,7 +270,7 @@ class _AuthScreenState extends State<AuthScreen> {
                               textCapitalization:
                                   TextCapitalization.characters,
                               decoration: const InputDecoration(
-                                labelText: 'Referral code (optional)',
+                                labelText: 'Invite code (optional)',
                               ),
                             ),
                           ],
