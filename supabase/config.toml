@@ -1,2 +1,5 @@
 [functions.blog-subscription]
 verify_jwt = false
+
+[functions.ai-admin-reply]
+verify_jwt = true

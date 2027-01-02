@@ -504,7 +504,19 @@
       .select("id,client_id,subject,status,quoted_amount,quoted_currency,created_at,updated_at")
       .order("updated_at", { ascending: false });
     if (error) throw error;
-    conversations = data || [];
+    let teamConversations = [];
+    if (!isOwner) {
+      const { data: teamRows, error: teamError } = await database.rpc("get_team_member_conversations");
+      if (teamError) throw teamError;
+      teamConversations = (teamRows || []).map((item) => ({
+        ...item,
+        status: "chat",
+        quoted_amount: null,
+        quoted_currency: null
+      }));
+    }
+    const ownIds = new Set((data || []).map((item) => item.id));
+    conversations = [...(data || []), ...teamConversations.filter((item) => !ownIds.has(item.id))];
     document.getElementById("workspaceConversationCount").textContent = String(conversations.length);
     const names = new Map();
     if (conversations.length) {
@@ -547,7 +559,7 @@
         ? `${names.get(conversation.client_id) || "Client"} · ${conversation.status.replaceAll("_", " ")}`
         : conversation.client_id === currentUser.id
           ? `${conversationStatusLabel(conversation.status)} · ${formatDate(conversation.updated_at)}`
-          : `${names.get(conversation.client_id) || "Team member"} · ${conversationStatusLabel(conversation.status)}`;
+          : `${names.get(conversation.client_id) || "Team member"} · Private chat`;
       appendText(button, "span", "", identity);
       button.addEventListener("click", () => {
         selectConversation(conversation.id).catch((error) => {
@@ -696,12 +708,15 @@
     }
     selectedConversation = conversations.find((item) => item.id === conversationId);
     if (!selectedConversation) return;
+    const isTeamChat = !isOwner && selectedConversation.client_id !== currentUser.id;
     conversationPanel.hidden = false;
     noConversation.hidden = true;
     document.getElementById("conversationTitle").textContent = selectedConversation.subject;
     document.getElementById("conversationMeta").textContent = isOwner
       ? "Reply to the client and manage the project quote."
-      : `Started ${formatDate(selectedConversation.created_at)}`;
+      : isTeamChat
+        ? "Private Team member chat"
+        : `Started ${formatDate(selectedConversation.created_at)}`;
     document.getElementById("conversationStatus").textContent =
       conversationStatusLabel(selectedConversation.status);
     conversationList.querySelectorAll(".conversation-choice").forEach((button) => {
@@ -710,11 +725,18 @@
         button.dataset.conversationId === conversationId ? "true" : "false"
       );
     });
-    configureQuotePanel();
+    if (isTeamChat) {
+      document.getElementById("quotePanel").hidden = true;
+    } else {
+      configureQuotePanel();
+    }
     document.getElementById("adminProjectActions").hidden =
-      !isOwner || !selectedConversation.quoted_amount ||
+      isTeamChat || !isOwner || !selectedConversation.quoted_amount ||
       ["in_progress", "completed", "cancelled"].includes(selectedConversation.status);
-    await Promise.all([loadMessages(), loadPayments()]);
+    await Promise.all([
+      loadMessages(),
+      isTeamChat ? Promise.resolve() : loadPayments()
+    ]);
     await subscribeToMessages();
   }
 
@@ -1265,6 +1287,14 @@
       .select("id")
       .single();
     if (error) throw error;
+    if (!isOwner) {
+      const { error: assistantError } = await database.functions.invoke("ai-admin-reply", {
+        body: { message_id: data.id }
+      });
+      if (assistantError) {
+        console.warn("The message was sent, but the automatic admin reply could not be generated.", assistantError);
+      }
+    }
     if (isOwner) return notifyClientOfReply(data.id);
     return true;
   }

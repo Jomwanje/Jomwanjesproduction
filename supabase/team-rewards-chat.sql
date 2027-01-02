@@ -1,19 +1,39 @@
 -- Allow a Team Rewards inviter to view and participate in their invitees' project conversations.
 drop policy if exists "Clients and company read conversations" on public.client_conversations;
-create policy "Clients, company and inviters read conversations"
+drop policy if exists "Clients, company and inviters read conversations" on public.client_conversations;
+create policy "Clients and company read conversations"
   on public.client_conversations for select to authenticated
   using (
     client_id = auth.uid()
     or lower(coalesce(auth.jwt() ->> 'email', '')) = 'info@jomwanjes.com'
-    or exists (
-      select 1
-      from public.client_profiles profile
-      where profile.user_id = client_conversations.client_id
-        and profile.referred_by = auth.uid()
-    )
   );
 
+drop function if exists public.get_team_member_conversations();
+create or replace function public.get_team_member_conversations()
+returns table (
+  id uuid,
+  client_id uuid,
+  subject text,
+  created_at timestamptz,
+  updated_at timestamptz
+)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select c.id, c.client_id, c.subject, c.created_at, c.updated_at
+  from public.client_conversations c
+  join public.client_profiles p on p.user_id = c.client_id
+  where p.referred_by = auth.uid()
+  order by c.updated_at desc;
+$$;
+
+revoke all on function public.get_team_member_conversations() from public, anon;
+grant execute on function public.get_team_member_conversations() to authenticated;
+
 drop policy if exists "Clients and company read conversation messages" on public.client_messages;
+drop policy if exists "Clients, company and inviters read conversation messages" on public.client_messages;
 create policy "Clients, company and inviters read conversation messages"
   on public.client_messages for select to authenticated
   using (
