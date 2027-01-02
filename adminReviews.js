@@ -536,18 +536,18 @@
     event.preventDefault();
     const button = event.currentTarget.querySelector('button[type="submit"]');
     button.disabled = true;
-    status.textContent = "Sending your secure sign-in link...";
+    status.textContent = "Signing in...";
     try {
-      const redirectTo = new URL("admin-reviews.html", window.location.href).href;
-      const { error } = await database.auth.signInWithOtp({
+      const password = document.getElementById("ownerPassword").value;
+      const { error } = await database.auth.signInWithPassword({
         email: ownerEmail,
-        options: { emailRedirectTo: redirectTo }
+        password
       });
       if (error) throw error;
-      status.textContent = `Sign-in link sent to ${ownerEmail}. Open it on this device to continue.`;
+      document.getElementById("ownerPassword").value = "";
     } catch (error) {
-      console.error("Could not send the owner sign-in link.", error);
-      status.textContent = "Could not send a sign-in link. Check Supabase Auth email settings and try again.";
+      console.error("Could not sign in to the owner account.", error);
+      status.textContent = error.message || "Sign-in failed. Check the owner email and password.";
     } finally {
       button.disabled = false;
     }

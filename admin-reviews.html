@@ -27,11 +27,13 @@
       <p class="admin-status" id="adminStatus" role="status" aria-live="polite"></p>
       <section class="admin-panel" id="adminSignIn">
         <h2>Sign in to manage website content</h2>
-        <p>We’ll email a secure sign-in link to the owner account.</p>
+        <p>Sign in securely with the owner account.</p>
         <form id="adminSignInForm">
           <label for="ownerEmail">Owner email</label>
           <input id="ownerEmail" type="email" value="info@jomwanjes.com" readonly>
-          <button class="btn btn-primary" type="submit">Email me a sign-in link</button>
+          <label for="ownerPassword">Password</label>
+          <input id="ownerPassword" name="password" type="password" autocomplete="current-password" required>
+          <button class="btn btn-primary" type="submit">Sign in</button>
         </form>
       </section>
       <section class="admin-panel" id="adminDashboard" hidden>
